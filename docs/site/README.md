@@ -9,13 +9,14 @@ the other language.
 restate the contracts and own none.
 
 The bar at the top of every page links pages, never a part of its own page: the
-Mac app, the iPhone app, Linux, the gallery, and the guide. The foot of every
-page links those, safety, the public repository, and the maintainer on X. The
-button in the bar leads to `download.html`, which holds what to get for a Mac,
-an iPhone, and a Linux server, the reader's own device first; the steps stay on
-each one's page. There, on the Mac app's page, on the first page's first
-screen, and in `docs.html`, a button downloads the Mac app, and says beside it
-which macOS and which Macs it runs on
+Mac app, the iPhone app, Linux, the gallery, and the guide; an icon beside the
+language leads to the public repository. The foot of every page links those,
+safety, the public repository, and the maintainer on X. The button in the bar
+leads to `download.html`, which holds what to get for a Mac, an iPhone, and a
+Linux server, the reader's own device first; the steps stay on each one's page.
+There, on the Mac app's page, on the first page's first screen, and in
+`docs.html`, a button downloads the Mac app, and says beside it which macOS and
+which Macs it runs on
 ([`docs/releases.md`](../releases.md#what-a-release-needs)). On a phone, which
 cannot open that file, the first screen's button leads to `download.html`.
 

@@ -36,6 +36,9 @@ bdi.mono{font-size:.88em;overflow-wrap:anywhere}
 .top .lang b{font-weight:500;color:var(--tx)}
 .top .lang i{font-style:normal}
 .top .lang:hover{color:var(--acc)}
+.gh::after{content:"";flex:none;width:1em;height:1em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.080-.550-.170-.550-.380 0-.270.010-1.130.010-2.200 0-.750-.250-1.230-.540-1.480 1.780-.2 3.650-.880 3.650-3.950 0-.880-.310-1.590-.820-2.150.080-.2.360-1.020-.080-2.120 0 0-.670-.220-2.200.820-.640-.180-1.320-.270-2-.270-.680 0-1.360.090-2 .270-1.530-1.030-2.200-.820-2.200-.820-.440 1.100-.160 1.920-.080 2.120-.510.560-.820 1.280-.820 2.150 0 3.060 1.860 3.750 3.640 3.950-.230.2-.440.550-.510 1.070-.460.210-1.610.550-2.330-.660-.150-.240-.6-.830-1.230-.820-.670.010-.270.380.010.530.340.190.730.9.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.150.450-.550.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.top .gh{display:flex;align-items:center;justify-content:center;width:36px;min-height:44px;margin-inline:-14px;font-size:20px;color:var(--tx2)}
+.top .gh:hover{color:var(--tx)}
 .top .btn{min-height:40px;padding-inline:16px;font-size:15px}
 .hero{display:grid;gap:18px;justify-items:start;padding-block:clamp(26px,3.6vw,52px) clamp(24px,2.6vw,36px)}
 h1{max-width:17em;font-size:clamp(31px,4.2vw,50px);line-height:1.28}
@@ -86,6 +89,7 @@ h2{font-size:clamp(23px,2.4vw,31px)}
 .foot nav{display:grid;justify-items:start;align-content:start}
 .foot nav a{display:flex;align-items:center;min-height:34px;text-decoration:none}
 .foot nav a:hover{color:var(--acc)}
+.foot .gh{gap:.45em}
 .foot b{font-weight:600;color:var(--tx)}
 .by a{display:inline-flex;align-items:center;gap:.45em;min-height:34px;color:var(--tx);text-decoration:none}
 .by a::after{content:"";flex:none;width:.95em;height:.95em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18.901 1.153h3.680l-8.040 9.190L24 22.846h-7.406l-5.800-7.584-6.638 7.584H.474l8.600-9.830L0 1.154h7.594l5.243 6.932ZM17.610 20.644h2.039L6.486 3.240H4.298Z'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -116,6 +120,7 @@ html[dir="ltr"] .index a span{direction:ltr}
   .top{flex-wrap:wrap;padding-top:8px}
   .top{column-gap:10px}
   .top .lang{margin-inline-start:auto;padding-inline:6px;font-size:14.5px}
+  .top .gh{width:28px;margin-inline:-4px}
   .top .btn{padding-inline:13px;font-size:14.5px}
   .top nav{order:3;flex-wrap:wrap;width:100%;margin:0}
 }
