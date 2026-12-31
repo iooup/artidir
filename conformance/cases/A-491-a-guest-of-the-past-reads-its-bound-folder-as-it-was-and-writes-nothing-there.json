@@ -1,0 +1,109 @@
+{
+  "id": "A-491",
+  "title": "A guest of the past reads its bound folder as it was and writes nothing there",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Tasks\", \"schemas\": {\"board.json\": \"schemas/board.v1.json\"}, \"folders\": {\"labs\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at",
+    "folders": {
+      "labs": "main:notes"
+    }
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "changed\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:notes/hello.md"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "labs",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "labs",
+          "file": "hello.md",
+          "content": "hello\n"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "labs",
+          "file": "hello.md",
+          "text": "mine\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        },
+        "fileEquals": {
+          "rel": "notes/hello.md",
+          "text": "changed\n"
+        }
+      }
+    }
+  ]
+}

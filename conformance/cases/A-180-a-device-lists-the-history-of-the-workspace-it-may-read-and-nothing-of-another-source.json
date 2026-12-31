@@ -1,0 +1,98 @@
+{
+  "id": "A-180",
+  "title": "A device lists the history of the workspace it may read, and nothing of another source",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "other": "basic"
+  },
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "as": "shell",
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "changed\n",
+        "baseRevision": "$rev"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "other:notes/far.md",
+        "content": "far\n"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "limit": 1
+      },
+      "expect": {
+        "entriesInclude": [
+          "notes/hello.md"
+        ],
+        "never": [
+          "other:"
+        ]
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "entriesInclude": [
+          "notes/hello.md"
+        ]
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "ref": "other:notes/far.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "revision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileEquals": {
+          "rel": "notes/hello.md",
+          "text": "changed\n"
+        }
+      }
+    }
+  ]
+}

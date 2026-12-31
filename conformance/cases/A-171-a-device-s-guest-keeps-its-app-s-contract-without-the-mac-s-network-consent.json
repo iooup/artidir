@@ -1,0 +1,115 @@
+{
+  "id": "A-171",
+  "title": "A device's guest keeps its app's contract without the Mac's network consent, and with the folder bound to it",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"api.example.com\"], \"folders\": { \"notes\": {} } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "device"
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "notes",
+        "folder": "main:notes"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "required"
+            },
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:notes"
+              }
+            ],
+            "data": {
+              "writable": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "required"
+            },
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:notes"
+              }
+            ],
+            "data": {
+              "writable": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

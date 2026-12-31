@@ -1,0 +1,33 @@
+{
+  "id": "A-040",
+  "title": "Agents cannot create apps unless allowed",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowWrite": false
+  },
+  "steps": [
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Anything",
+        "files": [
+          {
+            "file": "app.html",
+            "text": "x"
+          }
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/anything/app.html"
+      }
+    }
+  ]
+}

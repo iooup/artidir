@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "Budget sorter",
+  "icon": "idea",
+  "agent": {
+    "fills": ["main:apps/budget/data/suggestions"],
+    "where": "this-mac",
+    "runner": "launchd: run/run.sh every morning, claude -p",
+    "uses": ["Claude Code (claude -p)"]
+  }
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 1;
+const waiting = new Map();
+addEventListener("message", (e) => {
+  if (e.source !== parent || !e.data || !waiting.has(e.data.id)) return;
+  waiting.get(e.data.id)(e.data);
+  waiting.delete(e.data.id);
+});
+const request = (method, params, extra) => new Promise((resolve) => {
+  const id = "b" + next++;
+  waiting.set(id, resolve);
+  parent.postMessage(Object.assign({ jsonrpc: "2.0", id, method, params }, extra || {}), "*");
+});
+const call = (name, args, extra) => request("tools/call", { name, arguments: args }, extra);
+const reason = (reply) => reply.error ? "error " + reply.error.code
+  : reply.result && reply.result.isError ? reply.result.structuredContent.reason : "ok";
+const app = "{{app}}";
+(async () => {
+  const save = async (file) => reason(await call("arti_save", { app, file, text: "x", baseRevision: null }));
+  const replace = async (file) => {
+    const read = await call("arti_read", { app, file });
+    const base = read.result && read.result.structuredContent && read.result.structuredContent.revision;
+    return reason(await call("arti_save", { app, file, text: "x", baseRevision: base || null }));
+  };
+  R("entry", await replace("app.html"));
+  R("manifest", await replace("arti.json"));
+  R("new-file", await save("notes.md"));
+  R("other-app", await save("../journal/data/x.md"));
+  R("dot-dot", await save("data/../x.md"));
+  R("absolute", await save("/tmp/x.md"));
+  const entry = await call("arti_read", { app, file: "app.html" });
+  R("delete-entry", reason(await call("arti_delete", { app, file: "app.html",
+    baseRevision: entry.result.structuredContent.revision })));
+  R("inside", await save("data/inside.md"));
+  done();
+})();
+</script>
+</body></html>

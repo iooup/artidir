@@ -1,0 +1,24 @@
+{
+  "id": "A-100",
+  "title": "An external change reaches its subscriber once, as generation 1",
+  "level": "A",
+  "spec": ["spec/events.md#2-coalescing-and-generations", "spec/api.md#4-notifications"],
+  "fixture": "basic",
+  "principal": { "kind": "shell" },
+  "steps": [
+    {
+      "call": "watch.subscribe",
+      "params": { "refs": ["main:notes/hello.md"] },
+      "bind": { "sub": "result.subscription" },
+      "expect": { "result": { "generation": 0 } }
+    },
+    { "act": { "write": { "rel": "notes/hello.md", "text": "changed by another program\n" } } },
+    {
+      "await": {
+        "notifications": [
+          { "method": "watch.invalidated", "params": { "subscription": "$sub", "generation": 1, "refs": ["main:notes/hello.md"], "reason": "external" } }
+        ]
+      }
+    }
+  ]
+}

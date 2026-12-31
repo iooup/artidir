@@ -1,0 +1,62 @@
+{
+  "id": "A-133",
+  "title": "A card's fills grant nothing",
+  "level": "A",
+  "spec": [
+    "spec/format.md#31-agent-cards",
+    "spec/capabilities.md#2-check"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/importer/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Board importer\", \"agent\": {\"fills\": [\"main:apps/tasks/data/board.json\"]}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "read": [
+      "main:agents"
+    ]
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:agents/importer"
+      },
+      "expect": {
+        "result": {
+          "kind": "folder",
+          "manifest": {
+            "state": "valid"
+          }
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

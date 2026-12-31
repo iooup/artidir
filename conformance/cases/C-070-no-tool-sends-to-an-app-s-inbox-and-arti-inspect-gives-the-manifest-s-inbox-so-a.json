@@ -1,0 +1,84 @@
+{
+  "id": "C-070",
+  "title": "No tool sends to an app's inbox, and arti_inspect gives the manifest's inbox, so an agent finds the folder from it",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#5-what-artidir-does-not-expose-over-mcp",
+    "spec/mcp.md#3-tools",
+    "spec/format.md#38-what-an-app-takes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "apps": [
+      "main:apps/desk"
+    ],
+    "allowWrite": [
+      "main:apps/desk"
+    ]
+  },
+  "steps": [
+    {
+      "list": "tools",
+      "expect": {
+        "exclude": [
+          "inbox_send",
+          "arti_send",
+          "arti_inbox_send",
+          "arti_offer"
+        ],
+        "never": [
+          "inbox.send"
+        ]
+      }
+    },
+    {
+      "tool": "arti_inspect",
+      "arguments": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "valid",
+            "normalized": {
+              "inbox": {
+                "folder": "inbox",
+                "ext": "txt",
+                "desc": "A task, in a few words"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

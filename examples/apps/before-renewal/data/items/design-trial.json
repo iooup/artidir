@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "design-trial",
+  "kind": "trial",
+  "name": "Drawing app, free trial",
+  "party": "The drawing app",
+  "renews": true,
+  "ends": "2026-12-31",
+  "noticeDays": 1,
+  "ifNot": "SAR 45 a month starts",
+  "quote": "Your trial ends on December 31, 2026. We then charge your card SAR 45 a month unless you cancel a day before.",
+  "file": "data/documents/design-trial.md",
+  "found": "2026-12-20",
+  "amount": 45,
+  "currency": "SAR",
+  "per": "month"
+}

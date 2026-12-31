@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "domain",
+  "kind": "subscription",
+  "name": "The blog’s domain",
+  "party": "The registrar",
+  "renews": true,
+  "ends": "2027-11-12",
+  "noticeDays": 1,
+  "ifNot": "Renews for a year at SAR 75",
+  "quote": "The domain renews automatically on November 12, 2027 with the saved payment method.",
+  "file": "data/documents/domain.md",
+  "found": "2026-12-20",
+  "amount": 75,
+  "currency": "SAR",
+  "per": "year"
+}

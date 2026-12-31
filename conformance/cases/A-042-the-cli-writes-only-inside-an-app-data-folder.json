@@ -1,0 +1,49 @@
+{
+  "id": "A-042",
+  "title": "The CLI writes only inside an app's data folder, with a base revision",
+  "level": "A",
+  "spec": [
+    "spec/cli.md#1-verbs",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "cli",
+    "put": "apps/tasks/data/board.json"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "revisionOf": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        }
+      }
+    }
+  ]
+}

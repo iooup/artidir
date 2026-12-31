@@ -1,0 +1,110 @@
+{
+  "id": "A-190",
+  "title": "A window watches a tile's file by the Ref catalog.apps gives and reads the new line",
+  "level": "A",
+  "spec": [
+    "spec/events.md#4-consumers",
+    "spec/format.md#34-the-tile"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/pulse/app.html",
+        "text": "<p>pulse</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/pulse/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/pulse/data/status.json",
+        "text": "{ \"line\": \"Nothing waits\", \"count\": 0 }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/pulse",
+              "tile": {
+                "ref": "main:apps/pulse/data/status.json",
+                "line": "Nothing waits",
+                "count": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "refs": [
+          "main:apps/pulse/data/status.json"
+        ]
+      },
+      "bind": {
+        "sub": "result.subscription"
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/pulse/data/status.json",
+          "text": "{ \"line\": \"One build waits\", \"count\": 1 }\n"
+        }
+      }
+    },
+    {
+      "await": {
+        "exactly": false,
+        "notifications": [
+          {
+            "method": "watch.invalidated",
+            "params": {
+              "subscription": "$sub",
+              "refs": [
+                "main:apps/pulse/data/status.json"
+              ],
+              "reason": "external"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/pulse",
+              "tile": {
+                "ref": "main:apps/pulse/data/status.json",
+                "line": "One build waits",
+                "count": 1
+              }
+            }
+          ]
+        },
+        "never": [
+          "Nothing waits"
+        ]
+      }
+    }
+  ]
+}

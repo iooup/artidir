@@ -1,0 +1,106 @@
+{
+  "id": "C-021",
+  "title": "An MCP session's writes name one run its host minted, and `history.list` finds them by it",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "next",
+              "title": "Next"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "file": "data/board.json"
+        }
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "done",
+              "title": "Done"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "file": "data/board.json"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "run": "entries.0.run"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "op": "write",
+              "principal": "mcp"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

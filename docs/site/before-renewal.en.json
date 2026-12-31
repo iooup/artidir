@@ -1,0 +1,21 @@
+{
+ "keep": [],
+ "pairs": [
+  ["آخر يوم للإلغاء أو المطالبة بالضمان، ومعه جملته من عقدك. جرّبه في الصفحة على بيانات تجريبية، وانظر الملف الذي يتغيّر.", "The last day to cancel or claim, with the sentence it came from. Try it on the page with sample data, and see the file that changes."],
+  ["يكتبه: للتجربة فقط", "Written by: for trying it only"],
+  ["وكيل يقرأ وثائقك، وأنت تؤكد", "An agent that reads your documents, and you confirm"],
+  ["وثائق تختار مجلدها", "Documents, in a folder you choose"],
+  ["قرأ الوكيل عقد صيانة المكيّف، فدخل القائمة بيومه والجملة التي جاء منها.", "The agent read the air conditioner’s service contract, and it joined the list with its day and the sentence it came from."],
+  ["كل اشتراك أو ضمان في ملف: يومه، والجملة التي جاء منها.", "Each subscription or warranty in a file: its day, and the sentence it came from."],
+  ["ما أكدته أو صحّحته، وما قررته. لا يكتبه وكيلك أبدًا.", "What you confirmed or corrected, and what you decided. Your agent never writes it."],
+  ["أقرب يوم ينتظرك، ورمل الأيقونة.", "The nearest day that waits for you, and the sand in the icon."],
+  ["أسماء الوثائق التي قرأها وكيلك. يكتبه آخرًا.", "The names of the documents your agent has read. It writes this last."],
+  ["وثائق تجريبية، يحذفها وكيلك حين يقرأ وثائقك.", "Sample documents, which your agent deletes when it reads yours."],
+  ["املأه من عقودي", "Fill it from my contracts"],
+  ["اجمع ما أدفعه", "Add up what I pay"],
+  ["في تطبيق <b dir=\"ltr\">Before It Renews</b> في artidir، أضف مجموع ما أدفعه في السنة على ما أبقيته. ولا تغيّر قراراتي.", "In the <b dir=\"ltr\">Before It Renews</b> app in artidir, add the total I pay in a year for what I kept. Do not change my decisions."],
+  ["حوّل تطبيق <b dir=\"ltr\">Before It Renews</b> في artidir إلى العربية: كل كلمة في صفحته، وتواريخه وأعداده، واجعل الصفحة تُقرأ من اليمين. ولا تلمس ما في <bdi>data/</bdi>.", "Put the <b dir=\"ltr\">Before It Renews</b> app in artidir into my language: every word of its page, its dates and numbers, and the side the page reads from. Leave everything in <bdi>data/</bdi> alone."],
+  ["أعد تطبيق <b dir=\"ltr\">Before It Renews</b> إلى artidir: نزّل <span dir=\"ltr\">https://artidir.com/apps/before-renewal.zip</span>، وضع المجلد الذي فيه داخل <bdi>apps/</bdi> في مساحة العمل. إن كان هناك مجلد باسمه فلا تلمسه واسألني. ثم شغّل <bdi>artidir check --strict</bdi> عليه وافتحه لي.", "Bring the <b dir=\"ltr\">Before It Renews</b> app back to artidir: download <span dir=\"ltr\">https://artidir.com/apps/before-renewal.zip</span>, and put the folder in it inside <bdi>apps/</bdi> in the workspace. If a folder of that name is there, leave it alone and ask me. Then run <bdi>artidir check --strict</bdi> on it and open it for me."],
+  ["وثائقك، ووكيل يقرؤها", "Your documents, and an agent to read them"]
+ ]
+}

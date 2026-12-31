@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "phone",
+  "kind": "contract",
+  "name": "Phone plan",
+  "party": "The phone company",
+  "renews": true,
+  "ends": "2027-01-20",
+  "noticeDays": 7,
+  "ifNot": "Renews for a year at SAR 1,188",
+  "quote": "The contract ends on January 20, 2027 and renews for a year. Cancel at least seven days before.",
+  "file": "data/documents/phone.md",
+  "found": "2026-12-20",
+  "amount": 1188,
+  "currency": "SAR",
+  "per": "year"
+}

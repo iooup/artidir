@@ -1,0 +1,164 @@
+{
+  "id": "C-038",
+  "title": "A device is refused the instruction file and the document an agent made, and makes again only the document the shell's undo removed",
+  "level": "C",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowCreate": [
+      "main:notes"
+    ],
+    "device": {
+      "name": "Kitchen phone",
+      "documents": true
+    }
+  },
+  "steps": [
+    {
+      "tool": "arti_create",
+      "arguments": {
+        "ref": "main:notes/AGENTS.md",
+        "text": "rules\n"
+      }
+    },
+    {
+      "tool": "arti_create",
+      "arguments": {
+        "ref": "main:notes/todo.md",
+        "text": "todo\n"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/todo.md"
+      },
+      "bind": {
+        "run": "entries.0.run"
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:notes/AGENTS.md",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "delete"
+              }
+            },
+            {
+              "ref": "main:notes/todo.md",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "delete"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:notes/AGENTS.md",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "delete"
+              }
+            },
+            {
+              "ref": "main:notes/todo.md",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "delete"
+              }
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "notes/todo.md",
+          "text": "todo\n"
+        },
+        "fileUnchanged": "notes/AGENTS.md"
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "$run"
+      },
+      "bind": {
+        "shell": "run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:notes/AGENTS.md",
+              "state": "remove"
+            },
+            {
+              "ref": "main:notes/todo.md",
+              "state": "remove"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "device",
+      "params": {
+        "run": "$shell"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:notes/AGENTS.md",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "create"
+              }
+            },
+            {
+              "ref": "main:notes/todo.md",
+              "state": "restore"
+            }
+          ]
+        },
+        "fileAbsent": "notes/AGENTS.md",
+        "fileEquals": {
+          "rel": "notes/todo.md",
+          "text": "todo\n"
+        }
+      }
+    }
+  ]
+}

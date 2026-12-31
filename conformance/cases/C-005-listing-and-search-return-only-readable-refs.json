@@ -1,0 +1,102 @@
+{
+  "id": "C-005",
+  "title": "arti_list and arti_search return only Refs the agent may read",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "notes/zebra.md",
+        "text": "a zebra in the notes"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/tasks/data/zebra.md",
+        "text": "a zebra in an app"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "read": [
+      "main:notes"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_list",
+      "arguments": {
+        "ref": "main:notes"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:notes/hello.md"
+            },
+            {
+              "ref": "main:notes/zebra.md"
+            }
+          ]
+        },
+        "text": "main:notes: ",
+        "never": [
+          ".hidden"
+        ]
+      }
+    },
+    {
+      "tool": "arti_list",
+      "arguments": {
+        "ref": "main:apps"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "tool": "arti_search",
+      "arguments": {
+        "query": "zebra",
+        "content": true
+      },
+      "expect": {
+        "result": {
+          "results": [
+            {
+              "ref": "main:notes/zebra.md"
+            }
+          ]
+        },
+        "never": [
+          "main:apps"
+        ]
+      }
+    },
+    {
+      "tool": "arti_sources",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "sources": [
+            {
+              "id": "main"
+            }
+          ],
+          "access": [
+            {
+              "ref": "main:notes"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

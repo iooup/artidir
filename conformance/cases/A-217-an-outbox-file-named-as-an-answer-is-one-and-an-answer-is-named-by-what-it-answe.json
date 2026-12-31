@@ -1,0 +1,156 @@
+{
+  "id": "A-217",
+  "title": "An outbox file named as an answer is one, and an answer is named by what it answers, made or replaced",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00Z\", \"kind\": \"message\", \"text\": \"Run it\"}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/kind",
+            "keyword": "const"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/a-1.json",
+        "content": "{\"version\": 1, \"id\": \"a-1\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/id",
+            "keyword": "const"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/outbox/a-1.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/a-5df2ca62a5052583e7c6bc8a1b1b4b45.json",
+        "content": "{\"version\": 1, \"id\": \"a-5df2ca62a5052583e7c6bc8a1b1b4b45\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/id",
+            "keyword": "const"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/outbox/a-5df2ca62a5052583e7c6bc8a1b1b4b45.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      },
+      "expect": {
+        "revisionOf": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "baseRevision": "$rev",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00Z\", \"kind\": \"message\", \"text\": \"Run it\"}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/kind",
+            "keyword": "const"
+          }
+        },
+        "fileUnchanged": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "baseRevision": "$rev",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"note-1\", \"digest\": \"v1\", \"text\": \"Ship it\"}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/id",
+            "keyword": "const"
+          }
+        },
+        "fileUnchanged": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "baseRevision": "$rev",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": false}\n"
+      },
+      "expect": {
+        "revisionOf": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/m-1.json",
+        "content": "{\"version\": 1, \"id\": \"m-1\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"message\", \"text\": \"Run the tests again\"}\n"
+      },
+      "expect": {
+        "revisionOf": "apps/alpha/data/outbox/m-1.json"
+      }
+    }
+  ]
+}

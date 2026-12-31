@@ -1,0 +1,27 @@
+{
+  "id": "A-006",
+  "title": "Create never replaces an existing file",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#52-create"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "clobber\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "exists"
+        },
+        "fileUnchanged": "notes/hello.md"
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "C-032",
+  "title": "A view's InitialState gives each list as not granted, though the user gave it in the desktop host",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/bridge.md#2-handshake"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<!doctype html><p>room</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<!doctype html><p>alpha</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"A question only its own app shows\", \"kind\": \"allow\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/room"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "tool": "app_main_room",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "app": "main:apps/room",
+          "catalog": [
+            {
+              "name": "waiting",
+              "granted": false
+            }
+          ]
+        },
+        "never": [
+          "\"granted\":true",
+          "A question only its own app shows"
+        ]
+      }
+    }
+  ]
+}

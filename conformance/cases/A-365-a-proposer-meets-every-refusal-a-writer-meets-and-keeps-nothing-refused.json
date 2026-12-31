@@ -1,0 +1,160 @@
+{
+  "id": "A-365",
+  "title": "A proposer meets the refusals a writer meets — the schema, data/ alone, an ignored manifest, an app only a window answers — and keeps nothing it was refused",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/refs-and-storage.md#10-proposals",
+    "spec/capabilities.md#2-check",
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\", \"answers\": \"window\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": []}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": "propose"
+            },
+            {
+              "ref": "main:apps/readonly",
+              "visible": true,
+              "edit": "propose"
+            },
+            {
+              "ref": "main:apps/desk",
+              "visible": true,
+              "edit": "propose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 2 }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ not json",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_json"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/notes.md",
+        "content": "outside data\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "op": "create"
+          }
+        },
+        "fileAbsent": "apps/tasks/notes.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/readonly/data/new.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "read_only"
+          }
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window",
+            "op": "create"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "content": "{ \"version\": 1, \"columns\": [] }\n"
+        },
+        "never": [
+          "proposal"
+        ]
+      }
+    }
+  ]
+}

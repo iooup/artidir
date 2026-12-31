@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "date": "2026-09-30",
+  "trades": [
+    {
+      "id": "20260930-1",
+      "kind": "trade",
+      "symbol": "MCL",
+      "side": "long",
+      "time": "10:50",
+      "setup": "pullback",
+      "entry": 71.2,
+      "stop": 70.95,
+      "target": 71.8,
+      "exit": 71.62,
+      "qty": 3,
+      "plan": true,
+      "grade": "B",
+      "notes": "Why: third touch of the morning’s line.\nExit: took it when the volume dried up.",
+      "tags": [
+        "trend"
+      ],
+      "shots": [
+        "shots/2026-09-30-10.53.05.webp"
+      ],
+      "createdAt": "2026-09-30T21:01:00.000Z",
+      "updatedAt": "2026-09-30T21:01:00.000Z"
+    }
+  ]
+}

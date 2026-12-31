@@ -1,0 +1,596 @@
+{
+  "id": "A-147",
+  "title": "The shell's state keeps what the user used on each day, newest first, within DaysMax and DayUsedMax",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#6-preferences-and-machine-state"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "days": [
+            {
+              "day": "2026-11-12",
+              "used": [
+                "main:apps/notes",
+                "main:."
+              ]
+            },
+            {
+              "day": "2026-11-10",
+              "used": [
+                "main:apps/tasks"
+              ]
+            }
+          ]
+        },
+        "baseRevision": null
+      },
+      "bind": {
+        "rev": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "state": {
+            "days": [
+              {
+                "day": "2026-11-12",
+                "used": [
+                  "main:apps/notes",
+                  "main:."
+                ]
+              },
+              {
+                "day": "2026-11-10",
+                "used": [
+                  "main:apps/tasks"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "state.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "state": {
+            "version": 1,
+            "days": [
+              {
+                "day": "2026-11-12",
+                "used": [
+                  "main:apps/notes",
+                  "main:."
+                ]
+              },
+              {
+                "day": "2026-11-10",
+                "used": [
+                  "main:apps/tasks"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "days": [
+            {
+              "day": "2026-02-30",
+              "used": [
+                "main:apps/notes"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/state/days/0/day"
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "days": [
+            {
+              "day": "2026-11-10",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-12",
+              "used": [
+                "main:apps/notes"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/state/days/1/day"
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "days": [
+            {
+              "day": "2026-11-12",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-12",
+              "used": [
+                "main:apps/tasks"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/state/days/1/day"
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "days": [
+            {
+              "day": "2026-11-12",
+              "used": [
+                "main:apps/notes",
+                "main:apps/notes"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/state/days/0/used/1"
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "days": [
+            {
+              "day": "2026-11-12",
+              "used": []
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/state/days/0/used"
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "days": [
+            {
+              "day": "2026-11-12",
+              "used": [
+                "main:../up"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "days": [
+            {
+              "day": "2026-11-12",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-11",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-10",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-09",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-08",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-07",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-06",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-05",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-04",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-03",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-02",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-01",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-31",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-30",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-29",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-28",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-27",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-26",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-25",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-24",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-23",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-22",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-21",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-20",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-19",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-18",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-17",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-16",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-15",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-14",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-13",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-12",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-11",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-10",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-09",
+              "used": [
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-10-08",
+              "used": [
+                "main:apps/notes"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "too_large",
+          "data": {
+            "cap": "DaysMax"
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "days": [
+            {
+              "day": "2026-11-12",
+              "used": [
+                "main:apps/a0",
+                "main:apps/a1",
+                "main:apps/a2",
+                "main:apps/a3",
+                "main:apps/a4",
+                "main:apps/a5",
+                "main:apps/a6",
+                "main:apps/a7",
+                "main:apps/a8",
+                "main:apps/a9",
+                "main:apps/a10",
+                "main:apps/a11",
+                "main:apps/a12",
+                "main:apps/a13",
+                "main:apps/a14",
+                "main:apps/a15",
+                "main:apps/a16",
+                "main:apps/a17",
+                "main:apps/a18",
+                "main:apps/a19",
+                "main:apps/a20",
+                "main:apps/a21",
+                "main:apps/a22",
+                "main:apps/a23",
+                "main:apps/a24",
+                "main:apps/a25",
+                "main:apps/a26",
+                "main:apps/a27",
+                "main:apps/a28",
+                "main:apps/a29",
+                "main:apps/a30",
+                "main:apps/a31",
+                "main:apps/a32",
+                "main:apps/a33",
+                "main:apps/a34",
+                "main:apps/a35",
+                "main:apps/a36",
+                "main:apps/a37",
+                "main:apps/a38",
+                "main:apps/a39",
+                "main:apps/a40",
+                "main:apps/a41",
+                "main:apps/a42",
+                "main:apps/a43",
+                "main:apps/a44",
+                "main:apps/a45",
+                "main:apps/a46",
+                "main:apps/a47",
+                "main:apps/a48",
+                "main:apps/a49",
+                "main:apps/a50",
+                "main:apps/a51",
+                "main:apps/a52",
+                "main:apps/a53",
+                "main:apps/a54",
+                "main:apps/a55",
+                "main:apps/a56",
+                "main:apps/a57",
+                "main:apps/a58",
+                "main:apps/a59",
+                "main:apps/a60",
+                "main:apps/a61",
+                "main:apps/a62",
+                "main:apps/a63",
+                "main:apps/a64"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "too_large",
+          "data": {
+            "cap": "DayUsedMax"
+          }
+        }
+      }
+    },
+    {
+      "call": "state.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "state": {
+            "days": [
+              {
+                "day": "2026-11-12",
+                "used": [
+                  "main:apps/notes",
+                  "main:."
+                ]
+              },
+              {
+                "day": "2026-11-10",
+                "used": [
+                  "main:apps/tasks"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

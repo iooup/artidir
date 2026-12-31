@@ -1,0 +1,96 @@
+{
+  "id": "A-282",
+  "title": "A list is taken back at a Ref where no app is, with no contract to give, so the folder it was given to is asked again when it is back",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "act": {
+        "rename": {
+          "from": "apps/room",
+          "to": "apps/away"
+        }
+      }
+    },
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/ROOM",
+        "name": "waiting",
+        "granted": false
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "act": {
+        "rename": {
+          "from": "apps/away",
+          "to": "apps/room"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    }
+  ]
+}

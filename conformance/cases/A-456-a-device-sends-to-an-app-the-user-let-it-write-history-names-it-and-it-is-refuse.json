@@ -1,0 +1,205 @@
+{
+  "id": "A-456",
+  "title": "A device sends to an app the user let it write, history names it, and it is refused in an app it was not given, told so by maySend, in one it cannot read, and where a folder above the app cannot be judged",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "other": "basic"
+  },
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words.\\nOne a line.\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<p>plain</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Plain\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/app.html",
+        "text": "<p>lost</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Lost\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"json\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/desk"
+    ]
+  },
+  "steps": [
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "from the phone\n"
+      },
+      "bind": {
+        "ref": "result.ref"
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "ref": "$ref"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "create",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "$ref"
+      },
+      "expect": {
+        "result": {
+          "content": "from the phone\n"
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/drafts",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted",
+            "op": "create"
+          }
+        }
+      }
+    },
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/desk",
+              "inbox": {
+                "maySend": true
+              }
+            },
+            {
+              "ref": "main:apps/drafts",
+              "inbox": {
+                "ref": "main:apps/drafts/data/drafts",
+                "maySend": false
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "other:apps/tasks",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "ref": "other:apps/tasks",
+            "op": "read"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "other:apps/missing",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "ref": "other:apps/missing",
+            "op": "read"
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/arti.json",
+          "text": "{ not json\n"
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "entry_unknown",
+            "op": "create"
+          }
+        }
+      }
+    }
+  ]
+}

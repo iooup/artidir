@@ -1,0 +1,66 @@
+{
+  "arti": 2,
+  "name": "Morning Paper",
+  "desc": "A daily paper your agent writes before you wake, on the topics you choose, with a deeper look at any story when you ask",
+  "icon": "news",
+  "accent": "#b84032",
+  "tile": {
+    "file": "status.json"
+  },
+  "outbox": {
+    "folder": "outbox",
+    "receipts": "receipts.json"
+  },
+  "waiting": {
+    "file": "waiting.json"
+  },
+  "tags": [
+    "briefing",
+    "reading",
+    "agents"
+  ],
+  "drawing": [
+    {
+      "d": "M28 28H104A8 8 0 0 1 112 36V102A8 8 0 0 1 104 110H28A8 8 0 0 1 20 102V36A8 8 0 0 1 28 28Z",
+      "light": "dim"
+    },
+    {
+      "d": "M22 14H89A10 10 0 0 1 99 24V104A10 10 0 0 1 89 114H22A10 10 0 0 1 12 104V24A10 10 0 0 1 22 14Z",
+      "light": "clear"
+    },
+    {
+      "d": "M24 18H86A8 8 0 0 1 94 26V102A8 8 0 0 1 86 110H24A8 8 0 0 1 16 102V26A8 8 0 0 1 24 18Z"
+    },
+    {
+      "d": "M27 33H83",
+      "line": 8,
+      "light": "clear"
+    },
+    {
+      "d": "M29 45H55A4 4 0 0 1 59 49V71A4 4 0 0 1 55 75H29A4 4 0 0 1 25 71V49A4 4 0 0 1 29 45Z",
+      "light": "clear"
+    },
+    {
+      "d": "M32 49H52A3 3 0 0 1 55 52V68A3 3 0 0 1 52 71H32A3 3 0 0 1 29 68V52A3 3 0 0 1 32 49Z",
+      "value": 0
+    },
+    {
+      "d": "M68 53H82M68 67H82",
+      "line": 6,
+      "light": "clear"
+    },
+    {
+      "d": "M28 85H82M28 97H66",
+      "line": 6,
+      "light": "clear"
+    }
+  ],
+  "schemas": {
+    "status.json": "schemas/status.v1.json",
+    "issues/*.json": "schemas/issue.v1.json",
+    "briefs/*.json": "schemas/brief.v1.json",
+    "settings.json": "schemas/settings.v1.json",
+    "saved.json": "schemas/saved.v1.json",
+    "requests.json": "schemas/requests.v1.json"
+  }
+}

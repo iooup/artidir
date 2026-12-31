@@ -1,0 +1,162 @@
+{
+  "id": "A-210",
+  "title": "waiting.answer creates the answer once, under the id its item and digest give, as the keys were listed",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\", \"answers\": \"window\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"سؤال 1\", \"digest\": \"v2\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"أيّ فرع؟\", \"kind\": \"choose\", \"options\": [{\"id\": \"نعم\", \"text\": \"نعم\"}, {\"id\": \"لا\", \"text\": \"لا\"}]}, {\"id\": \"odd‮-7\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Seven\", \"kind\": \"text\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "items": [
+                {
+                  "id": "سؤال 1",
+                  "digest": "v2",
+                  "options": [
+                    {
+                      "id": "نعم"
+                    }
+                  ]
+                },
+                {
+                  "id": "odd‮-7",
+                  "title": "Seven"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/alpha",
+        "item": "run-42",
+        "digest": "sha256:9f2c",
+        "allow": false
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+        },
+        "revisionOf": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/alpha",
+        "item": "سؤال 1",
+        "digest": "v2",
+        "choice": [
+          "نعم"
+        ]
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/alpha/data/outbox/a-29bf18dfb2a28e8090b21c4634cda9ad.json"
+        },
+        "revisionOf": "apps/alpha/data/outbox/a-29bf18dfb2a28e8090b21c4634cda9ad.json"
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/alpha",
+        "item": "odd‮-7",
+        "digest": "v1",
+        "text": "Seven it is"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/alpha/data/outbox/a-1df36115e303e93796b5615a60da251c.json"
+        },
+        "revisionOf": "apps/alpha/data/outbox/a-1df36115e303e93796b5615a60da251c.json"
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/alpha",
+        "item": "run-42",
+        "digest": "sha256:9f2c",
+        "allow": true
+      },
+      "expect": {
+        "error": {
+          "reason": "exists",
+          "data": {
+            "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+          }
+        },
+        "fileUnchanged": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "items": [
+                {
+                  "id": "run-42",
+                  "answer": {
+                    "id": "a-72449e00c33658fb97246f6bf6663dd5",
+                    "by": "shell"
+                  }
+                },
+                {
+                  "id": "سؤال 1",
+                  "answer": {
+                    "id": "a-29bf18dfb2a28e8090b21c4634cda9ad"
+                  }
+                },
+                {
+                  "id": "odd‮-7",
+                  "answer": {
+                    "id": "a-1df36115e303e93796b5615a60da251c"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

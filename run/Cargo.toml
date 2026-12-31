@@ -1,0 +1,28 @@
+[package]
+name = "artidir-run"
+description = "artidir-run: starts the agents the user enabled on this machine, and runs only what they enabled"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "artidir-run"
+path = "src/main.rs"
+
+# Nothing of the core, the `artidir` binary, or a host, but the code they
+# share in artidir-base and the secure roots of artidir-fs: `cargo xtask
+# check` holds it (decision 51, decision 56). Each other dependency is a row
+# of docs/dependencies.md.
+[dependencies]
+artidir-base.workspace = true
+artidir-fs.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "gym",
+  "kind": "contract",
+  "name": "Gym membership",
+  "party": "The gym",
+  "renews": true,
+  "ends": "2027-01-27",
+  "noticeDays": 30,
+  "ifNot": "Renews for a full year at SAR 1,800",
+  "quote": "The membership renews automatically for a full year at the same price, unless the member tells the office in writing thirty days before it ends.",
+  "file": "data/documents/gym.md",
+  "found": "2026-12-20",
+  "amount": 1800,
+  "currency": "SAR",
+  "per": "year"
+}

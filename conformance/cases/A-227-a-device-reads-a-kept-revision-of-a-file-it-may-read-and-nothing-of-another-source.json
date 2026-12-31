@@ -1,0 +1,74 @@
+{
+  "id": "A-227",
+  "title": "A device reads a kept revision of a file it may read, and nothing of another source",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "other": "basic"
+  },
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "as": "shell",
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "changed\n",
+        "baseRevision": "$rev"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "other:notes/hello.md",
+        "content": "far away\n",
+        "baseRevision": "$rev"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "history.read",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "revision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "content": "hello\n"
+        }
+      }
+    },
+    {
+      "call": "history.read",
+      "params": {
+        "ref": "other:notes/hello.md",
+        "revision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "content"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأذونات في artidir</title>
+<meta name="description" content="ما يستطيعه كل تطبيق ووكيل وهاتف في artidir، وكيف تسمح لتطبيق بالشبكة أو بمجلد أو بقاعدة بيانات أو بمفتاح API، وكيف تسحب الإذن.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-permissions">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html" aria-current="page">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#who">من يستطيع ماذا</a><a href="#network">اسمح لتطبيق بالشبكة</a><a href="#folder">أعطِ تطبيقًا مجلدًا</a><a href="#database">أعطِ تطبيقًا قاعدة بيانات</a><a href="#key">أعطِ تطبيقًا مفتاح API</a><a href="#again">متى يسألك من جديد</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>الأذونات</h1>
+  <p class="lead">ما يستطيعه كل تطبيق ووكيل وهاتف، وأين تسمح له بأكثر، وكيف تسحب ما سمحت به.</p>
+</header>
+<section id="who">
+  <h2>من يستطيع ماذا</h2>
+  <p>هذا ما يستطيعه كل واحد قبل أن تغيّر شيئًا، وأين تغيّره:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>من</th><th>ما له في البداية، وأين تغيّره</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">تطبيق مفتوح</td><td><b>يقرأ مجلده، ويكتب في <code>data/</code> داخله، بلا شبكة.</b><br>حين يطلب <a href="#network">موقعًا</a> أو <a href="#folder">مجلدًا</a> أو <a href="#database">قاعدة بيانات</a> أو <a href="#key">مفتاح API</a>، يسألك artidir. وتسحب الإذن من لوحة التفاصيل</td></tr>
+      <tr><td class="k">وكيل محادثة</td><td><b>لا يرى شيئًا.</b><br>من <b dir="ltr">Settings › Agents</b>، لكل تطبيق ومجلد: <a href="agents.html#access">قرّر ما يراه وكيل المحادثة</a></td></tr>
+      <tr><td class="k">هاتف تضيفه</td><td><b>يقرأ كل مجلد أضفته، ويغيّر بيانات تطبيقات مساحة العمل، ويكتب المستندات.</b><br>من <b dir="ltr">Settings › Devices</b>: <a href="connect-phone.html#allow">اختر ما يغيّره الهاتف</a></td></tr>
+      <tr><td class="k">وكيل برمجي أو سكربت</td><td><b>يقرأ ويكتب كل ما يصل إليه حسابك.</b><br>من إعدادات الوكيل نفسه. لا يوقفه artidir: <a href="agents.html#coding">صِل وكيلًا برمجيًا</a></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>داخل المحادثة</b> يعمل التطبيق بلا شبكة، ولا يصل إلى مجلد آخر ولا إلى قاعدة بيانات ولا إلى مفتاح API، ولو سمحت له بها في النافذة. السبب أن ما يقرؤه التطبيق هناك قد يقرؤه النموذج أيضًا.</p>
+  <p>وقد يجمع تطبيق أسئلة وكلائك من كل التطبيقات في صفحة واحدة. لذلك يطلب منك قائمة ما ينتظر جوابك، وتعطيها له من نافذة artidir على الـ Mac.</p>
+  <p>النص داخل ملف أو صفحة لا يعطي أحدًا إذنًا. وفي صفحة <a href="safety.html">الأمان</a> كيف يُفحص كل طلب.</p>
+</section>
+<section id="network">
+  <h2>اسمح لتطبيق بالشبكة</h2>
+  <p>يسمّي التطبيق في ملفه <code>arti.json</code> المواقع التي يحتاجها. وفي أول مرة يسألك artidir، ويعرض لك كل موقع:</p>
+  <div class="ask-mac" dir="ltr" lang="en" role="img" aria-label="السؤال كما يظهر: هل تسمح لتطبيق City Weather بالشبكة؟ يطلب الاتصال بالموقع api.weather.example. والزران Don’t Allow وAllow"><img src="assets/mark.svg" width="52" height="52" alt=""><b>Allow “City Weather” to use the network?</b><span>It asks to connect to:</span><code>api.weather.example</code><div><span>Don’t Allow</span><span>Allow</span></div></div>
+  <ul>
+    <li><b dir="ltr">Allow</b> يفتح له هذه المواقع وحدها.</li>
+    <li><b dir="ltr">Don’t Allow</b> هو الزر الافتراضي، ويعمل التطبيق بلا شبكة.</li>
+    <li>لتسحب الإذن، افتح لوحة التفاصيل <span dir="ltr">(⌥⌘I)</span> واضغط <b dir="ltr">Revoke</b>.</li>
+  </ul>
+</section>
+<section id="folder">
+  <h2>أعطِ تطبيقًا مجلدًا</h2>
+  <p>قد يحتاج التطبيق مجلدًا غير مجلده، مثل مجلد صور أو بيانات تطبيق آخر. يطلبه منك، وأنت تختار أي مجلد يكون.</p>
+  <ol class="steps">
+    <li><b>افتح التطبيق</b>
+      <p>يسألك artidir مرة واحدة عن كل مجلد لم تختره بعد. ترى في السؤال اسم الطلب، وما يقوله التطبيق عن سببه.</p></li>
+    <li><b>اختر المجلد من القائمة تحت السؤال</b>
+      <p>فيها مساحة العمل والمجلدات التي أضفتها. إن اقترح التطبيق مجلدًا وجدته مختارًا. ولتختار مجلدًا ليس في القائمة، أضفه أولًا من <b dir="ltr">File › Add Folder…</b></p></li>
+    <li><b>اضغط <span dir="ltr">Allow</span></b>
+      <p>يعمل الزر بعد أن تختار مجلدًا. والزر الافتراضي <b dir="ltr">Don’t Allow</b>، فضغطة Return لا تسمح بشيء.</p></li>
+  </ol>
+  <p>يقرأ التطبيق المجلد وما بداخله، ويرى ما يتغيّر فيه. ولا يعرف مكانه على القرص، ولا يكتب فيه إلا إن طلب ذلك وسمحت به.</p>
+  <h3>إن طلب أن يغيّر ما في المجلد</h3>
+  <p>عندها ترى زرين مكان <b dir="ltr">Allow</b>: يقرأ التطبيق فقط مع <b dir="ltr">Read Only</b>، ويقرأ ويغيّر مع <b dir="ltr">Read and Change</b>.</p>
+  <p>إن سمحت بالتغيير، يعدّل الملفات هناك وينشئها ويحذفها، ولا يسألك كل مرة. لا يغيّر صفحة تطبيق، ولا مجلد وكيل. ويحفظ السجل ما استبدله أو حذفه مدة، <a href="usage.html#undo">فترجعه إن أردت</a>.</p>
+  <div class="callout caution"><span class="lab">انتبه</span>
+<div>تطبيق سمحت له بالشبكة قد يرسل ما يقرؤه إلى المواقع التي سمحت بها. ووكيل سمحت له بتغيير شيفرة التطبيق قد يجعله يقرأ المجلد له، أو يغيّره إن سمحت بذلك. إن كان شيء من ذلك، ذكره السؤال.</div></div>
+  <p>لتغيّر اختيارك، افتح لوحة التفاصيل، وفي <span dir="ltr">Folders</span> اضغط <b dir="ltr">Change…</b>. ولتوقف التغيير وتُبقي القراءة، اضغط <b dir="ltr">Stop Changes</b>. ولتسحب المجلد كله، اضغط <b dir="ltr">Take Back</b>. ويسري ذلك فورًا.</p>
+</section>
+<section id="database">
+  <h2>أعطِ تطبيقًا قاعدة بيانات</h2>
+  <p>قد يعرض التطبيق بيانات كثيرة يحفظها برنامج آخر في قاعدة بيانات SQLite، مثل آلاف الصفقات. يسألك artidir، وتختار أنت ملفها. وإن كان ملفها في <code>data/</code> داخل مجلد التطبيق، قرأه بلا سؤال.</p>
+  <p>يقرأ التطبيق كل ما في قاعدة البيانات، ولا يغيّر فيها شيئًا، ولا يعرف مكانها على القرص. وقد ينتظر البرنامج الذي يكتب فيها لحظة، حين يقرأ التطبيق منها.</p>
+  <p>لتغيّر اختيارك أو تسحبه، افتح لوحة التفاصيل، وتحت <b dir="ltr">Databases</b> اضغط <b dir="ltr">Change…</b> أو <b dir="ltr">Take Back</b>.</p>
+</section>
+<section id="key">
+  <h2>أعطِ تطبيقًا مفتاح API</h2>
+  <p>بعض المواقع لا تجيب إلا بمفتاح API. يطلبه التطبيق، وتختاره أنت مما حفظته حين تسألك النافذة. يستعمله التطبيق في موقعه، ولا يرى نصّه.</p>
+  <p>ويستطيع التطبيق أن يفعل به كل ما يسمح به موقعه، ومنه إنفاق رصيدك.</p>
+  <p>لتختاره لاحقًا أو تسحبه، افتح لوحة التفاصيل، وتحت <b dir="ltr">Keys</b> اضغط <b dir="ltr">Choose…</b> أو <b dir="ltr">Take Back</b>. ولتحفظ واحدًا أول مرة: <a href="schedule.html#keys">احفظ مفاتيح API</a>.</p>
+</section>
+<section id="again">
+  <h2>متى يسألك من جديد</h2>
+  <ul>
+    <li>حين تتغيّر قائمة المواقع التي يطلبها التطبيق.</li>
+    <li>حين يطلب مفتاح API لموقع آخر.</li>
+    <li>حين تختار مجلدًا آخر لتطبيق يطلب التغيير فيه. إذنك بالتغيير للمجلد الأول وحده.</li>
+    <li>حين يحلّ مجلد جديد محل مجلد التطبيق، ولو بالاسم نفسه.</li>
+    <li>حين تفتح مساحة العمل على جهاز آخر. الأذونات تبقى على الجهاز الذي سمحت فيه.</li>
+  </ul>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

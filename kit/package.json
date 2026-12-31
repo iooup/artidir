@@ -1,0 +1,26 @@
+{
+  "name": "@artidir/client",
+  "version": "2.0.0",
+  "license": "MIT OR Apache-2.0",
+  "description": "The artidir guest client: the MCP Apps dialect plus the artidir extension (spec/bridge.md §8)",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist",
+    "style.css",
+    "tokens.css"
+  ],
+  "exports": {
+    ".": "./dist/artidir-client.mjs"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --experimental-vm-modules --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

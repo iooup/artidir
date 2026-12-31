@@ -1,0 +1,119 @@
+{
+  "id": "A-361",
+  "title": "A named set's name is one an agent can be started as, and only an app in a named set takes \"propose\"",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "access.set",
+      "params": {
+        "access": {
+          "version": 1,
+          "named": {
+            "Scout": {}
+          }
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/access/named/Scout"
+          }
+        }
+      }
+    },
+    {
+      "call": "access.set",
+      "params": {
+        "access": {
+          "version": 1,
+          "named": {
+            "../x": {}
+          }
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/access/named/..~1x"
+          }
+        }
+      }
+    },
+    {
+      "call": "access.set",
+      "params": {
+        "access": {
+          "version": 1,
+          "apps": [
+            {
+              "ref": "main:apps/tasks",
+              "edit": "propose"
+            }
+          ]
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "access.set",
+      "params": {
+        "access": {
+          "version": 1,
+          "named": {
+            "scout": {
+              "apps": [
+                {
+                  "ref": "main:apps/tasks",
+                  "edit": "propose",
+                  "code": "propose"
+                }
+              ]
+            }
+          }
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "access.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "access": {
+            "named": {
+              "scout": {
+                "apps": [
+                  {
+                    "ref": "main:apps/tasks",
+                    "edit": "propose",
+                    "code": "propose"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

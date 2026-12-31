@@ -1,0 +1,108 @@
+{
+  "id": "A-061",
+  "title": "An agent checks what it may read, and the report names the Ref",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/cli.md#2-reports"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/web/app.html",
+        "text": "<!doctype html><script>indexedDB.open('x')</script>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/web/arti.json",
+        "text": "{ \"arti\": 2, \"name\": \"Web\" }"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "read": [
+      "main:apps"
+    ]
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_check",
+        "arguments": {
+          "ref": "main:apps"
+        }
+      },
+      "expect": {
+        "result": {
+          "reportVersion": 1,
+          "results": [
+            {
+              "root": "main:apps",
+              "artifacts": [
+                {
+                  "rel": ".",
+                  "kind": "folder"
+                },
+                {
+                  "rel": "readonly",
+                  "kind": "app",
+                  "manifest": {
+                    "state": "ignored"
+                  },
+                  "issues": [
+                    {
+                      "code": "manifest_json_invalid",
+                      "severity": "error"
+                    }
+                  ]
+                },
+                {
+                  "rel": "web",
+                  "kind": "app",
+                  "issues": [
+                    {
+                      "code": "uses_web_storage",
+                      "severity": "warning"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_check",
+        "arguments": {
+          "ref": "main:notes"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_check",
+        "arguments": {
+          "ref": "main:apps/web/app.html"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    }
+  ]
+}

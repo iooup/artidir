@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "readIssues": [
+    "2026-10-06",
+    "2026-10-07"
+  ],
+  "clips": [
+    {
+      "id": "clip-mgf1a0qe",
+      "issueDate": "2026-10-06",
+      "itemId": "lighthouse",
+      "headline": "The book club picks a novel told by a lighthouse",
+      "summary": "It is short, funny, and has no villain. Chapters run about ten minutes each.",
+      "note": "Ask the library to hold a copy for Thursday.",
+      "savedAt": "2026-10-06T07:05:00+03:00"
+    }
+  ]
+}

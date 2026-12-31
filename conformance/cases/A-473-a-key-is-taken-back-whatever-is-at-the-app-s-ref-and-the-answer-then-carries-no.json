@@ -1,0 +1,94 @@
+{
+  "id": "A-473",
+  "title": "A key is taken back whatever is at the app's Ref, and the answer then carries no contract",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.bindKey",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/w"
+        }
+      }
+    },
+    {
+      "call": "consent.unbindKey",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries"
+      },
+      "expect": {
+        "result": {},
+        "never": [
+          "\"contract\""
+        ]
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/w/app.html",
+          "text": "<p>w</p>\n"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/w/arti.json",
+          "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    }
+  ]
+}

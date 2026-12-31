@@ -1,0 +1,51 @@
+{
+  "id": "A-497",
+  "title": "`artidir delete` deletes nothing it did not name, and nothing outside an app's data/ though it names it",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/cli.md#1-verbs"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "cli",
+    "delete": "apps/tasks/app.html"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/app.html"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:apps/tasks/app.html",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/tasks/app.html"
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "notes/hello.md"
+      }
+    }
+  ]
+}

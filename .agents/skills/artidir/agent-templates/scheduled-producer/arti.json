@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "{{NAME}}",
+  "icon": "spark",
+  "agent": {
+    "fills": ["{{FILL}}"],
+    "where": "this-mac",
+    "runner": "by hand: sh run/run.sh, {{AGENT_CLI}}",
+    "uses": []
+  }
+}

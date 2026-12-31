@@ -1,0 +1,5 @@
+{
+  "arti": 2,
+  "name": "Monthly report",
+  "agent": { "fills": ["main:apps/reports/data"], "expect": "P1M" }
+}

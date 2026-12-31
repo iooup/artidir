@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كتابة تطبيق في artidir</title>
+<meta name="description" content="ما تكتب به تطبيقًا في artidir، أو يكتبه وكيلك: القوالب، ودوال window.artidir، وملف arti.json، وأمثلة كاملة تنسخها.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-write-app">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html" aria-current="page">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#rules">ما يلتزم به كل تطبيق</a><a href="#templates">ابدأ من قالب</a><a href="#page">اجعل صفحة عندك تطبيقًا</a><a href="#water">اصنع تطبيقًا من ثلاثة ملفات</a><a href="#conflict">احفظ دون أن تمحو ما كتبه غيرك</a><a href="#daily">احفظ ملفًا لكل يوم</a><a href="#folder">اعرض مجلدًا يختاره المستخدم</a><a href="#sandbox">ما لا يعمل في الإطار المعزول</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>كتابة تطبيق</h1>
+  <p class="lead">التطبيق صفحة ويب واحدة تقرأ ملفاتها وتحفظها. ولا يلزمك أن تكتب شيفرته: يقرأ وكيلك <code>artidir contract</code>، ويكتبه.</p>
+  <p>هذه الصفحة لمن يكتب بيده، أو يريد أن يفهم ما كُتب له. ابدأ من قالب، أو اصنع عدّاد الماء خطوة خطوة. والقائمة الكاملة في <a href="client.html">دوال الصفحة وملف <code>arti.json</code></a>.</p>
+</header>
+<section id="rules">
+  <h2>ما يلتزم به كل تطبيق</h2>
+  <ul>
+    <li><b>يقرأ مجلده.</b> كل ملف فيه وفي ما بداخله، إلا المخفي.</li>
+    <li><b>يكتب في <code>data/</code> وحده.</b> ينشئ الملفات هناك، ويستبدلها، ويحذفها. ولا يغيّر صفحته، ولا <code>arti.json</code>، ولا قواعد الملفات.</li>
+    <li><b>وما زاد بإذن المستخدم.</b> مجلد آخر، أو قاعدة بيانات خارج <code>data/</code>، أو موقع على الشبكة: يذكره في <code>arti.json</code>، ولا يصل إليه حتى يسمح المستخدم.</li>
+  </ul>
+  <p>يفرض artidir هذه الثلاثة، سواء كتب الصفحة إنسان أو وكيل. وتفصيلها في <a href="../../hosts/cli/testdata/golden/contract.md.snap">العقد كاملًا</a>.</p>
+</section>
+<section id="templates">
+  <h2>ابدأ من قالب</h2>
+  <p>كل قالب تطبيق يعمل: صفحة، وبيانات في <code>data/</code>، ولكل ملف JSON قاعدة ملف، وملف <code>README.md</code> يقول ما في كل ملف. ويعرض النص العربي من اليمين.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>القالب</th><th>لـ</th><th>بياناته</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>blank</code></td><td>بداية فارغة</td><td>رقم واحد في <code>data/state.json</code></td></tr>
+      <tr><td><code>list</code></td><td>قائمة تتكرر: مشتريات، حقيبة، مهمات</td><td><code>data/items.json</code>، ويأخذ من <code>data/inbox/</code></td></tr>
+      <tr><td><code>board</code></td><td>عمل الأسبوع، من <span dir="ltr">Next</span> إلى <span dir="ltr">Done</span></td><td><code>data/board.json</code></td></tr>
+      <tr><td><code>journal</code></td><td>ملاحظة كل يوم</td><td>ملف Markdown لكل يوم في <code>data/entries/</code>، ويأخذ من <code>data/inbox/</code></td></tr>
+      <tr><td><code>tracker</code></td><td>عادات آخر سبعة أيام، وكم تتابعت</td><td><code>data/habits.json</code>، وملف لكل يوم في <code>data/log/</code>، ويأخذ من <code>data/inbox/</code></td></tr>
+      <tr><td><code>dashboard</code></td><td>شاشة واحدة للأرقام التي تكتبها سكربتاتك ووكلاؤك</td><td>ملف لكل رقم في <code>data/metrics/</code></td></tr>
+      <tr><td><code>notebook</code></td><td>دراسات وتقارير يزيد عليها وكلاؤك، صفحة بعد صفحة</td><td>ملف لكل ملاحظة أو صفحة في <code>data/</code>، يبدأ اسمه بتاريخه</td></tr>
+      <tr><td><code>room</code></td><td>أسئلة تطبيقاتك كلها في صفحة واحدة، والأحدث أولًا</td><td>لا بيانات له. يقرأ قائمة ما ينتظر، بعد أن تعطيها له في artidir على الـ Mac</td></tr>
+    </tbody>
+  </table></div>
+  <p>«يأخذ من <code>data/inbox/</code>» تعني: ضع هناك ملفًا، من هاتف أو سكربت، فيصير كل سطر فيه بندًا، ثم يُحذف الملف.</p>
+  <p>لتبدأ، شغّل <code>artidir scaffold &lt;template&gt; apps/&lt;name&gt;</code>، أو اطلب ذلك من وكيلك. ثم افحصه بالأمر <code>artidir check apps/&lt;name&gt; --strict</code>. ويظهر وحده في قائمة <span dir="ltr">Apps</span>.</p>
+</section>
+<section id="page">
+  <h2>اجعل صفحة عندك تطبيقًا</h2>
+  <p>إن صنع لك وكيل صفحة HTML في محادثة، فهذا الملف وحده يكفي. يفتحها artidir فتعمل كما هي، لكنها لا تحفظ شيئًا. وحين تجعلها تطبيقًا، يُحفظ ما تكتبه فيها ملفات على جهازك.</p>
+  <ol class="steps">
+    <li><b>ضع ملف الصفحة <code>.html</code> في مساحة العمل</b>
+      <p>أو في أي مجلد أضفته.</p></li>
+    <li><b>افتحها من <span dir="ltr">Folders</span> في الشريط الجانبي</b></li>
+    <li><b>اضغط <span dir="ltr">⋯</span> واختر <span dir="ltr">Make It an App…</span></b>
+      <p>اكتب اسم التطبيق، ثم اضغط <b dir="ltr">Make App</b>. تُنسخ الصفحة إلى مجلد جديد في <code>apps/</code>، ويبقى الأصل مكانه.</p></li>
+    <li><b>استعملها</b>
+      <p>ما تحفظه الصفحة في <code>localStorage</code> يصير ملفات في <code>data/storage/</code> داخل مجلد التطبيق، ملفًا لكل اسم تحفظ به.</p></li>
+  </ol>
+  <p>وما كتبته فيها من قبل يبقى في المتصفح، ويبدأ التطبيق فارغًا.</p>
+  <p>إن كانت الصفحة تحمّل مكتبة أو خطًّا من الإنترنت، سمّى لك artidir كل ملف منها قبل أن يفتح التطبيق، ويضعه وكيلك داخل الصفحة. وهذا وغيره في <a href="#sandbox">ما لا يعمل في الإطار المعزول</a>.</p>
+  <p>أو اطلب ذلك كله من وكيلك البرمجي، بعد أن <a href="docs.html#connect">تصله</a>:</p>
+  <p class="say"><q>اجعل الصفحة <span dir="ltr">~/Downloads/habits.html</span> تطبيقًا في artidir، وضع داخلها ما تحمّله من الإنترنت.</q></p>
+</section>
+<section id="water">
+  <h2>اصنع تطبيقًا من ثلاثة ملفات</h2>
+  <p>هذا عدّاد كؤوس ماء يحفظ رقمه في ملف. أنشئ المجلد <code>apps/water/</code> في مساحة العمل، وضع فيه:</p>
+  <h3>1. الصفحة</h3>
+  <p>لا تحتاج إلى مكتبة، لأن artidir يضع فيها <code>window.artidir</code>.</p>
+  <figure class="code"><figcaption><span class="fn">apps/water/app.html</span><span class="spacer"></span></figcaption>
+<pre data-lang="html"><code>&lt;!doctype html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Water&lt;/title&gt;
+&lt;style&gt;
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { margin: 24px; }
+  #add { font-size: 40px; min-inline-size: 4ch; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Glasses of water&lt;/h1&gt;
+&lt;button id="add" type="button"&gt;0&lt;/button&gt;
+&lt;p id="status" role="status"&gt;&lt;/p&gt;
+&lt;script&gt;
+  const FILE = "data/water.json";
+  const $ = (id) =&gt; document.getElementById(id);
+  let state = { version: 1, glasses: 0 };
+
+  async function load() {
+    try {
+      state = (await artidir.read(FILE)).content;
+    } catch (error) {
+      if (error.reason !== "not_found") { $("status").textContent = error.reason; return; }
+    }
+    $("add").textContent = state.glasses;
+  }
+
+  $("add").addEventListener("click", async () =&gt; {
+    state.glasses += 1;
+    $("add").textContent = state.glasses;
+    artidir.setDirty(true);
+    try {
+      await artidir.save(FILE, state);
+      artidir.setDirty(false);
+      $("status").textContent = "";
+    } catch (error) {
+      $("status").textContent = "Not saved: " + error.reason;
+      if (error.reason === "conflict") load();
+    }
+  });
+
+  artidir.onChange((file) =&gt; { if (file === FILE) load(); });
+  load();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></figure>
+  <p>ثلاثة أشياء في الصفحة:</p>
+  <ul>
+    <li>أول قراءة تعود بـ <code>not_found</code>، لأن الملف غير موجود. فينشئه أول حفظ.</li>
+    <li><code>setDirty(true)</code> قبل الحفظ يجعل الإغلاق ينتظر. وتعيده إلى <code>false</code> بعد أن ينجح الحفظ.</li>
+    <li>إن عاد <code>conflict</code>، تقرأ الصفحة الملف من جديد.</li>
+  </ul>
+  <h3>2. ملف التعريف</h3>
+  <p>فيه الاسم والأيقونة، ومكان قاعدة الملف لكل ملف بيانات.</p>
+  <figure class="code"><figcaption><span class="fn">apps/water/arti.json</span><span class="spacer"></span></figcaption>
+<pre data-lang="json"><code>{
+  "arti": 2,
+  "name": "Water",
+  "icon": "cup",
+  "accent": "#2f7fd8",
+  "schemas": { "water.json": "schemas/water.v1.json" }
+}</code></pre></figure>
+  <h3>3. قاعدة الملف</h3>
+  <p>مكتوبة بصيغة JSON Schema. هنا يجب أن يكون العدد صحيحًا، ولا يقل عن صفر.</p>
+  <figure class="code"><figcaption><span class="fn">apps/water/schemas/water.v1.json</span><span class="spacer"></span></figcaption>
+<pre data-lang="json"><code>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "glasses"],
+  "properties": {
+    "version": { "const": 1 },
+    "glasses": { "type": "integer", "minimum": 0 }
+  }
+}</code></pre></figure>
+  <h3>4. افحص، ثم جرّب</h3>
+  <p>ترفض قاعدة الملف رقمًا سالبًا، سواء كتبه التطبيق أو سكربت:</p>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">افحص، ثم جرّب قاعدة الملف</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir check apps/water --strict
+apps/water  app  manifest valid
+0 errors, 0 warnings, 0 advisories
+$ printf '{"version":1,"glasses":-2}\n' | artidir put main:apps/water/data/water.json --create
+artidir put: schema_violation (keyword="minimum", pointer="/glasses")
+$ printf '{"version":1,"glasses":3}\n' | artidir put main:apps/water/data/water.json --create
+sha256:099a8190e8fe265cb12ddb313abb5d38def1758168583b5ca89aee340f06bbda</code></pre></figure>
+  <p>ثم افتح التطبيق من النافذة، أو بالأمر <code>artidir open apps/water</code>. وإن لم يعمل، فالأمر <code>artidir logs apps/water</code> يطبع أخطاءه.</p>
+</section>
+<section id="conflict">
+  <h2>احفظ دون أن تمحو ما كتبه غيرك</h2>
+  <p>قد يكتب وكيل في الملف والصفحة مفتوحة. لذلك يحمل كل حفظ بصمة المحتوى الذي قرأته الصفحة، وهي <code>revision</code>. فإن تغيّر الملف بعدها عاد <code>conflict</code>، ولم يُكتب شيء.</p>
+  <p>هكذا تحفظ القوالب، وتترك المستخدم يختار:</p>
+  <figure class="code"><figcaption><span class="fn">الحفظ، وما يحدث عند التعارض</span><span class="spacer"></span></figcaption>
+<pre data-lang="js"><code>// Saves what is on screen; an error keeps it there, never called saved.
+async function save() {
+  artidir.setDirty(true);
+  try {
+    await artidir.save(FILE, state);
+    artidir.setDirty(false);
+  } catch (error) {
+    if (error.reason === "conflict") showChoice(); // Show theirs, or Keep mine
+    else say("Not saved (" + error.reason + ").");
+  }
+}
+
+// Keep mine: read again to take the new revision, then save what is on screen.
+async function keepMine() {
+  const mine = state;
+  await artidir.read(FILE).catch(() =&gt; {});
+  state = mine;
+  await save();
+}</code></pre></figure>
+  <p>وإن كان ما كتبه المستخدم بندًا جديدًا في قائمة، فلا حاجة إلى سؤال: اقرأ الملف من جديد، وأضف البند، ثم احفظ.</p>
+</section>
+<section id="daily">
+  <h2>احفظ ملفًا لكل يوم</h2>
+  <p>إن كان التطبيق وسكربت يضيفان كل يوم إلى البيانات نفسها، فاجعل لكل يوم ملفًا، ولا يكتب اثنان في ملف واحد. هكذا يحفظ قالب <code>tracker</code>:</p>
+  <figure class="code"><figcaption><span class="fn">من app.html</span><span class="spacer"></span></figcaption>
+<pre data-lang="js"><code>// One file per day: the app and a script never write the same file.
+function today() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+async function markDone(habit) {
+  const file = "data/log/" + today() + ".json";
+  let day = { version: 1, date: today(), done: [] };
+  try {
+    day = (await artidir.read(file)).content;
+  } catch (error) {
+    if (error.reason !== "not_found") throw error; // absent: the save creates it
+  }
+  if (!day.done.includes(habit)) day.done.push(habit);
+  await artidir.save(file, day);
+}
+
+// Every day in one round trip; a file that fails is an entry with an error.
+async function allDays() {
+  const { files } = await artidir.readMany({ glob: "data/log/*.json" });
+  return files.filter((file) =&gt; !file.error).map((file) =&gt; file.content);
+}</code></pre></figure>
+  <p>أول حفظ في اليوم ينشئ ملفه، وما بعده يستبدله، ومعه بصمة المحتوى. وتقرأ <code>readMany</code> الأيام كلها في طلب واحد، وإن تلف ملف عادت البقية.</p>
+  <p>ولتطبّق قاعدة ملف واحدة على كل الأيام، اكتب في <code>arti.json</code>:</p>
+  <figure class="code"><figcaption><span class="fn">من arti.json</span><span class="spacer"></span></figcaption>
+<pre data-lang="json"><code>"schemas": { "log/*.json": "schemas/day.v1.json" }</code></pre></figure>
+</section>
+<section id="folder">
+  <h2>اعرض مجلدًا يختاره المستخدم</h2>
+  <p>تطبيق Shelf يسرد أسماء التطبيقات التي في مجلد تختاره أنت. يطلب المجلد باسم <code>apps</code>، ولا يكتب فيه.</p>
+  <figure class="code"><figcaption><span class="fn">apps/shelf/arti.json</span><span class="spacer"></span></figcaption>
+<pre data-lang="json"><code>{
+  "arti": 2,
+  "name": "Shelf",
+  "icon": "archive",
+  "folders": {
+    "apps": { "desc": "The apps to list on one page", "suggest": "main:apps" }
+  }
+}</code></pre></figure>
+  <figure class="code"><figcaption><span class="fn">apps/shelf/app.html</span><span class="spacer"></span></figcaption>
+<pre data-lang="html"><code>&lt;!doctype html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Shelf&lt;/title&gt;
+&lt;style&gt;
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { margin: 24px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Shelf&lt;/h1&gt;
+&lt;p id="status" role="status"&gt;&lt;/p&gt;
+&lt;ul id="list"&gt;&lt;/ul&gt;
+&lt;script&gt;
+  const apps = artidir.folder("apps");
+  const $ = (id) =&gt; document.getElementById(id);
+  const say = (text) =&gt; { $("status").textContent = text; };
+
+  async function load() {
+    await artidir.connect();
+    if (!artidir.supports("artidir/folders")) return say("Open Shelf in the artidir window to choose a folder.");
+    if (!(await apps.granted())) return say("Choose a folder for “apps” in the inspector.");
+    const { entries } = await apps.list();
+    const folders = entries.filter((entry) =&gt; entry.kind === "folder").map((entry) =&gt; entry.file);
+    const { files } = await apps.readMany(folders.map((folder) =&gt; folder + "/arti.json"));
+    $("list").replaceChildren(...files.map((file) =&gt; {
+      const item = document.createElement("li");
+      const folder = file.file.split("/")[0];
+      item.textContent = (!file.error &amp;&amp; file.content.name) || folder;
+      return item;
+    }));
+    say("");
+  }
+
+  const show = () =&gt; load().catch((error) =&gt; say("Could not read the folder (" + error.reason + ")."));
+  apps.onChange(show);
+  show();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></figure>
+  <p>حين تفتحه أول مرة، يسألك artidir عن المجلد ويقترح <code>main:apps</code>. وقبل أن تختار، أو داخل محادثة، تقول الصفحة ما ينقصها. وحين يتغيّر شيء في المجلد، تعيد رسم القائمة.</p>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">افحص</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir check apps/shelf --strict
+apps/shelf  app  manifest valid
+0 errors, 0 warnings, 0 advisories</code></pre></figure>
+  <p>إن طلبت الصفحة مجلدًا باسم لا يذكره <code>arti.json</code>، نبّهك <code>check</code> بـ <code>folder_not_declared</code>.</p>
+</section>
+<section id="sandbox">
+  <h2>ما لا يعمل في الإطار المعزول</h2>
+  <p>تعمل صفحة التطبيق في إطار معزول، فلا يعمل فيها كل ما يعمل في المتصفح:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>لا يعمل</th><th>استعمل بدله</th></tr>
+</thead>
+    <tbody>
+      <tr><td>مكتبة أو تنسيق أو خط من الإنترنت</td><td>ضع محتواه داخل <code>app.html</code></td></tr>
+      <tr><td>طلب من موقع، أو صورة منه</td><td>اذكر الموقع في <code>network</code>، ويسأل artidir المستخدم</td></tr>
+      <tr><td><code>indexedDB</code> و<code>document.cookie</code></td><td><code>artidir.save</code>. أو <code>localStorage</code>، ويصير كل اسم فيه ملفًا في <code>data/storage/</code></td></tr>
+      <tr><td><code>alert</code> و<code>confirm</code> و<code>prompt</code></td><td>سؤال داخل الصفحة</td></tr>
+      <tr><td>رابط إلى موقع، و<code>window.open</code></td><td><code>artidir.openLink(url)</code></td></tr>
+      <tr><td>إرسال <code>&lt;form&gt;</code></td><td>حدث <code>submit</code>، ومعه <code>preventDefault()</code></td></tr>
+      <tr><td><code>eval</code> و<code>new Function</code></td><td>شيفرة مكتوبة في الصفحة</td></tr>
+    </tbody>
+  </table></div>
+  <p>ينبّهك <code>artidir check</code> إلى أكثرها قبل أن تفتح التطبيق. والقائمة كاملة في ما يطبعه <code>artidir contract</code>.</p>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

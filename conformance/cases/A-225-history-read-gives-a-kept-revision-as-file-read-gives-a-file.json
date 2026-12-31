@@ -1,0 +1,65 @@
+{
+  "id": "A-225",
+  "title": "history.read gives a kept revision as file.read gives a file",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "changed\n",
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "call": "history.read",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "revision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:notes/hello.md",
+          "size": 6,
+          "encoding": "utf8",
+          "content": "hello\n"
+        },
+        "fileEquals": {
+          "rel": "notes/hello.md",
+          "text": "changed\n"
+        }
+      }
+    },
+    {
+      "call": "history.read",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "revision": "$rev",
+        "encoding": "base64"
+      },
+      "expect": {
+        "result": {
+          "encoding": "base64",
+          "content": "aGVsbG8K"
+        }
+      }
+    }
+  ]
+}

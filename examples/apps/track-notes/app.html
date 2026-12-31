@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Notes</title>
+<style>
+  /* Two palettes, one switch: the host stamps data-theme on the root, and
+     light-dark() picks the value for it. Ink and paper carry the page; the
+     one hue is the accent, used for what is current and what is written. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f5f1, #0f1012);
+    --veil: light-dark(rgba(246, 245, 241, .86), rgba(15, 16, 18, .84));
+    --surface: light-dark(#ffffff, #16181b);
+    --surface-2: light-dark(#efede8, #1c1f23);
+    --surface-3: light-dark(#e6e3dc, #252a30);
+    --line: light-dark(#e4e1da, #262a30);
+    --line-strong: light-dark(#cbc6bc, #3a4048);
+    --text: light-dark(#1b1d21, #eceef1);
+    --muted: light-dark(#5a5e65, #a6acb4);
+    --faint: light-dark(#8a8e95, #747b85);
+    --accent: light-dark(#4652d6, #939dff);
+    --accent-strong: light-dark(#343fb8, #b3bbff);
+    --accent-ink: light-dark(#ffffff, #101114);
+    --accent-soft: light-dark(rgba(70, 82, 214, .09), rgba(147, 157, 255, .12));
+    --accent-line: light-dark(rgba(70, 82, 214, .34), rgba(147, 157, 255, .36));
+    --danger: light-dark(#b23f2e, #f0907e);
+    --danger-soft: light-dark(rgba(178, 63, 46, .08), rgba(240, 144, 126, .12));
+    --danger-line: light-dark(rgba(178, 63, 46, .3), rgba(240, 144, 126, .32));
+    --good: light-dark(#2f8a57, #63c48f);
+    --good-soft: light-dark(rgba(47, 138, 87, .16), rgba(99, 196, 143, .18));
+    --warn: light-dark(#a06b12, #e2ad55);
+    --mark: light-dark(rgba(255, 196, 0, .38), rgba(255, 196, 0, .3));
+    --heat-0: light-dark(#ebe9e3, #1d2024);
+    --heat-1: light-dark(#d6d9f5, #262b4a);
+    --heat-2: light-dark(#aab1ee, #363e7c);
+    --heat-3: light-dark(#7a84e2, #5a64c8);
+    --heat-4: light-dark(#4652d6, #939dff);
+    --shadow: light-dark(0 1px 2px rgba(30, 28, 24, .05), 0 1px 2px rgba(0, 0, 0, .35));
+    --lift: light-dark(0 10px 30px rgba(30, 28, 24, .12), 0 14px 40px rgba(0, 0, 0, .5));
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, monospace;
+    --top: 56px;
+    font: 14px/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: var(--accent-soft); }
+  [hidden] { display: none !important; }
+  svg.i { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---- buttons ------------------------------------------------------------ */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px;
+    padding-inline: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+    color: var(--text); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    transition: border-color .12s, background .12s, color .12s; }
+  .btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
+  .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { border-color: var(--accent-strong); background: var(--accent-strong); }
+  .btn.small { height: 28px; padding-inline: 10px; border-radius: 8px; font-size: 12px; }
+  .btn.quiet { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.quiet:hover { background: var(--surface-2); color: var(--text); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .icon-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none;
+    border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--faint);
+    transition: color .12s, background .12s, border-color .12s; }
+  .icon-btn:hover { border-color: var(--line); background: var(--surface-2); color: var(--text); }
+  .drop { height: 26px; padding-inline: 9px; border: 1px solid transparent; border-radius: 7px;
+    background: transparent; color: var(--faint); font-size: 11.5px; font-weight: 550;
+    transition: color .12s, border-color .12s, background .12s; }
+  .drop:hover, .drop.armed { border-color: var(--danger-line); background: var(--danger-soft); color: var(--danger); }
+
+  /* ---- top bar ------------------------------------------------------------ */
+  .top { position: sticky; top: 0; z-index: 40; background: var(--veil); border-bottom: 1px solid var(--line);
+    backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); }
+  .top-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px clamp(14px, 3vw, 28px); }
+  .tabs { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface-2); }
+  .tab { height: 26px; padding-inline: 12px; border: 0; border-radius: 7px; background: transparent;
+    color: var(--muted); font-size: 12.5px; font-weight: 620; }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .search { display: flex; align-items: center; gap: 7px; flex: 0 1 260px; min-width: 150px; height: 32px;
+    padding-inline: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+    color: var(--faint); transition: border-color .12s, box-shadow .12s; }
+  .search:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 13px;
+    color: var(--text); }
+  .search input::placeholder { color: var(--faint); }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--faint);
+    font: 600 10.5px/1.5 var(--mono); }
+  .search:focus-within kbd { display: none; }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface-2); }
+  .seg button { height: 26px; padding-inline: 10px; border: 0; border-radius: 7px; background: transparent;
+    color: var(--muted); font-size: 12px; font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .status { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding-inline: 11px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted);
+    font-size: 11.5px; white-space: nowrap; }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+  .status[data-tone="saved"] i { background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+  .status[data-tone="busy"] i { background: var(--warn); }
+  .status[data-tone="error"] { border-color: var(--danger-line); color: var(--danger); }
+  .status[data-tone="error"] i { background: var(--danger); }
+  .top[data-view="review"] .journal-only { display: none; }
+
+  .chips { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+    padding: 0 clamp(14px, 3vw, 28px) 9px; }
+  .chips::-webkit-scrollbar { height: 0; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 28px; padding-inline: 11px;
+    border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted);
+    font-size: 12.5px; font-weight: 600; transition: background .12s, color .12s, border-color .12s; }
+  .chip:hover { border-color: var(--line-strong); color: var(--text); }
+  .chip .n { color: var(--faint); font: 500 10.5px/1 var(--mono); }
+  .chip.on { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  .chip.on .n { color: inherit; opacity: .72; }
+  .chip.gap { opacity: .55; }
+
+  /* ---- layout ------------------------------------------------------------- */
+  .layout { display: block; width: min(1200px, 100%); margin-inline: auto;
+    padding: 0 clamp(14px, 3vw, 28px) 40vh; }
+  .rail { display: none; }
+  .content { min-width: 0; max-width: 52rem; margin-inline: auto; }
+  @media (min-width: 1180px) {
+    .chips { display: none; }
+    .layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 40px; }
+    .content { margin-inline: 0; }
+    .rail { display: block; position: sticky; top: calc(var(--top) + 22px); align-self: start;
+      max-height: calc(100vh - var(--top) - 44px); overflow-y: auto; padding-block: 22px 12px; }
+  }
+  .rail-title { margin: 0 0 10px; padding-inline: 10px; color: var(--faint);
+    font: 600 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  .rail-item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; width: 100%;
+    padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+    text-align: start; transition: background .12s, color .12s; }
+  .rail-item:hover { background: var(--surface-2); color: var(--text); }
+  .rail-item .name { font-size: 13px; font-weight: 600; }
+  .rail-item .n { color: var(--faint); font: 500 11px/1 var(--mono); }
+  .rail-item .bar { grid-column: 1 / -1; height: 3px; border-radius: 3px; background: var(--heat-0); overflow: hidden; }
+  .rail-item .bar i { display: block; height: 100%; border-radius: inherit; background: var(--heat-2); }
+  .rail-item.on { background: var(--accent-soft); color: var(--text); }
+  .rail-item.on .bar i { background: var(--accent); }
+  .rail-year { margin: 14px 0 6px; padding-inline: 10px; color: var(--faint); font: 600 11px/1 var(--mono); }
+
+  /* ---- overview ----------------------------------------------------------- */
+  .overview { margin-top: 22px; padding: 22px 22px 18px; border: 1px solid var(--line); border-radius: 16px;
+    background: var(--surface); box-shadow: var(--shadow); }
+  .eyebrow { color: var(--accent); font: 650 10.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+  .ov-title { margin: 8px 0 0; font-size: 24px; font-weight: 680; letter-spacing: -.025em; line-height: 1.2; }
+  .ov-sub { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .stat { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .stat b { display: block; font: 650 21px/1.1 var(--mono); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 6px; color: var(--faint); font-size: 11.5px; font-weight: 550; }
+
+  .heat { margin-top: 18px; overflow-x: auto; }
+  .heat-grid { display: grid; grid-template-columns: 54px repeat(31, minmax(9px, 1fr)); gap: 3px; min-width: 420px; }
+  .heat-grid .lbl { display: flex; align-items: center; color: var(--faint); font: 500 10.5px/1 var(--mono);
+    white-space: nowrap; }
+  .heat-grid .lbl.cur { color: var(--text); font-weight: 650; }
+  .heat-grid .num { color: var(--faint); font: 500 9.5px/1 var(--mono); text-align: center; padding-bottom: 3px; }
+  .cell { aspect-ratio: 1; min-height: 9px; max-height: 16px; border-radius: 3px; background: var(--heat-0); }
+  .cell.void { background: transparent; }
+  .cell[data-l="1"] { background: var(--heat-1); }
+  .cell[data-l="2"] { background: var(--heat-2); }
+  .cell[data-l="3"] { background: var(--heat-3); }
+  .cell[data-l="4"] { background: var(--heat-4); }
+  .cell[data-go] { cursor: pointer; transition: transform .1s; }
+  .cell[data-go]:hover { transform: scale(1.3); }
+  .cell.today { box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px var(--accent); }
+  .heat-foot { display: flex; align-items: center; gap: 5px; margin-top: 10px; color: var(--faint); font-size: 11px; }
+  .heat-foot .cell { width: 10px; height: 10px; min-height: 0; }
+  .heat-foot .hint { margin-inline-end: auto; }
+
+  /* ---- add bars ----------------------------------------------------------- */
+  .addbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding: 10px 12px;
+    border: 1px dashed var(--line-strong); border-radius: 12px; background: var(--surface); }
+  .addbar label { color: var(--faint); font: 600 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .addbar input, .addbar select { height: 30px; padding-inline: 9px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); font-size: 13px; outline: 0; }
+  .addbar input:focus, .addbar select:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .addbar input { width: 70px; text-align: center; font-variant-numeric: tabular-nums; }
+  .addbar input::-webkit-outer-spin-button, .addbar input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .addbar .msg { color: var(--danger); font-size: 12px; }
+  .addbar .msg:empty { display: none; }
+
+  /* ---- months ------------------------------------------------------------- */
+  .month { margin-top: 26px; scroll-margin-top: calc(var(--top) + 4px); }
+  .month-head { position: sticky; top: var(--top); z-index: 20; display: flex; align-items: center; gap: 8px;
+    margin-inline: -10px; padding: 12px 10px 10px; background: var(--veil); border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .fold svg { transition: transform .16s; }
+  .month.folded .fold svg { transform: rotate(-90deg); }
+  .month.folded .month-body { display: none; }
+  .month-name { margin: 0; font-size: 20px; font-weight: 680; letter-spacing: -.025em; line-height: 1.2; }
+  .month-name span { margin-inline-start: 7px; color: var(--faint); font-weight: 450; }
+  .month-count { margin-inline-start: 4px; padding: 3px 8px; border-radius: 999px; background: var(--surface-2);
+    color: var(--muted); font: 550 10.5px/1.2 var(--mono); white-space: nowrap; }
+  .month-empty { margin: 14px 0 0 82px; color: var(--faint); font-size: 13px; }
+
+  .intro { margin: 16px 0 4px; padding: 14px 16px 12px; border: 1px solid var(--accent-line); border-radius: 12px;
+    background: linear-gradient(180deg, var(--accent-soft), transparent 140%); }
+  .intro-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--accent);
+    font: 650 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+
+  /* A day hangs off one spine that runs the length of the month. */
+  .days { padding-top: 8px; }
+  .day { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 20px;
+    scroll-margin-top: calc(var(--top) + 70px); }
+  .day-date { padding-top: 17px; text-align: end; }
+  .day-num { display: block; font: 650 21px/1 var(--mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .day-num.span { font-size: 14.5px; letter-spacing: -.02em; }
+  .day-wd { display: block; margin-top: 6px; color: var(--faint); font: 600 9.5px/1.2 var(--mono);
+    letter-spacing: .12em; text-transform: uppercase; }
+  .day-body { position: relative; padding-block: 7px; padding-inline-start: 22px; border-inline-start: 1.5px solid var(--line); }
+  .day-body::before { content: ""; position: absolute; inset-inline-start: -6px; top: 22px; width: 10.5px; height: 10.5px;
+    border: 2px solid var(--line-strong); border-radius: 50%; background: var(--bg); transition: border-color .14s, background .14s; }
+  .day:hover .day-body::before, .day.editing .day-body::before { border-color: var(--accent); }
+  .day.today .day-num { color: var(--accent); }
+  .day.today .day-body::before { border-color: var(--accent); background: var(--accent); }
+  .day.flash .card { animation: flash 1.4s ease-out; }
+  @keyframes flash { 0%, 30% { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); } }
+
+  .card { position: relative; padding: 12px 16px 6px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); box-shadow: var(--shadow); transition: border-color .14s, box-shadow .14s; }
+  .day:hover .card { border-color: var(--line-strong); }
+  .day.editing .card { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .day-label { display: inline-block; max-width: 100%; margin: 2px 0 8px; padding: 3px 8px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent-strong); font: 600 11px/1.5 var(--mono); overflow-wrap: anywhere; }
+
+  /* Reading and writing share one box, so nothing jumps when one becomes the other. */
+  .note, .note-edit { display: block; width: 100%; margin: 0; padding: 2px 0 4px; border: 0;
+    font: 450 15.5px/1.85 var(--sans); color: var(--text); }
+  .note { cursor: text; overflow-wrap: anywhere; border-radius: 6px; }
+  .note:focus-visible { outline-offset: 4px; }
+  .note.blank { color: var(--faint); font-style: italic; }
+  .note .ln { min-height: 1.85em; white-space: pre-wrap; }
+  .note .gap { height: .7em; }
+  .note .li { position: relative; padding-inline-start: 18px; }
+  .note .li::before { content: ""; position: absolute; inset-inline-start: 3px; top: .82em; width: 5px; height: 5px;
+    border-radius: 50%; background: var(--accent); opacity: .75; }
+  .note mark { padding: 0 1px; border-radius: 3px; background: var(--mark); color: inherit; }
+  .note.clamped { max-height: 15.5em; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+    mask-image: linear-gradient(180deg, #000 70%, transparent); }
+  .note-edit { min-height: 3.7em; resize: none; overflow: hidden; outline: 0; background: transparent; }
+
+  .day-foot { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+  .more { height: 26px; padding-inline: 2px; border: 0; background: transparent; color: var(--accent);
+    font-size: 12px; font-weight: 600; }
+  .more:hover { text-decoration: underline; }
+  .meta { color: var(--faint); font: 500 10.5px/1 var(--mono); }
+  .tools { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; opacity: 0; transition: opacity .12s; }
+  .day:hover .tools, .tools:focus-within, .day.editing .tools { opacity: 1; }
+  @media (hover: none) { .tools { opacity: .6; } }
+  .edit-hint { color: var(--faint); font-size: 11px; }
+  .day:not(.editing) .edit-hint { display: none; }
+
+  .empty { display: grid; place-items: center; gap: 4px; margin-top: 26px; padding: 40px 24px; border: 1px dashed var(--line-strong);
+    border-radius: 14px; color: var(--faint); font-size: 13px; text-align: center; }
+  .empty strong { color: var(--muted); font-size: 14px; }
+  .found { margin-top: 18px; color: var(--muted); font-size: 13px; }
+  .found b { color: var(--text); }
+
+  /* ---- review ------------------------------------------------------------- */
+  .review-wrap { width: min(46rem, 100%); margin-inline: auto; padding: 30px clamp(14px, 3vw, 28px) 30vh; }
+  .review-head { padding: 26px 26px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+    box-shadow: var(--shadow); }
+  .review-title { margin: 8px 0 0; font-size: 26px; font-weight: 680; letter-spacing: -.03em; line-height: 1.3; }
+  .review-scope { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.85; }
+  .review-stamp { display: inline-block; margin-top: 14px; padding: 3px 8px; border-radius: 6px; background: var(--surface-2);
+    color: var(--faint); font: 600 10.5px/1.4 var(--mono); letter-spacing: .06em; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .toc button { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 28px; padding-inline: 10px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 12px;
+    font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toc button:hover { border-color: var(--accent-line); color: var(--text); }
+  .toc b { color: var(--accent); font: 650 10.5px/1 var(--mono); }
+  .rsec { margin-top: 18px; padding: 22px 26px 24px; border: 1px solid var(--line); border-radius: 16px;
+    background: var(--surface); scroll-margin-top: calc(var(--top) + 14px); }
+  .rsec-n { display: inline-grid; place-items: center; min-width: 28px; height: 22px; padding-inline: 6px; border-radius: 7px;
+    background: var(--accent-soft); color: var(--accent); font: 650 11px/1 var(--mono); }
+  .rsec-title { margin: 10px 0 0; font-size: 19px; font-weight: 660; letter-spacing: -.02em; line-height: 1.4; }
+  .rsec p { margin: 14px 0 0; font: 450 15.5px/1.9 var(--sans); }
+  .rsec blockquote { margin: 16px 0 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface-2); }
+  .rsec blockquote p { margin: 0; color: var(--muted); }
+  .cite { display: inline-block; margin-top: 6px; color: var(--faint); font: 500 10.5px/1.4 var(--mono); }
+  .rsec ol { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: pt; }
+  .rsec li { position: relative; margin-top: 12px; padding-inline-start: 34px; font: 450 15.5px/1.9 var(--sans); }
+  .rsec li::before { counter-increment: pt; content: counter(pt); position: absolute; inset-inline-start: 0; top: 4px;
+    display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2);
+    color: var(--muted); font: 650 11px/1 var(--mono); }
+  .rsec li b { display: block; font-weight: 640; }
+  .table-wrap { margin-top: 16px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  .rsec table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rsec th { padding: 10px 14px; background: var(--surface-2); color: var(--muted); font: 650 12px/1.3 var(--sans);
+    text-align: start; }
+  .rsec td { padding: 11px 14px; border-top: 1px solid var(--line); line-height: 1.65; vertical-align: top; }
+  .rsec td:first-child { font-weight: 620; white-space: nowrap; }
+  .rsec td + td { color: var(--muted); }
+
+  /* ---- conflict ----------------------------------------------------------- */
+  .choice { position: fixed; inset-inline: 0; bottom: 18px; z-index: 60; display: flex; justify-content: center; pointer-events: none; }
+  .choice > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: calc(100% - 28px); padding: 10px 12px;
+    padding-inline-start: 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface);
+    box-shadow: var(--lift); font-size: 13px; pointer-events: auto; }
+  #choice:not([hidden]) + #arrived { bottom: 82px; }
+
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .search { flex: 1 1 100%; order: 5; }
+    .status span { display: none; }
+    .day { grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; }
+    .day-num { font-size: 17px; }
+    .day-num.span { font-size: 12px; }
+    .day-body { padding-inline-start: 16px; }
+    .note, .note-edit { font-size: 15px; }
+    .month-empty { margin-inline-start: 56px; }
+    .month-head { flex-wrap: wrap; row-gap: 4px; margin-inline: -6px; padding-inline: 6px; }
+    .month-name { font-size: 18px; }
+    .overview, .review-head, .rsec { padding-inline: 16px; }
+    .heat-grid { grid-template-columns: 44px repeat(31, minmax(4px, 1fr)); gap: 2px; min-width: 0; }
+    .heat-grid .num { font-size: 8.5px; }
+    .cell { min-height: 4px; border-radius: 2px; }
+  }
+</style>
+</head>
+<body>
+<header class="top" id="top" data-view="journal">
+  <div class="top-row">
+    <div class="tabs" role="tablist" aria-label="View">
+      <button class="tab" type="button" role="tab" id="tab-journal" aria-controls="panel-journal" aria-selected="true" data-tab="journal">Journal</button>
+      <button class="tab" type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1" data-tab="review">Review</button>
+    </div>
+    <label class="search journal-only" title="Search notes (/)">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search notes" aria-label="Search notes" dir="auto" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <span class="spacer"></span>
+    <div class="seg journal-only" id="order" role="group" aria-label="Order">
+      <button type="button" data-order="asc" aria-pressed="true">Oldest</button>
+      <button type="button" data-order="desc" aria-pressed="false">Newest</button>
+    </div>
+    <button class="btn journal-only" type="button" id="today" disabled>
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Today
+    </button>
+    <button class="btn primary journal-only" type="button" id="add-month" disabled>
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Month
+    </button>
+    <span class="status" id="status" data-tone="busy" role="status" aria-live="polite"><i></i><span id="status-text">Loading</span></span>
+  </div>
+  <nav class="chips journal-only" id="chips" aria-label="Jump to month"></nav>
+</header>
+
+<div id="panel-journal" role="tabpanel" aria-labelledby="tab-journal">
+  <div class="layout">
+    <nav class="rail" id="rail" aria-label="Months"></nav>
+    <main class="content">
+      <div class="addbar" id="add-month-bar" hidden>
+        <label for="new-month">Month</label>
+        <select id="new-month"></select>
+        <label for="new-year">Year</label>
+        <input id="new-year" type="number" min="1" max="9999" step="1" inputmode="numeric">
+        <button class="btn primary small" type="button" id="add-month-go">Add month</button>
+        <button class="btn quiet small" type="button" id="add-month-close">Cancel</button>
+        <span class="msg" id="add-month-msg" role="status" aria-live="polite"></span>
+      </div>
+      <section class="overview" id="overview" aria-label="Overview"></section>
+      <div id="months"><div class="empty" role="status">Loading notes…</div></div>
+    </main>
+  </div>
+</div>
+
+<div id="panel-review" role="tabpanel" aria-labelledby="tab-review" hidden>
+  <div class="review-wrap" id="review"><div class="empty" role="status">Loading review…</div></div>
+</div>
+
+<div class="choice" id="choice" hidden>
+  <div role="alert">
+    <span>This journal changed outside the app.</span>
+    <button class="btn small" type="button" id="theirs">Show theirs</button>
+    <button class="btn primary small" type="button" id="mine">Keep mine</button>
+  </div>
+</div>
+<div class="choice" id="arrived" hidden>
+  <div role="status">
+    <span>A new review is here.</span>
+    <button class="btn small" type="button" id="later">Later</button>
+    <button class="btn primary small" type="button" id="read-review">Read it</button>
+  </div>
+</div>
+
+<script>
+  // Track Notes: a year of notes, months stacked top to bottom, on window.artidir,
+  // the client the host injects. The journal is data/track.json; the review
+  // is data/review.json, which this app only reads.
+  const FILE = "data/track.json";
+  const TILE = "data/tile.json";
+  const REVIEW = "data/review.json";
+  const MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"];
+  const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const ICON = {
+    fold: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    pen: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    plus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  };
+  // A note longer than this many characters is folded to its first lines.
+  const LONG = 900;
+
+  const $ = (id) => document.getElementById(id);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const str = (v) => (typeof v === "string" ? v : "");
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const uid = () => Math.random().toString(36).slice(2, 6) + Date.now().toString(36).slice(-5);
+  const monthKey = (y, m) => y + "-" + pad2(m);
+  const monthLength = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const weekdayOf = (y, m, d) => WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const countWords = (t) => (t.match(/\S+/g) || []).length;
+  const fmtNum = (n) => new Intl.NumberFormat("en").format(n);
+  const now = () => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() }; };
+  const stable = (v) => {
+    if (v === null || typeof v !== "object") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}";
+  };
+
+  // Builds an element. Text from the journal only ever goes in through
+  // textContent; `html` is for the constant icons above.
+  function h(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props || {})) {
+      if (value == null || value === false) continue;
+      if (key === "class") node.className = value;
+      else if (key === "text") node.textContent = value;
+      else if (key === "html") node.innerHTML = value;
+      else node.setAttribute(key, value === true ? "" : String(value));
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) node.append(kid);
+    return node;
+  }
+
+  let state = null;
+  let ready = false;
+  let review = null;
+  let reviewState = "loading";
+  let reviewMessage = "";
+  let editing = null;
+  let query = "";
+  let reloadLater = false;
+  const folded = new Set();
+  const expanded = new Set();
+
+  // ---- the working set ------------------------------------------------------
+
+  // Members this app does not know are carried through untouched.
+  function adopt(raw) {
+    const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const months = (Array.isArray(source.months) ? source.months : []).map(adoptMonth).filter(Boolean);
+    return sorted(Object.assign({}, source, { version: 1, order: source.order === "desc" ? "desc" : "asc", months }));
+  }
+
+  function adoptMonth(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const year = Math.trunc(Number(raw.year));
+    const month = Math.trunc(Number(raw.month));
+    if (!Number.isFinite(year) || year < 1 || year > 9999) return null;
+    if (!Number.isFinite(month) || month < 1 || month > 12) return null;
+    const days = (Array.isArray(raw.days) ? raw.days : []).map((d) => adoptDay(d, year, month)).filter(Boolean);
+    return Object.assign({}, raw, {
+      id: typeof raw.id === "string" && raw.id ? raw.id : monthKey(year, month),
+      year, month, intro: str(raw.intro), days,
+    });
+  }
+
+  function adoptDay(raw, year, month) {
+    if (!raw || typeof raw !== "object") return null;
+    const last = monthLength(year, month);
+    const day = Math.trunc(Number(raw.day));
+    if (!Number.isFinite(day)) return null;
+    let end = raw.end == null ? null : Math.trunc(Number(raw.end));
+    if (!Number.isFinite(end) || end <= day || end > last) end = null;
+    return Object.assign({}, raw, {
+      id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
+      day: clamp(day, 1, last), end, label: str(raw.label), text: str(raw.text),
+    });
+  }
+
+  // Months and the days inside them share one direction.
+  function sorted(next) {
+    const way = next.order === "desc" ? -1 : 1;
+    next.months.sort((a, b) => (a.year - b.year || a.month - b.month) * way);
+    next.months.forEach((m) => m.days.sort((a, b) => (a.day - b.day || (a.end || a.day) - (b.end || b.day)) * way));
+    return next;
+  }
+
+  const findMonth = (id) => (state ? state.months.find((m) => m.id === id) || null : null);
+  const findDay = (month, id) => (month ? month.days.find((d) => d.id === id) || null : null);
+
+  // ---- saving ---------------------------------------------------------------
+
+  // Every change bumps `changed`; a save that lands records the change it
+  // carried, and the app is clean only when the two meet.
+  let changed = 0;
+  let saved = 0;
+  let timer = 0;
+  let blocked = false;
+  // The revision of the file the journal on screen was read from or last
+  // saved as, so a read can tell a change elsewhere from the app's own.
+  let known = null;
+
+  function setStatus(tone, text) {
+    $("status").dataset.tone = tone;
+    $("status-text").textContent = text;
+  }
+
+  function touch() {
+    changed += 1;
+    artidir.setDirty(true);
+    setStatus("busy", "Unsaved");
+    clearTimeout(timer);
+    timer = setTimeout(flush, 800);
+  }
+
+  // The app's icon (arti.json's tile, a curve): the twelve months that end
+  // with the newest one written in, each the part of its days with a note.
+  function iconValues(months) {
+    const written = new Map();
+    months.forEach((m) => {
+      const days = new Set();
+      m.days.forEach((d) => {
+        if (!d.text.trim()) return;
+        for (let n = d.day; n <= (d.end || d.day); n += 1) days.add(n);
+      });
+      if (days.size) written.set(m.year * 12 + m.month - 1, days.size);
+    });
+    if (!written.size) return [];
+    const newest = Math.max(...written.keys());
+    return Array.from({ length: 12 }, (_, i) => {
+      const at = newest - 11 + i;
+      const part = (written.get(at) || 0) / monthLength(Math.floor(at / 12), (at % 12) + 1);
+      return Math.round(Math.min(1, part) * 1000) / 1000;
+    });
+  }
+
+  // Saves the icon's values beside the journal, when they changed. The
+  // journal is saved already: an icon behind it is no error of the user's.
+  let tile = "";
+  async function saveTile(months) {
+    const values = iconValues(months);
+    const next = JSON.stringify(values);
+    if (next === tile) return;
+    try {
+      let held = null;
+      try { held = (await artidir.read(TILE)).content; } catch (error) {
+        if (!error || error.reason !== "not_found") throw error;
+      }
+      if (!held || JSON.stringify(held.values) !== next) await artidir.save(TILE, { version: 1, values });
+      tile = next;
+    } catch (error) {
+      console.warn("Track Notes: could not save " + TILE, error);
+    }
+  }
+
+  // Saves what is on screen; an error keeps it there, never called saved.
+  async function flush() {
+    clearTimeout(timer);
+    if (!ready || blocked) return false;
+    if (changed === saved) return true;
+    const at = changed;
+    const snapshot = JSON.parse(JSON.stringify(state));
+    setStatus("busy", "Saving…");
+    try {
+      const done = await artidir.save(FILE, snapshot);
+      if (done && done.revision) known = done.revision;
+      saved = Math.max(saved, at);
+      if (saved === changed) { artidir.setDirty(false); setStatus("saved", "Saved"); }
+      saveTile(snapshot.months);
+      return true;
+    } catch (error) {
+      if (error && error.reason === "conflict") {
+        blocked = true;
+        $("choice").hidden = false;
+        setStatus("error", "Changed elsewhere");
+      } else {
+        setStatus("error", "Not saved (" + ((error && error.reason) || "error") + ")");
+        console.error("Track Notes: could not save " + FILE, error);
+      }
+      return false;
+    }
+  }
+
+  async function load() {
+    try {
+      const { content, revision } = await artidir.read(FILE);
+      state = adopt(content);
+      known = revision;
+    } catch (error) {
+      if (!error || error.reason !== "not_found") {
+        setStatus("error", "Could not read");
+        $("months").replaceChildren(h("div", { class: "empty", role: "status" },
+          h("strong", { text: "The journal could not be read" }), (error && error.reason) || "error"));
+        console.error("Track Notes: could not read " + FILE, error);
+        return;
+      }
+      state = adopt({});
+      known = null;
+    }
+    ready = true;
+    blocked = false;
+    changed = saved = 0;
+    artidir.setDirty(false);
+    $("choice").hidden = true;
+    setStatus("saved", "Saved");
+    ["today", "add-month"].forEach((id) => { $(id).disabled = false; });
+    render();
+  }
+
+  // Another writer changed the file. Read it again unless the user is in
+  // the middle of something; then wait until they are done.
+  async function reloadQuietly() {
+    if (!ready) return;
+    if (editing || changed !== saved) { reloadLater = true; return; }
+    reloadLater = false;
+    let read;
+    try { read = await artidir.read(FILE); } catch (error) { return; }
+    if (read.revision === known) return;
+    // The read takes a moment, and the user may have begun to type or add a
+    // day meanwhile: what is on screen stays, and since the file did change
+    // elsewhere, theirs or mine is the user's choice, as for a conflict —
+    // never a redraw over what they typed, nor a save over the other change.
+    if (editing || changed !== saved) {
+      blocked = true;
+      $("choice").hidden = false;
+      setStatus("error", "Changed elsewhere");
+      return;
+    }
+    const next = adopt(read.content);
+    known = read.revision;
+    if (stable(next) === stable(state)) return;
+    state = next;
+    render();
+  }
+
+  // ---- rendering ------------------------------------------------------------
+
+  function render() {
+    if (!state) return;
+    renderOverview();
+    renderNav();
+    renderMonths();
+    syncOrder();
+    syncActive();
+  }
+
+  function stats() {
+    let days = 0, words = 0, last = null;
+    for (const m of state.months) {
+      for (const d of m.days) {
+        days += 1;
+        words += countWords(d.text);
+        if (!d.text.trim()) continue;
+        const key = m.year * 10000 + m.month * 100 + (d.end || d.day);
+        if (!last || key > last.key) last = { key, m: m.month, d: d.end || d.day };
+      }
+    }
+    return { days, words, last };
+  }
+
+  // How dark a day's square is: how much was written for it. A span shares
+  // its note among its days, so a long week reads as a week, not a flood.
+  function levelOf(text, days) {
+    const n = text.trim().length / (days || 1);
+    if (n === 0) return 1;
+    if (n < 250) return 2;
+    if (n < LONG) return 3;
+    return 4;
+  }
+
+  function renderOverview() {
+    const s = stats();
+    const ordered = state.months.slice().sort((a, b) => a.year - b.year || a.month - b.month);
+    const first = ordered[0], lastMonth = ordered[ordered.length - 1];
+    let range = "No months yet";
+    if (first) {
+      const a = MONTH_NAMES[first.month - 1], b = MONTH_NAMES[lastMonth.month - 1];
+      range = first.year === lastMonth.year
+        ? (a === b ? a : a + " – " + b) + " " + first.year
+        : a + " " + first.year + " – " + b + " " + lastMonth.year;
+    }
+    const stat = (value, label) => h("div", { class: "stat" }, h("b", { text: value }), h("span", { text: label }));
+    $("overview").replaceChildren(
+      h("div", { class: "eyebrow", text: "Journal" }),
+      h("h1", { class: "ov-title", id: "title", text: document.title || "Track Notes" }),
+      h("p", { class: "ov-sub", text: range }),
+      h("div", { class: "stats" },
+        stat(fmtNum(s.days), s.days === 1 ? "day written" : "days written"),
+        stat(fmtNum(state.months.length), state.months.length === 1 ? "month" : "months"),
+        stat(fmtNum(s.words), "words"),
+        stat(s.last ? MONTH_SHORT[s.last.m - 1] + " " + s.last.d : "—", "last entry")),
+      heatMap());
+  }
+
+  // One row per month from the first in the journal to this month: a square
+  // per day, darker the more was written that day.
+  function heatMap() {
+    if (!state.months.length) return "";
+    const t = now();
+    const keys = state.months.map((m) => m.year * 12 + m.month - 1);
+    const hi = Math.max(Math.max(...keys), t.y * 12 + t.m - 1);
+    const lo = Math.max(Math.min(...keys), hi - 35);
+    const grid = h("div", { class: "heat-grid" }, h("span"));
+    for (let d = 1; d <= 31; d += 1) grid.append(h("span", { class: "num", text: d === 1 || d % 5 === 0 ? String(d) : "" }));
+    for (let k = lo; k <= hi; k += 1) {
+      const y = Math.floor(k / 12), m = (k % 12) + 1;
+      const month = state.months.find((x) => x.year === y && x.month === m);
+      const isNow = y === t.y && m === t.m;
+      grid.append(h("span", { class: "lbl" + (isNow ? " cur" : ""), text: MONTH_SHORT[m - 1] + " ’" + String(y).slice(-2) }));
+      const cells = [];
+      if (month) {
+        for (const day of month.days) {
+          const level = levelOf(day.text, (day.end || day.day) - day.day + 1);
+          for (let d = day.day; d <= (day.end || day.day); d += 1) {
+            if (!cells[d] || cells[d].level < level) cells[d] = { level, id: day.id, words: countWords(day.text) };
+          }
+        }
+      }
+      const last = monthLength(y, m);
+      for (let d = 1; d <= 31; d += 1) {
+        if (d > last) { grid.append(h("span", { class: "cell void" })); continue; }
+        const c = cells[d];
+        grid.append(h("span", {
+          class: "cell" + (isNow && d === t.d ? " today" : ""),
+          "data-l": c ? c.level : null,
+          "data-go": c ? month.id + "|" + c.id : null,
+          title: MONTH_SHORT[m - 1] + " " + d + ", " + y + (c ? " · " + c.words + (c.words === 1 ? " word" : " words") : ""),
+        }));
+      }
+    }
+    const legend = h("div", { class: "heat-foot" },
+      h("span", { class: "hint", text: "Click a day to read it" }),
+      h("span", { text: "Less" }),
+      [0, 1, 2, 3, 4].map((l) => h("span", { class: "cell", "data-l": l || null })),
+      h("span", { text: "More" }));
+    return h("div", { class: "heat", "aria-hidden": "true" }, grid, legend);
+  }
+
+  function renderNav() {
+    const max = Math.max(1, ...state.months.map((m) => m.days.length));
+    $("chips").replaceChildren(...state.months.map((m) =>
+      h("button", { class: "chip" + (m.days.length ? "" : " gap"), type: "button", "data-jump": m.id },
+        MONTH_SHORT[m.month - 1], h("span", { class: "n", text: String(m.days.length) }))));
+    const rail = [h("p", { class: "rail-title", text: "Months" })];
+    let year = null;
+    for (const m of state.months) {
+      if (m.year !== year) { year = m.year; rail.push(h("p", { class: "rail-year", text: String(year) })); }
+      rail.push(h("button", { class: "rail-item", type: "button", "data-jump": m.id },
+        h("span", { class: "name", text: MONTH_NAMES[m.month - 1] }),
+        h("span", { class: "n", text: String(m.days.length) }),
+        h("span", { class: "bar" }, h("i", { style: "width:" + Math.round((m.days.length / max) * 100) + "%" }))));
+    }
+    $("rail").replaceChildren(...rail);
+  }
+
+  const matches = (day) => (day.text + "\n" + day.label).toLowerCase().includes(query);
+
+  function renderMonths() {
+    const nodes = [];
+    let hits = 0;
+    for (const month of state.months) {
+      let days = month.days;
+      if (query) {
+        days = days.filter(matches);
+        if (!days.length && !month.intro.toLowerCase().includes(query)) continue;
+        hits += days.length;
+      }
+      nodes.push(monthNode(month, days));
+    }
+    if (query) {
+      nodes.unshift(h("p", { class: "found", role: "status" },
+        hits ? h("b", { text: hits + (hits === 1 ? " day" : " days") }) : "No day",
+        " matching “", query, "”"));
+    }
+    if (!state.months.length) {
+      nodes.push(h("div", { class: "empty", role: "status" }, h("strong", { text: "No months yet" }),
+        "Press Today to write about today, or add a month."));
+    }
+    $("months").replaceChildren(...nodes);
+  }
+
+  function countText(days, words) {
+    return days + (days === 1 ? " day" : " days") + (words ? " · " + fmtNum(words) + " words" : "");
+  }
+
+  function monthNode(month, days) {
+    const open = query || !folded.has(month.id);
+    const name = MONTH_NAMES[month.month - 1];
+    const words = month.days.reduce((n, d) => n + countWords(d.text), 0);
+    const last = monthLength(month.year, month.month);
+    return h("section", { class: "month" + (open ? "" : " folded"), id: "m-" + month.id, "data-month": month.id, "aria-label": name + " " + month.year },
+      h("header", { class: "month-head" },
+        h("button", { class: "icon-btn fold", type: "button", "data-act": "fold", "aria-expanded": open ? "true" : "false",
+          "aria-label": "Fold " + name, html: ICON.fold }),
+        h("h2", { class: "month-name" }, name, h("span", { text: String(month.year) })),
+        h("span", { class: "month-count", "data-count": month.id, text: countText(month.days.length, words) }),
+        h("span", { class: "spacer" }),
+        h("button", { class: "icon-btn", type: "button", "data-act": "intro", title: "Month note", "aria-label": "Month note", html: ICON.pen }),
+        h("button", { class: "btn small", type: "button", "data-act": "add-day", html: ICON.plus }, "Day"),
+        !month.days.length && !month.intro ? h("button", { class: "drop", type: "button", "data-act": "drop-month", text: "Remove month" }) : null),
+      h("div", { class: "month-body" },
+        h("div", { class: "addbar", "data-add-for": month.id, hidden: true },
+          h("label", { text: "Day" }),
+          h("input", { type: "number", name: "day", min: 1, max: last, step: 1, inputmode: "numeric", "aria-label": "Day of month" }),
+          h("label", { text: "Through" }),
+          h("input", { type: "number", name: "end", min: 1, max: last, step: 1, inputmode: "numeric", placeholder: "—", "aria-label": "Last day of a span, optional" }),
+          h("button", { class: "btn primary small", type: "button", "data-act": "add-day-go", text: "Add day" }),
+          h("button", { class: "btn quiet small", type: "button", "data-act": "add-day-close", text: "Cancel" }),
+          h("span", { class: "msg", role: "status", "aria-live": "polite" })),
+        month.intro ? introNode(month) : null,
+        days.length
+          ? h("div", { class: "days" }, days.map((d) => dayNode(month, d)))
+          : (query ? null : h("p", { class: "month-empty", text: "No days written yet." }))));
+  }
+
+  function introNode(month) {
+    return h("div", { class: "intro" },
+      h("span", { class: "intro-label", html: ICON.pen }, "Month note"),
+      noteNode(month.intro, "intro", month.id, ""));
+  }
+
+  function coversToday(month, day) {
+    const t = now();
+    return t.y === month.year && t.m === month.month && day.day <= t.d && t.d <= (day.end || day.day);
+  }
+
+  function dayNode(month, day) {
+    const span = day.end != null;
+    const long = day.text.length > LONG && !query;
+    const open = expanded.has(day.id);
+    const words = countWords(day.text);
+    return h("article", { class: "day" + (coversToday(month, day) ? " today" : ""), id: "d-" + day.id, "data-day": day.id, "data-in": month.id },
+      h("div", { class: "day-date" },
+        h("b", { class: "day-num" + (span ? " span" : ""), text: span ? day.day + "–" + day.end : String(day.day) }),
+        h("span", { class: "day-wd", text: span ? (day.end - day.day + 1) + " days" : weekdayOf(month.year, month.month, day.day) })),
+      h("div", { class: "day-body" },
+        h("div", { class: "card" },
+          day.label ? h("p", { class: "day-label", dir: "auto", text: day.label }) : null,
+          noteNode(day.text, "day", month.id, day.id, long && !open),
+          h("div", { class: "day-foot" },
+            long ? h("button", { class: "more", type: "button", "data-act": "more", text: open ? "Show less" : "Show all" }) : null,
+            words ? h("span", { class: "meta", text: fmtNum(words) + (words === 1 ? " word" : " words") }) : null,
+            h("span", { class: "edit-hint", text: "Esc to undo · ⌘↩ to finish" }),
+            h("div", { class: "tools" },
+              h("button", { class: "drop", type: "button", "data-act": "drop-day", text: "Remove" }))))));
+  }
+
+  // A note reads as paragraphs and bullets: a line that starts with "-", "*",
+  // or "•" is a bullet, and each line takes its own direction, so Arabic and
+  // English lines in one note each sit on their own side.
+  function noteNode(text, kind, monthId, dayId, clamped) {
+    const blank = !text.trim();
+    const node = h("div", {
+      class: "note" + (blank ? " blank" : "") + (clamped ? " clamped" : ""), tabindex: 0, role: "button",
+      "aria-label": kind === "intro" ? "Edit month note" : "Edit note",
+      "data-note": kind, "data-in": monthId, "data-day": dayId,
+    });
+    if (blank) { node.textContent = "Empty — click to write"; return node; }
+    let gap = false;
+    for (const line of text.replace(/^\s*\n+|\n+\s*$/g, "").split("\n")) {
+      if (!line.trim()) { if (!gap) node.append(h("div", { class: "gap" })); gap = true; continue; }
+      gap = false;
+      const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);
+      const row = h("div", { class: "ln" + (bullet ? " li" : ""), dir: "auto" });
+      appendMarked(row, bullet ? bullet[1] : line);
+      node.append(row);
+    }
+    return node;
+  }
+
+  function appendMarked(node, text) {
+    if (!query) { node.append(text); return; }
+    const lower = text.toLowerCase();
+    let at = 0;
+    for (let i = lower.indexOf(query); i >= 0; i = lower.indexOf(query, at)) {
+      if (i > at) node.append(text.slice(at, i));
+      node.append(h("mark", { text: text.slice(i, i + query.length) }));
+      at = i + query.length;
+    }
+    if (at < text.length) node.append(text.slice(at));
+  }
+
+  function syncOrder() {
+    document.querySelectorAll("#order [data-order]").forEach((b) => {
+      b.setAttribute("aria-pressed", b.dataset.order === state.order ? "true" : "false");
+    });
+  }
+
+  // The month whose heading last passed under the bar is the one being read.
+  function syncActive() {
+    if ($("panel-journal").hidden) return;
+    const edge = ($("top").offsetHeight || 56) + 60;
+    let active = "";
+    document.querySelectorAll(".month").forEach((node) => {
+      if (node.getBoundingClientRect().top <= edge) active = node.dataset.month;
+    });
+    if (!active) { const first = document.querySelector(".month"); active = first ? first.dataset.month : ""; }
+    document.querySelectorAll("[data-jump]").forEach((b) => b.classList.toggle("on", b.dataset.jump === active));
+    const chip = document.querySelector('.chip[data-jump="' + active + '"]');
+    const row = $("chips");
+    if (chip && row.scrollWidth > row.clientWidth) {
+      row.scrollTo({ left: Math.max(0, chip.offsetLeft - row.clientWidth / 2 + chip.offsetWidth / 2), behavior: "smooth" });
+    }
+  }
+
+  // ---- review ---------------------------------------------------------------
+
+  // A block this app does not know renders as nothing: the file is content,
+  // and content is never markup.
+  function adoptReview(raw) {
+    const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const sections = (Array.isArray(source.sections) ? source.sections : [])
+      .filter((s) => s && typeof s === "object")
+      .map((s) => ({ title: str(s.title), blocks: (Array.isArray(s.blocks) ? s.blocks : []).filter((b) => b && typeof b === "object") }));
+    return { title: str(source.title), scope: str(source.scope), updated: str(source.updated), sections };
+  }
+
+  async function loadReview() {
+    try {
+      review = adoptReview((await artidir.read(REVIEW)).content);
+      reviewState = review.sections.length ? "ready" : "empty";
+    } catch (error) {
+      review = null;
+      if (error && error.reason === "not_found") reviewState = "empty";
+      else {
+        reviewState = "failed";
+        reviewMessage = (error && error.reason) || "error";
+        console.error("Track Notes: could not read " + REVIEW, error);
+      }
+    }
+    renderReview();
+  }
+
+  const cite = (v) => (str(v) ? h("span", { class: "cite", dir: "ltr", text: str(v) }) : null);
+
+  function blockNode(block) {
+    if (block.type === "p") return h("p", { dir: "auto", text: str(block.text) });
+    if (block.type === "quote") return h("blockquote", null, h("p", { dir: "auto", text: str(block.text) }), cite(block.cite));
+    if (block.type === "points") {
+      const items = (Array.isArray(block.items) ? block.items : []).filter((e) => e && typeof e === "object")
+        .map((e) => h("li", { dir: "auto" }, str(e.label) ? h("b", { text: str(e.label) }) : null, str(e.text),
+          str(e.cite) ? h("br") : null, cite(e.cite)));
+      return items.length ? h("ol", null, items) : null;
+    }
+    if (block.type === "table") {
+      const head = (Array.isArray(block.head) ? block.head : []).map((c) => h("th", { text: str(c) }));
+      const rows = (Array.isArray(block.rows) ? block.rows : []).map((r) =>
+        h("tr", null, (Array.isArray(r) ? r : []).map((c) => h("td", { text: str(c) }))));
+      if (!rows.length) return null;
+      return h("div", { class: "table-wrap" }, h("table", { dir: "auto" },
+        head.length ? h("thead", null, h("tr", null, head)) : null, h("tbody", null, rows)));
+    }
+    return null;
+  }
+
+  function renderReview() {
+    const box = $("review");
+    if (reviewState === "loading") { box.replaceChildren(h("div", { class: "empty", role: "status", text: "Loading review…" })); return; }
+    if (reviewState === "failed") {
+      box.replaceChildren(h("div", { class: "empty", role: "status" }, h("strong", { text: "Review unavailable" }),
+        "data/review.json could not be read (" + reviewMessage + ")."));
+      return;
+    }
+    if (!review || !review.sections.length) {
+      box.replaceChildren(h("div", { class: "empty", role: "status" }, h("strong", { text: "No review yet" }),
+        "Ask your agent to read this journal back to you. It writes the review, and it shows here."));
+      return;
+    }
+    // The review is one document, so it takes one direction: its own text's.
+    const rtl = /[֐-ࣿ]/.test(review.title + review.scope + (review.sections[0] || {}).title);
+    box.replaceChildren(h("article", { dir: rtl ? "rtl" : "ltr" },
+      h("header", { class: "review-head" },
+        h("div", { class: "eyebrow", text: "Review" }),
+        h("h2", { class: "review-title", dir: "auto", text: review.title || "Review" }),
+        review.scope ? h("p", { class: "review-scope", dir: "auto", text: review.scope }) : null,
+        review.updated ? h("span", { class: "review-stamp", dir: "ltr", text: "Updated " + review.updated }) : null,
+        h("nav", { class: "toc", "aria-label": "Sections" }, review.sections.map((s, i) =>
+          h("button", { type: "button", "data-sec": i }, h("b", { text: pad2(i + 1) }), s.title)))),
+      review.sections.map((s, i) => h("section", { class: "rsec", id: "sec-" + i },
+        h("span", { class: "rsec-n", text: pad2(i + 1) }),
+        h("h3", { class: "rsec-title", dir: "auto", text: s.title }),
+        s.blocks.map(blockNode)))));
+  }
+
+  // ---- editing --------------------------------------------------------------
+
+  function grow(area) {
+    area.style.height = "auto";
+    area.style.height = area.scrollHeight + "px";
+  }
+
+  function startEdit(node) {
+    if (editing) finishEdit(true);
+    if (!node.isConnected) return;
+    const kind = node.dataset.note;
+    const month = findMonth(node.dataset.in);
+    if (!month) return;
+    const day = kind === "day" ? findDay(month, node.dataset.day) : null;
+    if (kind === "day" && !day) return;
+    const original = kind === "intro" ? month.intro : day.text;
+    const area = h("textarea", { class: "note-edit", dir: "auto", "aria-label": kind === "intro" ? "Month note" : "Note" });
+    area.value = original;
+    const article = node.closest(".day");
+    if (article) {
+      article.classList.add("editing");
+      const more = article.querySelector(".more");
+      if (more) more.hidden = true;
+    }
+    node.replaceWith(area);
+    editing = { kind, monthId: month.id, dayId: day ? day.id : "", area, original, touched: false };
+    grow(area);
+    area.focus();
+    area.setSelectionRange(original.length, original.length);
+    area.addEventListener("input", () => {
+      grow(area);
+      editing.touched = true;
+      write(editing, area.value);
+      touch();
+    });
+    area.addEventListener("blur", () => finishEdit(true));
+    area.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") { event.preventDefault(); finishEdit(false); }
+      else if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) { event.preventDefault(); finishEdit(true); }
+    });
+  }
+
+  function write(target, value) {
+    const month = findMonth(target.monthId);
+    if (!month) return;
+    if (target.kind === "intro") month.intro = value;
+    else { const day = findDay(month, target.dayId); if (day) day.text = value; }
+  }
+
+  function finishEdit(commit) {
+    if (!editing) return;
+    const done = editing;
+    editing = null;
+    const value = commit ? done.area.value : done.original;
+    write(done, value);
+    if (done.touched) { if (!commit) touch(); flush(); }
+    const month = findMonth(done.monthId);
+    if (!month || !done.area.isConnected) { render(); return; }
+    // A month note that appears or disappears changes its month, so that case
+    // redraws; otherwise only the one note or day is swapped.
+    if (done.kind === "intro") {
+      if (!value.trim() || !done.original.trim()) render();
+      else done.area.replaceWith(noteNode(value, "intro", month.id, ""));
+    } else {
+      const article = done.area.closest(".day");
+      const day = findDay(month, done.dayId);
+      if (article && day) article.replaceWith(dayNode(month, day));
+      const words = month.days.reduce((n, d) => n + countWords(d.text), 0);
+      const count = document.querySelector('[data-count="' + month.id + '"]');
+      if (count) count.textContent = countText(month.days.length, words);
+    }
+    if (done.touched) renderOverview();
+    if (reloadLater) reloadQuietly();
+  }
+
+  // ---- adding and removing ---------------------------------------------------
+
+  function nextMonthGuess() {
+    const t = now();
+    if (!state.months.length) return { year: t.y, month: t.m };
+    let latest = state.months[0];
+    state.months.forEach((m) => { if (m.year * 12 + m.month > latest.year * 12 + latest.month) latest = m; });
+    return latest.month === 12 ? { year: latest.year + 1, month: 1 } : { year: latest.year, month: latest.month + 1 };
+  }
+
+  function nextDayGuess(month) {
+    const t = now();
+    const last = monthLength(month.year, month.month);
+    const used = new Set();
+    month.days.forEach((d) => { for (let n = d.day; n <= (d.end || d.day); n += 1) used.add(n); });
+    if (t.y === month.year && t.m === month.month && !used.has(t.d)) return t.d;
+    for (let n = last; n >= 1; n -= 1) if (!used.has(n)) return n;
+    return last;
+  }
+
+  function ensureMonth(year, month) {
+    let found = state.months.find((m) => m.year === year && m.month === month);
+    if (found) return found;
+    found = { id: monthKey(year, month), year, month, intro: "", days: [] };
+    state.months.push(found);
+    sorted(state);
+    touch();
+    return found;
+  }
+
+  function addMonth() {
+    const year = Math.trunc(Number($("new-year").value));
+    const month = Math.trunc(Number($("new-month").value));
+    const msg = $("add-month-msg");
+    if (!Number.isFinite(year) || year < 1 || year > 9999) { msg.textContent = "Enter a year."; return; }
+    if (state.months.some((m) => m.year === year && m.month === month)) {
+      msg.textContent = MONTH_NAMES[month - 1] + " " + year + " is already here.";
+      return;
+    }
+    const added = ensureMonth(year, month);
+    flush();
+    closeAddMonth();
+    clearQuery();
+    render();
+    jumpToMonth(added.id);
+  }
+
+  function addDay(form) {
+    const month = findMonth(form.dataset.addFor);
+    if (!month) return;
+    const msg = form.querySelector(".msg");
+    const last = monthLength(month.year, month.month);
+    const day = Math.trunc(Number(form.querySelector('[name="day"]').value));
+    const endRaw = form.querySelector('[name="end"]').value.trim();
+    const end = endRaw === "" ? null : Math.trunc(Number(endRaw));
+    if (!Number.isFinite(day) || day < 1 || day > last) { msg.textContent = "Day 1–" + last + "."; return; }
+    if (end != null && (!Number.isFinite(end) || end <= day || end > last)) {
+      msg.textContent = "Through " + (day + 1) + "–" + last + ", or leave it blank.";
+      return;
+    }
+    const entry = { id: uid(), day, end, label: "", text: "" };
+    month.days.push(entry);
+    sorted(state);
+    touch();
+    flush();
+    clearQuery();
+    render();
+    openDay(month.id, entry.id, true);
+  }
+
+  // Today: the entry that covers today, made if it is missing, opened to write.
+  function goToday() {
+    finishEdit(true);
+    const t = now();
+    const month = ensureMonth(t.y, t.m);
+    let day = month.days.find((d) => d.day <= t.d && t.d <= (d.end || d.day));
+    if (!day) {
+      day = { id: uid(), day: t.d, end: null, label: "", text: "" };
+      month.days.push(day);
+      sorted(state);
+      touch();
+    }
+    flush();
+    clearQuery();
+    folded.delete(month.id);
+    render();
+    openDay(month.id, day.id, true);
+  }
+
+  // A removal is two clicks, and the first one says so.
+  let armed = null;
+  let armedTimer = 0;
+  function arm(button, key, label) {
+    if (armed === key) return true;
+    disarm();
+    armed = key;
+    button.classList.add("armed");
+    button.dataset.was = button.textContent;
+    button.textContent = label;
+    armedTimer = setTimeout(disarm, 3500);
+    return false;
+  }
+  function disarm() {
+    clearTimeout(armedTimer);
+    armed = null;
+    document.querySelectorAll(".drop.armed").forEach((b) => {
+      b.classList.remove("armed");
+      if (b.dataset.was) b.textContent = b.dataset.was;
+    });
+  }
+
+  // ---- navigation -----------------------------------------------------------
+
+  function jumpToMonth(id) {
+    const node = $("m-" + id);
+    if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function openDay(monthId, dayId, edit) {
+    if (folded.delete(monthId)) render();
+    const node = $("d-" + dayId);
+    if (!node) return;
+    node.scrollIntoView({ behavior: edit ? "auto" : "smooth", block: "center" });
+    node.classList.remove("flash");
+    void node.offsetWidth;
+    node.classList.add("flash");
+    if (edit) { const note = node.querySelector(".note"); if (note) startEdit(note); }
+  }
+
+  function closeAddMonth() {
+    $("add-month-bar").hidden = true;
+    $("add-month-msg").textContent = "";
+  }
+
+  function clearQuery() {
+    if (!query) return;
+    query = "";
+    $("q").value = "";
+  }
+
+  // Switching views commits whatever was being typed first.
+  function showTab(name) {
+    finishEdit(true);
+    disarm();
+    const isReview = name === "review";
+    document.querySelectorAll(".tab").forEach((tab) => {
+      const on = tab.dataset.tab === name;
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+    });
+    $("top").dataset.view = isReview ? "review" : "journal";
+    $("panel-journal").hidden = isReview;
+    $("panel-review").hidden = !isReview;
+    if (isReview) $("arrived").hidden = true;
+    window.scrollTo(0, 0);
+    syncActive();
+  }
+
+  // ---- wiring ---------------------------------------------------------------
+
+  $("new-month").replaceChildren(...MONTH_NAMES.map((n, i) => h("option", { value: i + 1, text: n })));
+
+  $("add-month").addEventListener("click", () => {
+    if (!$("add-month-bar").hidden) { closeAddMonth(); return; }
+    const guess = nextMonthGuess();
+    $("new-month").value = String(guess.month);
+    $("new-year").value = String(guess.year);
+    $("add-month-bar").hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("new-month").focus();
+  });
+  $("add-month-go").addEventListener("click", addMonth);
+  $("add-month-close").addEventListener("click", closeAddMonth);
+  $("add-month-bar").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); addMonth(); }
+  });
+
+  $("today").addEventListener("click", goToday);
+
+  $("order").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-order]");
+    if (!button || !state || button.dataset.order === state.order) return;
+    finishEdit(true);
+    state.order = button.dataset.order;
+    sorted(state);
+    touch();
+    flush();
+    render();
+  });
+
+  $("q").addEventListener("input", () => {
+    finishEdit(true);
+    query = $("q").value.trim().toLowerCase();
+    if (state) { renderMonths(); syncActive(); }
+  });
+  $("q").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") { event.preventDefault(); clearQuery(); if (state) renderMonths(); $("q").blur(); }
+  });
+
+  const jump = (event) => {
+    const chip = event.target.closest("[data-jump]");
+    if (!chip) return;
+    if (query) { clearQuery(); renderMonths(); }
+    jumpToMonth(chip.dataset.jump);
+  };
+  $("chips").addEventListener("click", jump);
+  $("rail").addEventListener("click", jump);
+
+  $("overview").addEventListener("click", (event) => {
+    const cell = event.target.closest("[data-go]");
+    if (!cell) return;
+    const [monthId, dayId] = cell.dataset.go.split("|");
+    if (query) { clearQuery(); renderMonths(); }
+    openDay(monthId, dayId, false);
+  });
+
+  const months = $("months");
+  months.addEventListener("click", (event) => {
+    const target = event.target;
+    const section = target.closest(".month");
+    const monthId = section ? section.dataset.month : "";
+
+    const note = target.closest("[data-note]");
+    if (note) { startEdit(note); return; }
+
+    const act = target.closest("[data-act]");
+    if (!act) { disarm(); return; }
+    const kind = act.dataset.act;
+
+    if (kind === "fold") {
+      if (folded.has(monthId)) folded.delete(monthId); else folded.add(monthId);
+      section.classList.toggle("folded", folded.has(monthId));
+      act.setAttribute("aria-expanded", folded.has(monthId) ? "false" : "true");
+      syncActive();
+    } else if (kind === "intro") {
+      const month = findMonth(monthId);
+      if (!month) return;
+      folded.delete(month.id);
+      section.classList.remove("folded");
+      let existing = section.querySelector(".intro .note");
+      if (!existing) {
+        const wrap = introNode(month);
+        section.querySelector(".month-body").insertBefore(wrap, section.querySelector(".days, .month-empty"));
+        existing = wrap.querySelector(".note");
+      }
+      startEdit(existing);
+    } else if (kind === "add-day") {
+      const month = findMonth(monthId);
+      const form = section.querySelector("[data-add-for]");
+      if (!month || !form) return;
+      if (!form.hidden) { form.hidden = true; return; }
+      folded.delete(month.id);
+      section.classList.remove("folded");
+      form.querySelector('[name="day"]').value = String(nextDayGuess(month));
+      form.querySelector('[name="end"]').value = "";
+      form.querySelector(".msg").textContent = "";
+      form.hidden = false;
+      form.querySelector('[name="day"]').focus();
+      form.querySelector('[name="day"]').select();
+    } else if (kind === "add-day-go") {
+      addDay(act.closest("[data-add-for]"));
+    } else if (kind === "add-day-close") {
+      act.closest("[data-add-for]").hidden = true;
+    } else if (kind === "more") {
+      const article = act.closest(".day");
+      const id = article.dataset.day;
+      if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+      const month = findMonth(article.dataset.in);
+      const day = findDay(month, id);
+      if (day) article.replaceWith(dayNode(month, day));
+      if (!expanded.has(id)) { const back = $("d-" + id); if (back) back.scrollIntoView({ block: "nearest" }); }
+    } else if (kind === "drop-day") {
+      const article = act.closest(".day");
+      if (!arm(act, "day:" + article.dataset.day, "Remove this day?")) return;
+      disarm();
+      const month = findMonth(article.dataset.in);
+      if (!month) return;
+      month.days = month.days.filter((d) => d.id !== article.dataset.day);
+      touch();
+      flush();
+      render();
+    } else if (kind === "drop-month") {
+      if (!arm(act, "month:" + monthId, "Remove month?")) return;
+      disarm();
+      state.months = state.months.filter((m) => m.id !== monthId);
+      touch();
+      flush();
+      render();
+    }
+  });
+
+  months.addEventListener("keydown", (event) => {
+    const form = event.target.closest("[data-add-for]");
+    if (form && event.key === "Enter" && !event.isComposing) { event.preventDefault(); addDay(form); return; }
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const note = event.target.closest("[data-note]");
+    if (!note || event.target.tagName === "TEXTAREA") return;
+    event.preventDefault();
+    startEdit(note);
+  });
+
+  $("review").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-sec]");
+    if (!button) return;
+    const target = $("sec-" + button.dataset.sec);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  const tabs = document.querySelector(".tabs");
+  tabs.addEventListener("click", (event) => {
+    const tab = event.target.closest("[data-tab]");
+    if (tab) showTab(tab.dataset.tab);
+  });
+  tabs.addEventListener("keydown", (event) => {
+    const list = Array.from(tabs.querySelectorAll("[data-tab]"));
+    const at = list.indexOf(document.activeElement);
+    if (at < 0) return;
+    let next = -1;
+    if (event.key === "ArrowRight") next = (at + 1) % list.length;
+    else if (event.key === "ArrowLeft") next = (at - 1 + list.length) % list.length;
+    if (next < 0) return;
+    event.preventDefault();
+    list[next].focus();
+    showTab(list[next].dataset.tab);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      finishEdit(true);
+      flush();
+    } else if (event.key === "/" && !inField && !$("panel-journal").hidden) {
+      event.preventDefault();
+      $("q").focus();
+    } else if (event.key === "Escape" && !editing) {
+      disarm();
+      closeAddMonth();
+      document.querySelectorAll("[data-add-for]").forEach((f) => { f.hidden = true; });
+    }
+  });
+
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; syncActive(); });
+  }, { passive: true });
+
+  // Sticky month headings sit just under the bar, whatever its height.
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--top", $("top").offsetHeight + "px");
+  }).observe($("top"));
+
+  // ---- the host -------------------------------------------------------------
+
+  // Theirs: what is typed is dropped, not saved, and the file shown again.
+  $("theirs").addEventListener("click", () => {
+    if (editing) { const area = editing.area; editing = null; area.remove(); }
+    load();
+  });
+  // Mine: read the file for its revision, then save what is on screen over it.
+  $("mine").addEventListener("click", async () => {
+    await artidir.read(FILE).catch(() => {});
+    blocked = false;
+    $("choice").hidden = true;
+    changed += 1;
+    flush();
+  });
+
+  $("read-review").addEventListener("click", () => { showTab("review"); $("tab-review").focus(); });
+  $("later").addEventListener("click", () => { $("arrived").hidden = true; });
+
+  // The user may be writing: a new review says it is here, and waits.
+  function reviewChanged(file) {
+    if (file !== REVIEW && file !== "data") return;
+    const known = reviewState !== "loading", before = stable(review);
+    loadReview().then(() => {
+      if (known && reviewState === "ready" && $("panel-review").hidden && stable(review) !== before) $("arrived").hidden = false;
+    });
+  }
+  artidir.onChange((file) => {
+    if (file === FILE || file === "data") reloadQuietly();
+    reviewChanged(file);
+  });
+  artidir.onStale((file) => {
+    if (file === FILE || file === "data") { $("choice").hidden = false; setStatus("error", "Changed elsewhere"); }
+    reviewChanged(file);
+  });
+  artidir.onTeardown(() => { finishEdit(true); return flush(); });
+
+  // The app is called what its manifest says, so a renamed copy says so.
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string" && content.name) {
+      document.title = content.name;
+      const title = $("title");
+      if (title) title.textContent = content.name;
+    }
+  }, () => {});
+  load();
+  loadReview();
+</script>
+</body>
+</html>

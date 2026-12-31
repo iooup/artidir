@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""A stand-in for the artidir command in artidir-run's tests.
+
+It answers the two reports the companion reads, `artidir get --json` and
+`artidir check --json`, over the sources the real command reads from the
+same machine state: ARTIDIR_WORKSPACE, or the `main` of sources.json in
+ARTIDIR_STATE_DIR, and the sources that file mounts. It models only what
+the companion's tests ask of it; hosts/cli/tests/skills/run_standin.rs
+holds each answer it gives to the real command's.
+
+It writes nothing. A verb or a case it does not model ends with exit 3.
+"""
+
+import hashlib
+import json
+import os
+import re
+import stat
+import sys
+
+SOURCE_ID = re.compile(r"^[a-z0-9-]+$")
+
+
+def report(value, code):
+    value["reportVersion"] = 1
+    print(json.dumps(value, indent=2, sort_keys=True))
+    sys.exit(code)
+
+
+def refuse(reason, ref=None):
+    error = {"reason": reason}
+    if ref is not None:
+        error["ref"] = ref
+    report({"error": error}, 1)
+
+
+def sources():
+    state = os.environ.get("ARTIDIR_STATE_DIR", "")
+    main = os.environ.get("ARTIDIR_WORKSPACE", "")
+    config = {}
+    try:
+        with open(os.path.join(state, "sources.json"), encoding="utf-8") as f:
+            config = json.load(f)
+    except FileNotFoundError:
+        pass
+    if config.get("main"):
+        main = config["main"]
+    found = [("main", main)]
+    for source in config.get("sources", []):
+        found.append((source["id"], source["root"]))
+    return [(sid, os.path.realpath(root)) for sid, root in found if os.path.isdir(root)]
+
+
+def rel_ok(rel):
+    if rel == ".":
+        return True
+    return all(
+        segment
+        and not segment.startswith(".")
+        and "\\" not in segment
+        and not any(ord(c) < 0x20 or ord(c) == 0x7F for c in segment)
+        for segment in rel.split("/")
+    )
+
+
+def ref_of_path(path):
+    """As the core names a path: its folder's real path, its name as given."""
+    path = os.path.abspath(path)
+    folder, name = os.path.split(path)
+    if not os.path.isdir(folder):
+        return None, None
+    real = os.path.join(os.path.realpath(folder), name)
+    for sid, root in sources():
+        if real == root:
+            return sid + ":.", real
+        if real.startswith(root + "/"):
+            rel = real[len(root) + 1 :]
+            if rel_ok(rel):
+                return sid + ":" + rel, real
+            return None, None
+    return None, None
+
+
+def path_of_ref(ref):
+    sid, rel = ref.split(":", 1)
+    for known, root in sources():
+        if known == sid:
+            if not rel_ok(rel):
+                refuse("invalid_ref")
+            return root if rel == "." else os.path.join(root, rel)
+    refuse("invalid_ref")
+
+
+def get(target):
+    if target.split(":", 1)[0] and SOURCE_ID.match(target.split(":", 1)[0]) and ":" in target \
+            and not os.path.lexists(target):
+        ref = target
+        path = path_of_ref(ref)
+        # A link anywhere below the root is not followed.
+        sid, rel = ref.split(":", 1)
+        root = dict(sources())[sid]
+        walked = root
+        for segment in rel.split("/"):
+            walked = os.path.join(walked, segment)
+            if os.path.islink(walked):
+                refuse("forbidden", ref)
+    else:
+        ref, path = ref_of_path(target)
+        if ref is None:
+            refuse("unavailable")
+    try:
+        meta = os.lstat(path)
+    except FileNotFoundError:
+        refuse("not_found", ref)
+    if stat.S_ISLNK(meta.st_mode):
+        refuse("forbidden", ref)
+    if stat.S_ISDIR(meta.st_mode):
+        refuse("unsupported")
+    if not stat.S_ISREG(meta.st_mode):
+        sys.exit(3)
+    with open(path, "rb") as f:
+        data = f.read()
+    try:
+        content, encoding = data.decode("utf-8"), "utf8"
+    except UnicodeDecodeError:
+        sys.exit(3)
+    report(
+        {
+            "content": content,
+            "encoding": encoding,
+            "ref": ref,
+            "revision": "sha256:" + hashlib.sha256(data).hexdigest(),
+        },
+        0,
+    )
+
+
+def is_app(folder):
+    """A folder that holds `app.html`; an entry a manifest names is not
+    modelled."""
+    return os.path.isfile(os.path.join(folder, "app.html"))
+
+
+def check(folder):
+    try:
+        with open(os.path.join(folder, "arti.json"), encoding="utf-8") as f:
+            manifest = json.load(f)
+        agent = manifest.get("agent", {}) if isinstance(manifest, dict) else None
+        fills = agent.get("fills") if isinstance(agent, dict) else None
+        valid = (
+            isinstance(manifest, dict)
+            and manifest.get("arti") == 2
+            and isinstance(agent, dict)
+            # 1 to 32 Refs, each a text or an object with its `ref`.
+            and isinstance(fills, list)
+            and 1 <= len(fills) <= 32
+            and all(isinstance(f, str) or (isinstance(f, dict) and isinstance(f.get("ref"), str)) for f in fills)
+            and agent.get("where", "this-mac") in ("this-mac", "cloud", "provider")
+        )
+    except (OSError, ValueError):
+        valid = False
+    artifact = {"rel": ".", "kind": "app" if is_app(folder) else "folder", "issues": []}
+    artifact["manifest"] = {"arti": 2, "state": "valid" if valid else "ignored"}
+    apps = []
+    for at, folders, _ in os.walk(folder):
+        folders[:] = sorted(name for name in folders if not name.startswith("."))
+        if at != folder and is_app(at):
+            apps.append({"rel": os.path.relpath(at, folder), "kind": "app", "issues": []})
+    report(
+        {
+            "tool": {"name": "artidir", "version": "0.1.0"},
+            "results": [{"artifacts": [artifact] + apps}],
+            "summary": {"errors": 0 if valid else 1, "warnings": 0, "advisories": 0},
+        },
+        0,
+    )
+
+
+def main(argv):
+    if os.environ.get("ARTIDIR_STANDIN_LOG"):
+        with open(os.environ["ARTIDIR_STANDIN_LOG"], "a", encoding="utf-8") as f:
+            f.write(json.dumps(argv) + "\n")
+    if len(argv) != 4 or argv[1] != "--json" or argv[2] != "--":
+        sys.exit(3)
+    verb, target = argv[0], argv[3]
+    if verb == "get":
+        get(target)
+    if verb == "check":
+        check(target)
+    sys.exit(3)
+
+
+main(sys.argv[1:])

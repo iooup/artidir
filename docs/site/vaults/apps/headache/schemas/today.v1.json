@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "by", "when", "factors", "guess", "limit", "questions", "lead"],
+  "properties": {
+    "version": { "const": 1 },
+    "by": { "type": "string" },
+    "when": { "type": "string" },
+    "factors": { "type": "array" },
+    "guess": { "type": "string" },
+    "limit": { "type": "string" },
+    "questions": { "type": "string" },
+    "lead": { "type": "object" },
+    "test": { "type": ["object", "null"] }
+  }
+}

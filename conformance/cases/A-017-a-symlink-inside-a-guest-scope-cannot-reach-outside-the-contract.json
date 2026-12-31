@@ -1,0 +1,46 @@
+{
+  "id": "A-017",
+  "title": "A symlink inside a guest's scope cannot reach outside the contract",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#2-check",
+    "spec/refs-and-storage.md#3-secure-resolution"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "symlink": {
+        "at": "apps/tasks/attachments/leak.md",
+        "target": "../../../notes/hello.md"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/attachments/readme.md"
+      },
+      "expect": {
+        "result": {
+          "content": "attachment\n"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/attachments/leak.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

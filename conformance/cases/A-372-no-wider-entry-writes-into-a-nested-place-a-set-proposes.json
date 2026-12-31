@@ -1,0 +1,146 @@
+{
+  "id": "A-372",
+  "title": "No wider entry writes into a place a set proposes nested in an app it writes: the inner app's code and an app in the outer app's data each keep a proposal, the files unchanged, and the outer app's own code is written",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/capabilities.md#1-model",
+    "spec/refs-and-storage.md#10-proposals"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/site/app.html",
+        "text": "<p>site</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/site/blog/app.html",
+        "text": "<p>blog</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/site/data/notes/app.html",
+        "text": "<p>notes</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/site/data/notes/data/z.json",
+        "text": "{}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/site",
+              "visible": true,
+              "edit": true,
+              "code": true
+            },
+            {
+              "ref": "main:apps/site/blog",
+              "visible": true,
+              "code": "propose"
+            },
+            {
+              "ref": "main:apps/site/data/notes",
+              "visible": true,
+              "edit": "propose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/site/blog/app.html"
+      },
+      "bind": {
+        "blog": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/site/blog/app.html",
+        "content": "<p>changed</p>\n",
+        "baseRevision": "$blog"
+      },
+      "bind": {
+        "code": "result.proposal"
+      },
+      "expect": {
+        "never": [
+          "revision"
+        ],
+        "fileUnchanged": "apps/site/blog/app.html"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/site/data/notes/data/z.json"
+      },
+      "bind": {
+        "z": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/site/data/notes/data/z.json",
+        "content": "{\"n\":1}\n",
+        "baseRevision": "$z"
+      },
+      "bind": {
+        "data": "result.proposal"
+      },
+      "expect": {
+        "never": [
+          "revision"
+        ],
+        "fileUnchanged": "apps/site/data/notes/data/z.json"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/site/app.html"
+      },
+      "bind": {
+        "site": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/site/app.html",
+        "content": "<p>site, changed</p>\n",
+        "baseRevision": "$site"
+      },
+      "expect": {
+        "never": [
+          "proposal"
+        ],
+        "fileEquals": {
+          "rel": "apps/site/app.html",
+          "text": "<p>site, changed</p>\n"
+        }
+      }
+    }
+  ]
+}

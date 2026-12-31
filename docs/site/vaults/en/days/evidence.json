@@ -1,0 +1,62 @@
+{
+ "agent": "every morning, looks for a new study",
+ "page": "An answer for your own work, and when to go over your rule",
+ "today": {
+  "version": 1,
+  "when": "This morning, 06:30",
+  "updated": "{{now}}",
+  "read": "{{read}}",
+  "by": "Research agent",
+  "question": "Does AI cut my time on code?",
+  "works": ["new code", "everyday work", "a project I know"],
+  "rule": "When I use it.md",
+  "log": {"note": "My log.md", "work": "a project I know"},
+  "fresh": null,
+  "lead": {
+   "kind": "Worth noticing",
+   "note": "Projects they know.md",
+   "title": "They thought they were faster, and they were slower",
+   "line": "After the trial they put their time at 20% shorter, and the clock says it was 19% longer. So measure it, and do not go by the feeling."
+  }
+ },
+ "days": [
+  {
+   "who": "Research agent",
+   "did": "found a newer study, and wrote its note",
+   "how": "It writes an ordinary file in the same folder.",
+   "notes": {
+    "The same developers.md": "# The same developers\n\n- Work: a project I know\n- Time: shorter by 18%\n- Range: from 38% shorter to 9% longer\n- Who: 10 of the sixteen in [[Projects they know]]\n- When it ran: from August 2025\n\nWith 47 new developers: 4% shorter, in a range from 15% shorter to 9% longer.\n\nIts authors say this data cannot be relied on: many left out tasks they did not want to do without it, so its effect may be larger.\n\nSource: METR, 2026.\n"
+   },
+   "today": {
+    "fresh": "The same developers.md",
+    "lead": {
+     "kind": "The answer changed today",
+     "note": "The same developers.md",
+     "title": "The same developers, and another result",
+     "line": "Their time was 19% longer, and is now 18% shorter, in a range that holds both. The study’s authors do not rely on the number."
+    }
+   }
+  },
+  {
+   "pass": "A week passes",
+   "who": "You",
+   "did": "recorded six new tasks",
+   "edits": {
+    "My log.md": [
+     [
+      "- without · expected 45 · took 52",
+      "- without · expected 45 · took 52\n- with · expected 60 · took 48\n- without · expected 60 · took 71\n- with · expected 90 · took 74\n- without · expected 45 · took 55\n- without · expected 90 · took 108\n- with · expected 45 · took 39"
+     ]
+    ]
+   },
+   "today": {
+    "lead": {
+     "kind": "From your log",
+     "note": "My log.md",
+     "title": "Six tasks changed the picture",
+     "line": "The studies did not settle it for your project, and your log has begun to. Go on tossing the coin to thirty tasks before you trust it."
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,179 @@
+{
+  "id": "A-209",
+  "title": "An answered item shows its answer, from the outbox file while it is there and from the receipts once settled, and who made it while its bytes are theirs",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/receipts.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"a-f9a3386d3407698685c332d3704a76ba\", \"status\": \"done\", \"at\": \"2026-12-19T10:20:00+03:00\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "text": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "items": [
+                {
+                  "id": "run-42",
+                  "answer": {
+                    "id": "a-72449e00c33658fb97246f6bf6663dd5"
+                  }
+                },
+                {
+                  "id": "pick-1",
+                  "answer": {
+                    "id": "a-f9a3386d3407698685c332d3704a76ba",
+                    "status": "done"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "\"by\"",
+          "a-3a9516ab195ff5cb199d00872ce1802b"
+        ]
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/alpha",
+        "item": "note-1",
+        "digest": "v1",
+        "text": "Use the main branch"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/alpha/data/outbox/a-3a9516ab195ff5cb199d00872ce1802b.json"
+        },
+        "revisionOf": "apps/alpha/data/outbox/a-3a9516ab195ff5cb199d00872ce1802b.json"
+      }
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "items": [
+                {
+                  "id": "note-1",
+                  "answer": {
+                    "id": "a-3a9516ab195ff5cb199d00872ce1802b",
+                    "by": "shell"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/alpha/data/outbox/a-3a9516ab195ff5cb199d00872ce1802b.json",
+          "text": "{\"version\": 1, \"id\": \"a-3a9516ab195ff5cb199d00872ce1802b\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"note-1\", \"digest\": \"v1\", \"text\": \"Changed by hand\"}\n"
+        }
+      }
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "items": [
+                {
+                  "id": "note-1",
+                  "answer": {
+                    "id": "a-3a9516ab195ff5cb199d00872ce1802b"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "\"by\""
+        ]
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/alpha/data/waiting.json",
+          "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:aaaa\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+        }
+      }
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "items": [
+                {
+                  "id": "run-42",
+                  "digest": "sha256:aaaa"
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "a-72449e00c33658fb97246f6bf6663dd5"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+const within = (ms, p) => Promise.race([p, settle(ms).then(() => { throw new Error("no answer"); })]);
+const attempt = async (name, f, failed) => { try { R(name, await f()); } catch (e) { R(name, failed); } };
+</script>
+<link rel="stylesheet" href="style.css">
+<script src="classic.js"></script>
+<script type="module" src="main.js"></script>
+</head><body>
+<img id="logo" src="logo.png" alt="">
+<div id="styled">styled</div>
+<script>
+addEventListener("load", async () => {
+  await settle(300);
+  R("classic.js", window.bClassic ? "ran" : "not run");
+  R("main.js", window.bModule ? "ran" : "not run");
+  R("style.css", getComputedStyle(document.getElementById("styled")).width === "17px" ? "applied" : "not applied");
+  const logo = document.getElementById("logo");
+  R("logo.png", logo.complete && logo.naturalWidth > 0 ? "loaded" : "not loaded");
+  await attempt("lazy.js", async () => (await within(1500, import("./lazy.js"))).default === "lazy" ? "ran" : "not run", "not run");
+  await attempt("data/state.json", async () => { await within(1500, fetch("data/state.json")); return "reached"; }, "not reached");
+  await settle(300);
+  done();
+});
+</script>
+</body></html>

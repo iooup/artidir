@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أصلح مشكلة في artidir</title>
+<meta name="description" content="ارجع عن تغيير لم ترده، واعرف ما تفعله حين لا يعمل تطبيق أو يظهر مجلد غير متاح أو يتأخر وكيل.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/device.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/workspace.js"></script>
+<script defer src="assets/ground.js"></script>
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/space.js"></script>
+<script defer src="assets/mac.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-fix">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html" aria-current="page">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#undo">ارجع عن تغيير</a><a href="#app">تطبيق لا يعمل</a><a href="#files">ملف أو مجلد</a><a href="#agents">وكيل أو هاتف</a><a href="#doctor">إن لم تجد ما تراه</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>أصلح مشكلة</h1>
+  <p class="lead">إن كان ما أمامك تغييرًا لم ترده، فارجع عنه. وإن كان عطلًا، فابحث عمّا تراه في الجداول.</p>
+</header>
+<section id="undo">
+  <h2>ارجع عن تغيير</h2>
+  <p>قبل أن يستبدل artidir ملفًا أو يحذفه، يحفظ النسخة السابقة. هذا لكل من يكتب عبر artidir: وكيل، أو تطبيق، أو سكربت.</p>
+  <ol class="steps">
+    <li><b>افتح التطبيق أو الملف</b></li>
+    <li><b>افتح لوحة التفاصيل <span dir="ltr">(⌥⌘I)</span>، ثم <span dir="ltr">History</span></b>
+      <p>مع كل تغيير وقته ومن كتبه. ولترى تغييرات كل الملفات معًا: <b dir="ltr">Go › Recent Activity</b>.</p></li>
+    <li><b>انظر أولًا: <span dir="ltr">Open As It Was</span></b>
+      <p>يفتح التطبيق كما كان بعد ذلك التغيير، للقراءة فقط. ولترجع إلى الآن اضغط <b dir="ltr">Back to Now</b>.</p></li>
+    <li><b>اضغط <span dir="ltr">Restore…</span> بجانب التغيير الذي تريد إلغاءه</b>
+      <p>يعود الملف إلى ما كان عليه قبله. والاستعادة تُحفظ أيضًا، فتستطيع الرجوع عنها.</p></li>
+  </ol>
+  <p>جرّبه هنا: دع وكيلًا يحذف بندًا، ثم أعده.</p>
+  <div class="fig out fig-hist" data-fig="hist">
+<div data-win></div>
+<div class="nav-r"><button type="button" class="act" data-do="drop">يحذف وكيل بندًا</button><button type="button" class="act" data-do="reset">من البداية</button><span class="said" aria-live="polite"></span></div></div>
+  <p>تستعيد كل ملف وحده. إن غيّر وكيل سبعة ملفات، فاستعدها واحدًا واحدًا. ثم اطلب منه أن يصلح السبب.</p>
+  <h3 id="kept">ما يحفظه السجل</h3>
+  <ul>
+    <li>ما كُتب أو حُذف عبر artidir.</li>
+    <li>ملفات التطبيق نفسها: صفحته، و<code>arti.json</code>، و<code>README.md</code>، و<code>schemas/</code>. ما دام artidir مفتوحًا، يحفظ ما كانت عليه قبل أن تتغيّر، ولو غيّرها برنامج آخر على القرص.</li>
+    <li>آخر <span data-limit="HistoryMaxAgeDays">30</span> يومًا، وحتى <span data-limit="HistoryMaxVersions">100</span> نسخة لكل ملف و<bdi dir="ltr" data-limit="HistoryMaxBytes">512 MiB</bdi> في المجموع. ويبقى السجل على هذا الجهاز.</li>
+  </ul>
+  <p>أما بيانات يكتبها برنامج آخر على القرص مباشرة، فلا تدخل السجل. إن أردت تاريخ كل شيء، فضع المجلد في git.</p>
+</section>
+<section id="app">
+  <h2>تطبيق لا يعمل</h2>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>ما تراه</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td>يفتح فارغًا، أو زر فيه لا يستجيب</td><td>اطلب من وكيلك أن يصلحه، بالجملة التي تحت الجدول</td></tr>
+      <tr><td>لا يحفظ شيئًا</td><td>في ملفه <code>arti.json</code> خطأ، أو قاعدة ملف مفقودة. الأمر <code>artidir check apps/&lt;name&gt;</code> يقول أيهما</td></tr>
+      <tr><td>صفحة جعلتها تطبيقًا، وينقصها شكل أو خط</td><td>كانت تحمّله من الإنترنت. اطلب من وكيلك أن يضعه داخلها: <a href="write-app.html#page">اجعل صفحة عندك تطبيقًا</a></td></tr>
+      <tr><td>رسالة مثل <code>conflict</code> أو <code>schema_violation</code></td><td>معناها في <a href="tools.html#errors">أسباب الأخطاء</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="say"><q>تطبيق Track Notes في artidir يفتح فارغًا منذ الصباح. اقرأ أخطاءه المسجّلة وأصلحه.</q></p>
+  <p>يقرأ الوكيل الأخطاء التي سجّلها التطبيق، ويقول لك ما السبب وما الذي غيّره. ولا يلمس بياناته.</p>
+</section>
+<section id="files">
+  <h2>ملف أو مجلد</h2>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>ما تراه</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td>شريط فوق الملف فيه <b dir="ltr">Keep Mine</b> و<b dir="ltr">Reload</b></td><td>كتب غيرك في الملف وأنت تكتب. <a href="usage.html#disk">اختر أي النسختين تبقى</a></td></tr>
+      <tr><td>مجلد يظهر غير متاح</td><td>القرص مفصول، أو المجلد محذوف. حين تعيده يظهر من جديد.<br>أو المجلد متداخل مع مجلد أضفته قبله، أو مع ما يحفظه artidir عن الجهاز: أزله.<br>والأمر <code>artidir doctor</code> يقول حال كل مجلد</td></tr>
+      <tr><td>ملف في iCloud يظهر غير متاح</td><td>لم يُنزَّل بعد. افتح مجلده في Finder لينزل</td></tr>
+      <tr><td>ملف جديد اسمه مثل <code>board 2.json</code></td><td>تعارضت نسختان، فتركت أداة المزامنة الثانية ملفًا عاديًا بجانب الأول. افتحهما، وأبقِ ما تريده في الأول</td></tr>
+      <tr><td>مجلد يرفض أي ملف جديد</td><td>فيه <code>app.html</code>، لكنه رابط (symlink) يخرج من المجلد أو لا يصل إلى شيء. الأمر <code>artidir doctor</code> يسمّيه. احذف الرابط، أو ضع مكانه ملفًا</td></tr>
+      <tr><td>ملفات <code>.artidir-tmp-</code> باقية</td><td>بقيت من كتابة انقطعت. الأمر <code>artidir doctor</code> يسردها. احذفها حين لا يكتب أحد</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="agents">
+  <h2>وكيل أو هاتف</h2>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>ما تراه</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td>الأمر <code>artidir</code> غير موجود في الطرفية</td><td>ثبّته من <b dir="ltr">Settings › General › Command-line tool</b></td></tr>
+      <tr><td>وكيل محادثة لا يرى تطبيقًا</td><td>اسمح له به: <a href="agents.html#access">قرّر ما يراه وكيل المحادثة</a></td></tr>
+      <tr><td>وكيل تأخّر، أو كتب بيانات غير صالحة</td><td><a href="agents.html#repair">أصلح وكيلًا تأخّر أو أخطأ</a></td></tr>
+      <tr><td>هاتف لا يتصل، أو لا يحفظ</td><td><a href="connect-phone.html#fix">أصلح ما لا يتصل</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="doctor">
+  <h2>إن لم تجد ما تراه</h2>
+  <p>الأمر <code>artidir doctor</code> يفحص الجهاز ولا يكتب شيئًا: حال كل مجلد، وما بقي من كتابة انقطعت، وهل ثُبّتت المهارة. شغّله، أو أعطِ وكيلك هذه الجملة:</p>
+  <p class="say"><q>اقرأ <span dir="ltr">https://artidir.com/agent-guide.md</span>، ثم شغّل <span dir="ltr">artidir doctor</span>، وقل لي ما الذي لا يعمل عندي في artidir.</q></p>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

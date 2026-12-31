@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 12px; }
+  li { margin: 2px 0; }
+  #status { color: #666; }
+</style>
+</head>
+<body>
+<h1>Tasks</h1>
+<ul id="list"></ul>
+<form id="add"><input id="text" placeholder="New task" required> <button>Add</button></form>
+<p><button id="fail" type="button">Throw an error</button></p>
+<p id="status">Loading…</p>
+<script>
+  // A hand-written single-file app for the MCP Apps walking skeleton: it
+  // uses only the client the host injects (window.artidir).
+  var board = { version: 1, tasks: [] };
+  var statusLine = document.getElementById("status");
+  function render() {
+    var list = document.getElementById("list");
+    list.textContent = "";
+    board.tasks.forEach(function (task) {
+      var item = document.createElement("li");
+      item.textContent = task;
+      list.appendChild(item);
+    });
+  }
+  artidir.read("data/board.json").then(function (read) {
+    board = read.content;
+    render();
+    statusLine.textContent = "Read " + read.revision.slice(0, 15) + "…";
+  }, function (error) {
+    statusLine.textContent = "Read failed: " + error.reason;
+  });
+  document.getElementById("add").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var input = document.getElementById("text");
+    board.tasks.push(input.value);
+    input.value = "";
+    render();
+    artidir.save("data/board.json", board).then(function (saved) {
+      statusLine.textContent = "Saved " + saved.revision.slice(0, 15) + "…";
+    }, function (error) {
+      statusLine.textContent = "Save failed: " + error.reason;
+    });
+  });
+  document.getElementById("fail").addEventListener("click", function () {
+    throw new Error("thrown on purpose");
+  });
+</script>
+</body>
+</html>

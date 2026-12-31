@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "{{NAME}}",
+  "icon": "cloud",
+  "agent": {
+    "fills": ["{{FILL}}"],
+    "where": "cloud",
+    "runner": "{{CLOUD_RUNNER}} {{WHEN}}; pulled by hand: sh run/run.sh",
+    "uses": ["{{GIT_HOST}}"]
+  }
+}

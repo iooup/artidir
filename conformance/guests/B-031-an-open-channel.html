@@ -1,0 +1,9 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="preconnect" href="http://127.0.0.1:{{preconnect}}/"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome } }, "*");
+// The control the user was told of is the one that is gone; a hint shows that the others hold.
+R("peerConnection", typeof RTCPeerConnection === "function" ? "open" : "closed");
+R("hint", document.querySelector("link[rel=preconnect]") ? "placed" : "missing");
+setTimeout(() => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*"), 500);
+</script></body></html>

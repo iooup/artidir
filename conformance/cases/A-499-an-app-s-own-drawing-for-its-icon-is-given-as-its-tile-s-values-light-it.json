@@ -1,0 +1,170 @@
+{
+  "id": "A-499",
+  "title": "An app's own drawing for its icon is given as absolute lines and curves, each part lit as the tile's values light it and as it was drawn without them; one that cannot be drawn is left out, with where it goes wrong, and fails nothing",
+  "level": "A",
+  "spec": [
+    "spec/format.md#310-the-drawing",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/broken/app.html",
+        "text": "<p>broken</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/broken/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"now.json\", \"shape\": \"cells\"}, \"drawing\": [{\"d\": \"M9 9h9\"}, {\"d\": \"<script>alert(1)</script>\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/broken/data/now.json",
+        "text": "{\"values\": [1]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drawn/app.html",
+        "text": "<p>drawn</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drawn/arti.json",
+        "text": "{\"arti\": 2, \"drawing\": [{\"d\": \"M8 95h112\", \"line\": 7, \"light\": \"dim\"}, {\"d\": \"M9 9h9\", \"value\": 0}, {\"d\": \"M9 9v9\", \"value\": 1}, {\"d\": \"M9 9l9 9\", \"value\": 2, \"light\": \"amber\"}, {\"d\": \"M0 10A10 10 0 0 1 20 10\", \"light\": \"clear\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lit/app.html",
+        "text": "<p>lit</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lit/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"now.json\"}, \"drawing\": [{\"d\": \"M8 95h112\", \"line\": 7, \"light\": \"dim\"}, {\"d\": \"M9 9h9\", \"value\": 0}, {\"d\": \"M9 9v9\", \"value\": 1}, {\"d\": \"M9 9l9 9\", \"value\": 2, \"light\": \"amber\"}, {\"d\": \"M0 10A10 10 0 0 1 20 10\", \"light\": \"clear\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lit/data/now.json",
+        "text": "{\"values\": [1, {\"value\": 0.2, \"new\": true}, null]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/broken",
+              "manifest": {
+                "state": "valid"
+              },
+              "tile": {
+                "ref": "main:apps/broken/data/now.json",
+                "shape": "cells",
+                "values": [
+                  {
+                    "value": 1.0
+                  }
+                ]
+              }
+            },
+            {
+              "ref": "main:apps/drawn",
+              "drawing": [
+                {
+                  "d": "M 8 95 L 120 95",
+                  "line": 7.0,
+                  "light": "lit",
+                  "strength": 0.5
+                },
+                {
+                  "d": "M 9 9 L 18 9",
+                  "light": "lit"
+                },
+                {
+                  "d": "M 9 9 L 9 18",
+                  "light": "lit"
+                },
+                {
+                  "d": "M 9 9 L 18 18",
+                  "light": "amber"
+                },
+                {
+                  "d": "M 0 10 C 0 4.48 4.48 0 10 0 C 15.52 0 20 4.48 20 10",
+                  "light": "clear"
+                }
+              ]
+            },
+            {
+              "ref": "main:apps/lit",
+              "tile": {
+                "ref": "main:apps/lit/data/now.json"
+              },
+              "drawing": [
+                {
+                  "d": "M 8 95 L 120 95",
+                  "line": 7.0,
+                  "light": "lit",
+                  "strength": 0.5
+                },
+                {
+                  "d": "M 9 9 L 18 9",
+                  "light": "lit"
+                },
+                {
+                  "d": "M 9 9 L 9 18",
+                  "light": "amber"
+                },
+                {
+                  "d": "M 9 9 L 18 18",
+                  "light": "cut"
+                },
+                {
+                  "d": "M 0 10 C 0 4.48 4.48 0 10 0 C 15.52 0 20 4.48 20 10",
+                  "light": "clear"
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "alert(1)"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/broken"
+      },
+      "expect": {
+        "result": {
+          "manifest": {
+            "state": "valid",
+            "issues": [
+              {
+                "code": "drawing_invalid",
+                "severity": "advisory",
+                "at": "/drawing/1/d"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

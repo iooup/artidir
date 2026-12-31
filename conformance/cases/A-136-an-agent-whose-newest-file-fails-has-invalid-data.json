@@ -1,0 +1,71 @@
+{
+  "id": "A-136",
+  "title": "An agent whose newest file fails its schema, or is not JSON, has invalid data",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#8-data-schemas"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/data/board.json",
+        "text": "{ \"version\": 2 }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/board/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Board\", \"agent\": {\"fills\": [\"main:apps/tasks/data/board.json\"], \"expect\": \"P1D\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/data/entries.json",
+        "text": "{ not json\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/journal/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Journal\", \"agent\": {\"fills\": [\"main:apps/journal/data/entries.json\"]}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/board",
+              "state": "invalid_data",
+              "fills": [
+                {
+                  "ref": "main:apps/tasks/data/board.json",
+                  "app": "main:apps/tasks",
+                  "data": "schema_mismatch"
+                }
+              ]
+            },
+            {
+              "ref": "main:agents/journal",
+              "state": "invalid_data",
+              "fills": [
+                {
+                  "data": "invalid_json"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

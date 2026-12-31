@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "car-insurance",
+  "kind": "insurance",
+  "name": "Car insurance",
+  "party": "The insurer",
+  "renews": false,
+  "ends": "2027-02-10",
+  "noticeDays": 7,
+  "ifNot": "The car is left without cover",
+  "quote": "Cover ends on February 10, 2027 and does not renew by itself.",
+  "file": "data/documents/car-insurance.md",
+  "found": "2026-12-20",
+  "amount": 2350,
+  "currency": "SAR",
+  "per": "year"
+}

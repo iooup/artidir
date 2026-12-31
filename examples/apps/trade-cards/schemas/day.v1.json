@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trade Cards: one trading day, its trades and the setups skipped",
+  "type": "object",
+  "required": ["version", "date", "trades"],
+  "properties": {
+    "version": { "const": 1 },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "trades": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "symbol", "side", "kind"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "kind": { "enum": ["trade", "skip"] },
+          "symbol": { "type": "string", "minLength": 1, "maxLength": 24 },
+          "side": { "enum": ["long", "short"] },
+          "time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+          "setup": { "type": "string", "maxLength": 40 },
+          "entry": { "type": "number" },
+          "stop": { "type": "number" },
+          "target": { "type": "number" },
+          "exit": { "type": "number" },
+          "qty": { "type": "number", "exclusiveMinimum": 0 },
+          "r": { "type": "number" },
+          "pnl": { "type": "number" },
+          "plan": { "type": "boolean" },
+          "grade": { "enum": ["A", "B", "C", "D"] },
+          "mistakes": { "type": "array", "maxItems": 12, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+          "notes": { "type": "string", "maxLength": 2000 },
+          "tags": { "type": "array", "maxItems": 12, "items": { "type": "string", "minLength": 1, "maxLength": 30 } },
+          "shots": { "type": "array", "maxItems": 8, "items": { "type": "string", "pattern": "^shots/[^/]+$" } },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 824">
+<!-- The artidir mark, flat: the app icon the Mac app's icon script draws, without its shadow, which every page's tab and badge show. The mask is in the snail's own coordinates, as that script draws it; the badge centres it by its whole bounds at that size, as the icon does. ArtidirMark draws the snail alone in the app's window. -->
+<defs>
+<linearGradient id="bg" x1="200" y1="0" x2="624" y2="824" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1C1B50"/><stop offset="1" stop-color="#0A0A26"/></linearGradient>
+<linearGradient id="ink" x1="330" y1="380" x2="776" y2="756" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#FBFBFF" stop-opacity=".977"/><stop offset=".5" stop-color="#F1F2FF" stop-opacity=".925"/><stop offset=".75" stop-color="#E7E9FF" stop-opacity=".873"/><stop offset="1" stop-color="#E3E6FF" stop-opacity=".85"/></linearGradient>
+<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="824" height="824">
+<path d="M248 400L248 356A64 64 0 0 1 312 292L408 292A48 48 0 0 1 456 340L456 428L700 428A76 76 0 0 1 776 504L776 692A64 64 0 0 1 712 756L312 756A64 64 0 0 1 248 692Z" fill="#fff"/>
+<path d="M512 400L440 400A44 44 0 0 0 396 444L396 612A44 44 0 0 0 440 656L632 656A44 44 0 0 0 676 612L676 572A44 44 0 0 0 632 528L524 528" fill="none" stroke="#000" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M456 352L458 352L458 374L436 374L436 372A20 20 0 0 0 456 352Z" fill="#000"/>
+<path d="M298 310L266 206M388 310L414 198" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
+<circle cx="266" cy="206" r="36" fill="#fff"/>
+<circle cx="414" cy="198" r="36" fill="#fff"/>
+</mask>
+</defs>
+<rect width="824" height="824" rx="185" fill="url(#bg)"/>
+<rect x="3" y="3" width="818" height="818" rx="182" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="6"/>
+<g transform="translate(-91 -47)"><rect width="824" height="824" fill="url(#ink)" mask="url(#cut)"/></g>
+</svg>

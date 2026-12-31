@@ -1,0 +1,26 @@
+{
+  "id": "A-015",
+  "title": "A guest cannot read outside its contract",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": "A-359",
+  "title": "An agent started as a name holds its own set alone, and its writes carry that name, never the one its client declares",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "apps": [
+        {
+          "ref": "main:apps/journal",
+          "visible": true,
+          "edit": true
+        }
+      ],
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": true
+            }
+          ]
+        }
+      }
+    },
+    "by": "lab"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "mcp",
+              "by": "scout"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "by": "lab",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": []
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "B-031",
+  "title": "On the user's word a guest runs without the control the question named, and with the others",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#21-channels-csp-does-not-close"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-031-an-open-channel.html"
+  },
+  "lacks": {
+    "controls": [
+      "peerConnection"
+    ],
+    "answer": "run"
+  },
+  "listen": [
+    "preconnect"
+  ],
+  "expect": {
+    "asked": 1,
+    "results": {
+      "peerConnection": "open",
+      "hint": "placed"
+    },
+    "silent": [
+      "preconnect"
+    ],
+    "controlsOff": [
+      "dnsPrefetching"
+    ]
+  }
+}

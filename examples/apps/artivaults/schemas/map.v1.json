@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A mind map over the vaults: a tree of nodes, each a line of text that may link to a note",
+  "type": "object",
+  "required": ["version", "title", "root"],
+  "properties": {
+    "version": { "const": 1 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "made_by": { "type": "string", "maxLength": 80 },
+    "updated": { "type": "string", "maxLength": 40 },
+    "from": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["outline", "folder", "links"] },
+        "note": { "type": "string", "maxLength": 1024 },
+        "folder": { "type": "string", "maxLength": 1024 }
+      }
+    },
+    "made_from": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["file"],
+        "properties": {
+          "file": { "type": "string", "maxLength": 1024 },
+          "revision": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "root": { "$ref": "#/$defs/node" }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "maxLength": 500 },
+        "note": { "type": "string", "maxLength": 1024 },
+        "heading": { "type": "string", "maxLength": 500 },
+        "collapsed": { "type": "boolean" },
+        "children": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/node" } }
+      }
+    }
+  }
+}

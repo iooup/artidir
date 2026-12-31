@@ -1,0 +1,21 @@
+/* What to download, one card for each device, the reader's own first. */
+.ways{display:grid;gap:12px;padding-bottom:clamp(40px,5vw,68px)}
+.way{display:grid;grid-template-columns:auto 1fr auto;gap:18px 22px;align-items:center;padding:24px 26px;border:1px solid var(--line);border-radius:14px;background:var(--win)}
+.way>.g{width:34px;height:34px;stroke-width:1.4;color:var(--tx3)}
+.way>div:not(.or){display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+.way h2{font-size:21px}
+.way p{font-size:16px;color:var(--tx3)}
+.way p a{color:var(--tx2);white-space:nowrap}
+.way p a:hover{color:var(--acc)}
+.way>div:not(.or)>p{display:flex;flex-wrap:wrap;flex-basis:100%;gap:0 16px}
+.or{grid-column:2/-1;display:grid;gap:8px}
+.this{padding:0 11px;border-radius:99px;background:var(--mark);color:var(--acc);font-size:13.5px;font-weight:500}
+.way.mine{border-color:var(--line2);background:var(--card)}
+.way.mine>.g{color:var(--acc)}
+/* once a card is the reader's own, its button is the page's one solid button */
+.ways:has(.mine) .way:not(.mine) .btn{background:none;color:var(--tx);border-color:var(--line2)}
+.ways:has(.mine) .way:not(.mine) .btn:hover{border-color:var(--acc);color:var(--acc)}
+@media(max-width:700px){
+  .way{grid-template-columns:auto minmax(0,1fr);padding:20px;gap:16px}
+  .way>:is(.btn,.or){grid-column:1/-1}
+}

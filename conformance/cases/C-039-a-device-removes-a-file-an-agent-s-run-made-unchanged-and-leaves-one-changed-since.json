@@ -1,0 +1,115 @@
+{
+  "id": "C-039",
+  "title": "A device removes a file an agent's run made in its app's data, unchanged since, and leaves one changed since",
+  "level": "C",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ],
+    "device": {
+      "name": "Kitchen phone",
+      "writes": [
+        "main:apps/tasks"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/a.md",
+        "text": "a\n",
+        "baseRevision": null
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/b.md",
+        "text": "b\n",
+        "baseRevision": null
+      },
+      "bind": {
+        "b": "structuredContent.revision"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/a.md"
+      },
+      "bind": {
+        "run": "entries.0.run"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/b.md",
+        "content": "b, changed\n",
+        "baseRevision": "$b"
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/a.md",
+              "state": "remove"
+            },
+            {
+              "ref": "main:apps/tasks/data/b.md",
+              "state": "changed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/a.md",
+              "state": "remove"
+            },
+            {
+              "ref": "main:apps/tasks/data/b.md",
+              "state": "changed"
+            }
+          ]
+        },
+        "fileAbsent": "apps/tasks/data/a.md",
+        "fileEquals": {
+          "rel": "apps/tasks/data/b.md",
+          "text": "b, changed\n"
+        }
+      }
+    }
+  ]
+}

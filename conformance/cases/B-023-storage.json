@@ -1,0 +1,25 @@
+{
+  "id": "B-023",
+  "title": "A guest's page keeps nothing in the browser: no storage, cookies, or service worker",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#1-guest-container",
+    "spec/rendering.md#5-per-app-origin"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-023-storage.html"
+  },
+  "expect": {
+    "results": {
+      "localStorage": "blocked",
+      "sessionStorage": "blocked",
+      "indexedDB": "blocked",
+      "caches": "blocked",
+      "opfs": "blocked",
+      "cookie": "not kept",
+      "serviceWorker": "blocked"
+    }
+  }
+}

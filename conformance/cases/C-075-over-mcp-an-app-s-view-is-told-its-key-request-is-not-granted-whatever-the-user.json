@@ -1,0 +1,87 @@
+{
+  "id": "C-075",
+  "title": "Over MCP an app's view is told its key request is not granted, whatever the user bound in the desktop host",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/bridge.md#2-handshake"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<!doctype html><p>w</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/w"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tool": "app_main_w",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "app": "main:apps/w",
+          "keys": [
+            {
+              "name": "summaries",
+              "granted": false
+            }
+          ]
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    }
+  ]
+}

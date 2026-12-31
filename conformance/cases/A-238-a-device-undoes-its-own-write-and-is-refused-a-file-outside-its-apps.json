@@ -1,0 +1,117 @@
+{
+  "id": "A-238",
+  "title": "A device undoes its own write where it may write, recorded as its own, and is refused a file outside its apps",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{\"version\": 1, \"columns\": []}\n",
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "call": "history.plan",
+      "params": {
+        "by": "Kitchen phone",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "params": {
+        "by": "Kitchen phone",
+        "since": "2000-01-01T00:00:00Z",
+        "refs": [
+          "main:apps/tasks/data/board.json",
+          "main:notes/hello.md"
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "ref": "main:notes/hello.md"
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "history.undo",
+      "params": {
+        "by": "Kitchen phone",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "bind": {
+        "undo": "result.run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [] }\n"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "op": "restore",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal</title>
+<style id="look">
+  /* The template's own look. `artidir scaffold --style kit` puts the house
+     style here instead; the layout below uses only these properties. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #212326);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#686c72, #9da0a6);
+    --line: light-dark(#e2dfd9, #35383c);
+    --accent: light-dark(#9a5b13, #e3b36f);
+    --on-accent: light-dark(#ffffff, #121416);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  h1, h2 { font-weight: 600; line-height: 1.25; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  h1 { font-size: 22px; margin-block: 0 4px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; min-inline-size: 0; }
+  .notice { border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  .layout { display: flex; gap: 20px; align-items: flex-start; margin-block-start: 12px; }
+  #days { list-style: none; padding: 0; margin: 0; flex: 0 0 11rem; display: grid; gap: 4px; max-block-size: 70vh; overflow-y: auto; }
+  #days button { inline-size: 100%; text-align: start; }
+  #days button[aria-current="date"] { border-color: var(--accent); }
+  .entry { flex: 1; display: grid; gap: 8px; }
+  .entry h2 { font-size: 16px; margin: 0; }
+  #text { min-block-size: 50vh; resize: vertical; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1 id="title">Journal</h1>
+<p id="lede" class="muted">One Markdown file a day, saved as you write.</p>
+<div class="layout">
+  <ul id="days" aria-label="Days"></ul>
+  <div class="entry">
+    <h2 id="day"></h2>
+    <textarea id="text" dir="auto" aria-labelledby="day" placeholder="What happened today?"></textarea>
+  </div>
+</div>
+<p id="choice" class="notice" hidden>
+  <span id="what">This changed elsewhere.</span>
+  <button id="theirs" type="button">Show theirs</button>
+  <button id="mine" type="button">Keep mine</button>
+</p>
+<p id="status" class="muted" role="status"></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const dateOf = (d) =>
+    d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => dateOf(new Date());
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const onEnter = (input, act) => input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); act(); }
+  });
+
+  // The app is called what its manifest says, so a renamed copy says so.
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+  const FOLDER = "data/entries";
+  const fileOf = (date) => FOLDER + "/" + date + ".md";
+  const words = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const short = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const asDate = (date) => { const [y, m, d] = date.split("-").map(Number); return new Date(y, m - 1, d); };
+  let day = today();
+  let saved = "";
+  let days = [];
+  let timer = null;
+  let ready = false;
+  // A change elsewhere waits for theirs or mine: nothing is saved meanwhile.
+  let held = false;
+  // Where an agent's set proposes this app's changes, each is kept for the
+  // user to accept in artidir, not made, and the page says so
+  // (InitialState's `proposes`).
+  let waits = false;
+
+  function renderDays() {
+    const all = days.includes(today()) ? days : [today(), ...days];
+    $("days").replaceChildren(...all.map((date) => {
+      const button = make("button", "", short.format(asDate(date)));
+      button.type = "button";
+      button.setAttribute("aria-current", date === day ? "date" : "false");
+      button.addEventListener("click", () => open(date));
+      const row = make("li");
+      row.append(button);
+      return row;
+    }));
+  }
+
+  async function refreshDays() {
+    try {
+      const found = await artidir.list(FOLDER + "/*.md");
+      days = found.entries
+        .map((entry) => entry.file.slice(FOLDER.length + 1, -3))
+        .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
+        .sort()
+        .reverse();
+    } catch (error) {
+      days = [];
+    }
+    renderDays();
+  }
+
+  async function open(date) {
+    if (!(await flush())) return;
+    const shown = $("text").value;
+    const before = saved;
+    let text;
+    try {
+      const { content } = await artidir.read(fileOf(date));
+      text = typeof content === "string" ? content : "";
+    } catch (error) {
+      if (error.reason !== "not_found") { fail("Could not read " + date + " (" + error.reason + ")."); return; }
+      text = "";
+    }
+    // The read takes a moment, and what is typed meanwhile is never dropped:
+    // typed into another day, it is saved first; typed into this day, read
+    // again after a change elsewhere, it stays, and when the file did change,
+    // theirs or mine is the user's choice — nothing is saved over it until then.
+    if (ready && $("text").value !== shown) {
+      if (date === day) {
+        if (text !== before && text !== saved) { held = true; $("choice").hidden = false; }
+        return;
+      }
+      if (!(await flush())) return;
+    }
+    saved = text;
+    day = date;
+    ready = true;
+    $("day").textContent = words.format(asDate(date));
+    $("text").value = saved;
+    $("choice").hidden = true;
+    artidir.setDirty(false);
+    renderDays();
+  }
+
+  // Saves what is typed; an error keeps it on screen, never called saved.
+  async function flush() {
+    clearTimeout(timer);
+    const text = $("text").value;
+    if (held) return false;
+    if (!ready || text === saved) return true;
+    try {
+      await artidir.saveText(fileOf(day), text);
+      saved = text;
+      artidir.setDirty($("text").value !== saved);
+      say(waits ? "This change waits for you to accept it in artidir." : "");
+      if (!days.includes(day)) refreshDays();
+      return true;
+    } catch (error) {
+      if (error.reason === "conflict") $("choice").hidden = false;
+      else fail("Not saved (" + error.reason + ").");
+      return false;
+    }
+  }
+
+  $("text").addEventListener("input", () => {
+    artidir.setDirty($("text").value !== saved);
+    clearTimeout(timer);
+    timer = setTimeout(flush, 800);
+  });
+  artidir.onTeardown(flush);
+  // Theirs: what is typed is dropped, not saved, and the file shown again.
+  $("theirs").addEventListener("click", () => { held = false; ready = false; open(day); });
+  $("mine").addEventListener("click", async () => {
+    await artidir.read(fileOf(day)).catch(() => {});
+    held = false;
+    saved = null;
+    $("choice").hidden = true;
+    flush();
+  });
+
+  async function takeInbox() {
+    if (!ready) return;
+    let found;
+    try { found = await artidir.list("data/inbox/*"); } catch (error) { return; }
+    const files = found.entries.filter((entry) => entry.kind === "file");
+    const lines = [];
+    const taken = [];
+    for (const entry of files) {
+      try {
+        const { content } = await artidir.read(entry.file);
+        const text = typeof content === "string" ? content : JSON.stringify(content);
+        for (const line of text.split(/\r?\n/)) {
+          const words = line.replace(/^\s*[-*]\s*(\[[ xX]\]\s*)?/, "").trim();
+          if (words) lines.push(words);
+        }
+        taken.push(entry.file);
+      } catch (error) {
+        // A file that cannot be read stays in the inbox.
+      }
+    }
+    if (!taken.length) return;
+    if (await capture(lines)) {
+      for (const file of taken) await artidir.remove(file).catch(() => {});
+    }
+  }
+
+  // Inbox files join today's entry, each as a paragraph.
+  async function capture(lines) {
+    const file = fileOf(today());
+    let current = "";
+    if (day === today()) {
+      if (!(await flush())) return false;
+      current = $("text").value;
+    } else {
+      current = await artidir.read(file).then(({ content }) => String(content), () => "");
+    }
+    const joined = (text) => (text.trimEnd() ? text.trimEnd() + "\n\n" : "") + lines.join("\n\n") + "\n";
+    const next = joined(current);
+    try {
+      await artidir.saveText(file, next);
+    } catch (error) {
+      fail("Could not add the inbox (" + error.reason + ").");
+      return false;
+    }
+    if (day === today()) {
+      // What was typed while it saved stays, with the inbox after it, and is
+      // saved in turn.
+      const typed = $("text").value;
+      saved = next;
+      $("text").value = typed === current ? next : joined(typed);
+      artidir.setDirty($("text").value !== saved);
+      if ($("text").value !== saved) { clearTimeout(timer); timer = setTimeout(flush, 800); }
+    }
+    refreshDays();
+    return true;
+  }
+
+  artidir.onChange((changed) => {
+    if (changed === fileOf(day)) open(day);
+    else if (changed === FOLDER || changed.startsWith(FOLDER + "/")) refreshDays();
+    else if (changed === "data" || changed.startsWith("data/inbox")) takeInbox();
+  });
+  artidir.onStale((changed) => { if (changed === fileOf(day)) $("choice").hidden = false; });
+  artidir.connect().then((initial) => {
+    waits = initial.proposes === true;
+    if (waits) $("lede").textContent = "One Markdown file a day; each change waits for you to accept it in artidir.";
+  }, () => {});
+  refreshDays().then(() => open(today())).then(takeInbox);
+</script>
+</body>
+</html>

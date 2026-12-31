@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "Weekly review",
+  "icon": "spark",
+  "agent": {
+    "fills": [{ "ref": "main:apps/notebook/data/reviews", "expect": "P8D" }, "main:apps/tasks/data/inbox"],
+    "where": "this-mac",
+    "runner": "launchd: run/run.sh every Sunday evening, claude -p",
+    "uses": []
+  }
+}

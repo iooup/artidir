@@ -1,0 +1,5 @@
+{
+  "arti": 2,
+  "name": "Notes",
+  "schemas": { "cards/*.json": "schemas/card.v1.json" }
+}

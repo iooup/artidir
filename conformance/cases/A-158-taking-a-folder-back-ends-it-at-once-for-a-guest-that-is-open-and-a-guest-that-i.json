@@ -1,0 +1,209 @@
+{
+  "id": "A-158",
+  "title": "Taking a folder back ends it at once for a guest that is open, and a guest that is open holds no folder chosen after it opened",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {\"desc\": \"The labs to show on one page\", \"suggest\": \"main:apps\"}, \"notes\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "labs": "main:apps/tasks",
+      "notes": "main:notes"
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "result": {
+          "content": "hello\n"
+        }
+      }
+    },
+    {
+      "call": "consent.unbind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "notes"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted"
+              },
+              {
+                "name": "notes",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "dir": "main:notes"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:apps/tasks"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "data/board.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "encoding": "json"
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:inbox"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:inbox"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "data/board.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "readme.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "arti.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "arti.json"
+        }
+      }
+    }
+  ]
+}

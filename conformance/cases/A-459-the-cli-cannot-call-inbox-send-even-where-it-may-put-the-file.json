@@ -1,0 +1,88 @@
+{
+  "id": "A-459",
+  "title": "The CLI cannot call inbox.send, even where it may put the file",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words.\\nOne a line.\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<p>plain</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Plain\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/app.html",
+        "text": "<p>lost</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Lost\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"json\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "cli",
+    "put": "apps/desk/data/inbox/note.txt"
+  },
+  "steps": [
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/inbox/note.txt",
+        "content": "x\n"
+      },
+      "expect": {
+        "revisionOf": "apps/desk/data/inbox/note.txt"
+      }
+    }
+  ]
+}

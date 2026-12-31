@@ -1,0 +1,107 @@
+{
+  "id": "A-232",
+  "title": "An undo, undone, puts back what it took away",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "allowWrite": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "by": "lab",
+    "run": "night-2"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "night-2"
+      },
+      "bind": {
+        "undo": "result.run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [] }\n"
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n"
+        }
+      }
+    }
+  ]
+}

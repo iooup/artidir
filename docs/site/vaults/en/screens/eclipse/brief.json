@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "made_by": "Notes agent",
+  "updated": "{{ago:180}}",
+  "vaults": [
+    "Eclipse 2027"
+  ],
+  "notes": [
+    {
+      "note": "Eclipse 2027/When and where.md",
+      "revision": "{{rev:When and where.md}}",
+      "line": "When it starts in eight cities, and how long it lasts."
+    },
+    {
+      "note": "Eclipse 2027/Eye safety.md",
+      "revision": "{{rev:Eye safety.md}}",
+      "line": "When the glasses come off, and when they never do."
+    },
+    {
+      "note": "Eclipse 2027/What I will see.md",
+      "revision": "{{rev:What I will see.md}}",
+      "line": "Four moments, Luxor time."
+    },
+    {
+      "note": "Eclipse 2027/How an eclipse happens.md",
+      "revision": "{{rev:How an eclipse happens.md}}",
+      "line": "400 times wider, and 400 times further away."
+    },
+    {
+      "note": "Eclipse 2027/Phases of the Moon.md",
+      "revision": "{{rev:Phases of the Moon.md}}",
+      "line": "An eclipse needs a new moon."
+    }
+  ],
+  "topics": [
+    {
+      "title": "The day of the eclipse",
+      "name": "The day of the eclipse",
+      "vault": "Eclipse 2027",
+      "line": "2 August 2027, minute by minute.",
+      "notes": [
+        "Eclipse 2027/What I will see.md",
+        "Eclipse 2027/When and where.md",
+        "Eclipse 2027/How an eclipse happens.md"
+      ]
+    },
+    {
+      "title": "The glasses",
+      "name": "The glasses",
+      "vault": "Eclipse 2027",
+      "line": "When they are on, and when they come off.",
+      "notes": [
+        "Eclipse 2027/Eye safety.md",
+        "Eclipse 2027/When and where.md"
+      ]
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Where the eclipse is partial: never take the glasses off",
+      "note": "Eclipse 2027/Eye safety.md"
+    },
+    {
+      "text": "The corona is the Sun’s outer layer, and the eye sees it only in a total eclipse.",
+      "note": "Eclipse 2027/What I will see.md"
+    }
+  ]
+}

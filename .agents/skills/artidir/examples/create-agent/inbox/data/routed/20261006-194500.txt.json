@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "item": "20261006-194500.txt",
+  "text": "فكرة: عطلة قصيرة في الطائف في نوفمبر، ونسأل عن فندق قريب من الشفا",
+  "status": "routed",
+  "at": "2026-10-06T20:00:11+03:00",
+  "by": "Inbox router",
+  "route": "note",
+  "to": "main:apps/notebook/data/notes/20261006-194500.md"
+}

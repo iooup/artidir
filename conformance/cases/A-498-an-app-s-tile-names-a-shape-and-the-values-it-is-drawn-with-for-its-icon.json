@@ -1,0 +1,265 @@
+{
+  "id": "A-498",
+  "title": "An app's tile gives the shape its icon is drawn in with the values its file holds, as many and as large as the shape draws; an unknown shape, or a list with anything else in it, leaves the glyph and fails nothing",
+  "level": "A",
+  "spec": [
+    "spec/format.md#34-the-tile",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/bars/app.html",
+        "text": "<p>bars</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bars/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\", \"shape\": \"bars\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bars/data/status.json",
+        "text": "{ \"line\": \"Two up\", \"values\": [0.5, -0.25, null, { \"value\": 0.75, \"new\": true }, { \"value\": 4, \"new\": false }] }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/cells/app.html",
+        "text": "<p>cells</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/cells/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"board.json\", \"shape\": \"cells\", \"values\": \"/now/cells\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/cells/data/board.json",
+        "text": "{ \"now\": { \"cells\": [0, 0, 0, 0.25, 0.25, 0.25, 0.25, 0.25, 0.5, -0.5] } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/empty/app.html",
+        "text": "<p>empty</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/empty/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\", \"shape\": \"rings\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/empty/data/status.json",
+        "text": "{ \"values\": [] }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/app.html",
+        "text": "<p>other</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\", \"shape\": \"rings\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/data/status.json",
+        "text": "{ \"line\": \"Kept\", \"values\": [0.5, \"half\"] }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<p>plain</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/data/status.json",
+        "text": "{ \"count\": 2, \"values\": [0.5] }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/unknown/app.html",
+        "text": "<p>unknown</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/unknown/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\", \"shape\": \"sculpture\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/unknown/data/status.json",
+        "text": "{ \"line\": \"Kept\", \"values\": [0.5] }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/bars",
+              "tile": {
+                "ref": "main:apps/bars/data/status.json",
+                "line": "Two up",
+                "shape": "bars",
+                "values": [
+                  {
+                    "value": 0.5
+                  },
+                  {
+                    "value": -0.25
+                  },
+                  {},
+                  {
+                    "value": 0.75,
+                    "new": true
+                  },
+                  {
+                    "value": 1.0
+                  }
+                ]
+              }
+            },
+            {
+              "ref": "main:apps/cells",
+              "tile": {
+                "ref": "main:apps/cells/data/board.json",
+                "shape": "cells",
+                "values": [
+                  {
+                    "value": 0.25
+                  },
+                  {
+                    "value": 0.25
+                  },
+                  {
+                    "value": 0.25
+                  },
+                  {
+                    "value": 0.25
+                  },
+                  {
+                    "value": 0.25
+                  },
+                  {
+                    "value": 0.5
+                  },
+                  {
+                    "value": 0.0
+                  }
+                ]
+              }
+            },
+            {
+              "ref": "main:apps/empty",
+              "tile": {
+                "ref": "main:apps/empty/data/status.json",
+                "shape": "rings",
+                "values": []
+              }
+            },
+            {
+              "ref": "main:apps/other",
+              "tile": {
+                "ref": "main:apps/other/data/status.json",
+                "line": "Kept"
+              }
+            },
+            {
+              "ref": "main:apps/plain",
+              "tile": {
+                "ref": "main:apps/plain/data/status.json",
+                "count": 2
+              }
+            },
+            {
+              "ref": "main:apps/unknown",
+              "manifest": {
+                "state": "valid"
+              },
+              "tile": {
+                "ref": "main:apps/unknown/data/status.json",
+                "line": "Kept"
+              }
+            }
+          ]
+        },
+        "never": [
+          "sculpture"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/cells"
+      },
+      "expect": {
+        "result": {
+          "manifest": {
+            "state": "valid",
+            "issues": [],
+            "normalized": {
+              "tile": {
+                "file": "board.json",
+                "line": "/line",
+                "count": "/count",
+                "shape": "cells",
+                "values": "/now/cells"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "core.contract",
+      "params": {},
+      "expect": {
+        "result": {
+          "shapes": [
+            "bars",
+            "cells",
+            "curve",
+            "grid",
+            "line",
+            "meters",
+            "rings",
+            "steps"
+          ]
+        }
+      }
+    }
+  ]
+}

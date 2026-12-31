@@ -1,0 +1,84 @@
+{
+  "id": "A-223",
+  "title": "An answer made through an app that is a link is found, and its maker named, where the file resolves",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "store/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "store/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "store/desk/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    },
+    {
+      "mkdir": {
+        "rel": "apps"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/desk",
+        "target": "../store/desk"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/desk",
+        "item": "run-42",
+        "digest": "sha256:9f2c",
+        "allow": true
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+        },
+        "revisionOf": "store/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/desk",
+              "mayAnswer": true,
+              "items": [
+                {
+                  "id": "run-42",
+                  "answer": {
+                    "id": "a-72449e00c33658fb97246f6bf6663dd5",
+                    "by": "shell"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

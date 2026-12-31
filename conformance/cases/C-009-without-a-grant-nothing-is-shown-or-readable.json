@@ -1,0 +1,69 @@
+{
+  "id": "C-009",
+  "title": "Without a grant nothing is shown or readable, and the contract still is",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "settings": {
+      "version": 1
+    }
+  },
+  "steps": [
+    {
+      "list": "tools",
+      "expect": {
+        "exclude": [
+          "app_main_tasks",
+          "arti_save",
+          "arti_delete",
+          "arti_create",
+          "arti_create_app",
+          "arti_update_app"
+        ]
+      }
+    },
+    {
+      "list": "resources",
+      "expect": {
+        "never": [
+          "ui://"
+        ]
+      }
+    },
+    {
+      "tool": "arti_sources",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "sources": [],
+          "access": []
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "tool": "arti_contract",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "apiVersion": 1
+        }
+      }
+    }
+  ]
+}

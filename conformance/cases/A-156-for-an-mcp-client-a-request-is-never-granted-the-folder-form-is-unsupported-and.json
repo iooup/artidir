@@ -1,0 +1,176 @@
+{
+  "id": "A-156",
+  "title": "For an MCP client a request is never granted: the folder form is unsupported and no answer says which folder is bound",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "apps": [
+      "main:apps/desk"
+    ],
+    "allowWrite": [
+      "main:apps/desk"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:notes"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:notes"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "folders": [
+            {
+              "name": "labs",
+              "granted": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted"
+              }
+            ]
+          }
+        },
+        "never": [
+          "main:notes"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read_many",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "files": [
+            "hello.md"
+          ]
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "hello.md",
+          "text": "x",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "fileUnchanged": "notes/hello.md"
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:apps"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

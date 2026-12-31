@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "at": "2026-10-08T09:00:00+03:00",
+  "folders": [
+    { "name": "Movies", "bytes": 48318382080 },
+    { "name": "Pictures", "bytes": 21474836480 },
+    { "name": "Documents", "bytes": 3221225472 }
+  ]
+}

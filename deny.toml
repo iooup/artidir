@@ -1,0 +1,61 @@
+# cargo-deny (docs/dependencies.md): what the crates artidir builds on may
+# be — their licenses, their advisories, and where they come from.
+# script/linux.sh runs `cargo deny check`, and script/verify.sh where it is
+# installed.
+
+[graph]
+# What artidir builds for: the app on macOS; the core, the CLI, and the MCP
+# host on Linux too.
+targets = [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+]
+
+[advisories]
+# RustSec's advisories; a yanked version fails too.
+yanked = "deny"
+# An advisory artidir cannot act on yet, with why; each goes when its
+# reason does.
+ignore = [
+    # chrono is unmaintained, with no fixed version to move to. It comes in
+    # through rmcp alone, the MCP host's transport, which depends on it
+    # outright and through schemars' `chrono04`; artidir calls none of it.
+    # It goes when an rmcp release drops chrono, or names a vulnerability.
+    { id = "RUSTSEC-2026-0543", reason = "unmaintained; reached only through rmcp, which has no release without it" },
+]
+
+[licenses]
+# The licenses in the lock today; a crate under another needs a look, and
+# its license a row here.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+# The workspace's own crates are never published (`publish = false`): the
+# licenses checked here are those of the crates they depend on.
+ignore = true
+
+[bans]
+# Two versions of a crate come from upstream pins (rmcp, jsonschema,
+# cap-std): shown, not refused.
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

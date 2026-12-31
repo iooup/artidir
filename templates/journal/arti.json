@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "Journal",
+  "icon": "book",
+  "accent": "#9a5b13",
+  "inbox": {
+    "folder": "inbox",
+    "ext": "txt",
+    "desc": "Lines for today's entry"
+  }
+}

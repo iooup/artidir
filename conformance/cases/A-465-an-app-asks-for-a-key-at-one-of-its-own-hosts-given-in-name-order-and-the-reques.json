@@ -1,0 +1,85 @@
+{
+  "id": "A-465",
+  "title": "An app asks for a key at one of its own hosts, given in name order, and the request is inert on a folder",
+  "level": "A",
+  "spec": [
+    "spec/format.md#39-keys",
+    "spec/format.md#7-validation"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/ask/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/ask/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize a note\" }, \"maps\": { \"host\": \"b.example\" } } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "notes/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"k\": { \"host\": \"a.example\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/ask"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "valid",
+            "normalized": {
+              "keys": [
+                {
+                  "name": "maps",
+                  "host": "b.example"
+                },
+                {
+                  "name": "summaries",
+                  "host": "a.example",
+                  "desc": "To summarize a note"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:notes"
+      },
+      "expect": {
+        "result": {
+          "kind": "folder",
+          "manifest": {
+            "state": "valid",
+            "issues": [
+              {
+                "code": "field_inert",
+                "at": "/keys"
+              }
+            ]
+          }
+        },
+        "never": [
+          "\"keys\":"
+        ]
+      }
+    }
+  ]
+}

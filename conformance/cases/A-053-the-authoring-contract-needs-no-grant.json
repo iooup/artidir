@@ -1,0 +1,30 @@
+{
+  "id": "A-053",
+  "title": "The authoring contract needs no grant",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp"
+  },
+  "steps": [
+    {
+      "call": "core.contract",
+      "params": {},
+      "expect": {
+        "result": {
+          "apiVersion": 1,
+          "formatVersions": [
+            2
+          ],
+          "bridgeVersions": [
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

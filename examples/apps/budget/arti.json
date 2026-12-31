@@ -1,0 +1,23 @@
+{
+  "arti": 2,
+  "name": "Budget",
+  "desc": "Where the month's money went against the plan, with bank exports imported from an inbox",
+  "icon": "money",
+  "accent": "#2e7d4f",
+  "drawing": [
+    { "d": "M46 20V26C46 36 25 36 25 54V97A16 16 0 0 0 41 113H87A16 16 0 0 0 103 97V54C103 36 82 36 82 26V20", "line": 8, "light": "dim" },
+    { "d": "M42 17H86", "line": 11 },
+    { "d": "M35.3 93.5A13 13 0 1 1 61.3 93.5A13 13 0 1 1 35.3 93.5Z", "value": 0 },
+    { "d": "M66.7 93.5A13 13 0 1 1 92.7 93.5A13 13 0 1 1 66.7 93.5Z", "value": 1 },
+    { "d": "M51 69.5A13 13 0 1 1 77 69.5A13 13 0 1 1 51 69.5Z", "value": 2 },
+    { "d": "M14 50H114", "line": 16, "light": "clear" },
+    { "d": "M18 50H110", "line": 7.5, "light": "amber" }
+  ],
+  "tile": { "file": "tile.json" },
+  "schemas": {
+    "budget.json": "schemas/budget.v1.json",
+    "months/*.json": "schemas/month.v1.json",
+    "suggestions/*.json": "schemas/suggestions.v1.json",
+    "tile.json": "schemas/tile.v1.json"
+  }
+}

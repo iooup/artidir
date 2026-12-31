@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What the app's tile says, and its icon is drawn from",
+  "type": "object",
+  "required": [
+    "version",
+    "values"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "line": {
+      "description": "What the app holds now, on its tile: the notes changed in the last thirty days, else how many were read.",
+      "type": "string",
+      "maxLength": 120
+    },
+    "values": {
+      "description": "Meters: each vault's share of the notes with a line in brief.json, in the order of its `vaults`.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1
+      }
+    }
+  }
+}

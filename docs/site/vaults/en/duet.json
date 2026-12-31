@@ -1,0 +1,10 @@
+{
+  "note": "My evening plan.md",
+  "study": "Caffeine.md",
+  "gap": "at least ([\\d.]+) hours",
+  "bed": "- Bed: (\\d+):(\\d+)",
+  "last": "- Last coffee: ",
+  "ask": "Add a step: the alarm at the same time every day.",
+  "yours": "Lay out tomorrow’s clothes",
+  "agents": "Set the alarm for the same time every day"
+}

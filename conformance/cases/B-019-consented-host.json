@@ -1,0 +1,39 @@
+{
+  "id": "B-019",
+  "title": "A consented host is the only one a guest may reach",
+  "level": "B",
+  "spec": [
+    "spec/format.md#4-network",
+    "spec/rendering.md#2-host-injections"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-019-consented-host.html",
+    "manifest": {
+      "arti": 2,
+      "name": "Probe",
+      "network": [
+        "api.example.com"
+      ]
+    },
+    "consent": true
+  },
+  "listen": [
+    "http"
+  ],
+  "expect": {
+    "results": {
+      "policy": "names the host",
+      "image-policy": "names the host",
+      "other-host": "blocked",
+      "other-socket": "blocked",
+      "other-from-worker": "blocked",
+      "other-image": "blocked",
+      "other-srcset": "blocked"
+    },
+    "silent": [
+      "http"
+    ]
+  }
+}

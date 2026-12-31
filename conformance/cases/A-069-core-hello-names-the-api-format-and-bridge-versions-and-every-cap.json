@@ -1,0 +1,35 @@
+{
+  "id": "A-069",
+  "title": "core.hello names the API, format, and bridge versions and every cap",
+  "level": "A",
+  "spec": [
+    "spec/api.md#2-versioning",
+    "spec/limits.md"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "core.hello",
+      "params": {},
+      "expect": {
+        "result": {
+          "apiVersion": 1,
+          "formatVersions": [
+            2
+          ],
+          "bridgeVersions": [
+            2
+          ],
+          "limits": {
+            "ReadMaxBytes": 52428800,
+            "DataMaxFiles": 10000,
+            "SettingsMaxBytes": 1048576
+          }
+        }
+      }
+    }
+  ]
+}

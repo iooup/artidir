@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "lease",
+  "kind": "contract",
+  "name": "عقد إيجار الشقة",
+  "party": "المؤجر",
+  "renews": true,
+  "ends": "2027-04-30",
+  "noticeDays": 60,
+  "ifNot": "يتجدد سنة بـ48,000 ر.س",
+  "quote": "يتجدد العقد سنة أخرى بالشروط نفسها، ما لم يُشعر أحد الطرفين الآخر قبل ستين يومًا من نهايته.",
+  "file": "data/documents/lease.md",
+  "found": "2026-12-20",
+  "amount": 48000,
+  "currency": "SAR",
+  "per": "year"
+}

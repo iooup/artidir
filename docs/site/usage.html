@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطبيق Mac: النافذة والإعدادات والاختصارات</title>
+<meta name="description" content="أجزاء نافذة artidir على الـ Mac، وما تفعله فيها كل يوم: التطبيقات والملاحظات والمجلدات، ثم الإعدادات واختصارات لوحة المفاتيح.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/device.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/workspace.js"></script>
+<script defer src="assets/ground.js"></script>
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/space.js"></script>
+<script defer src="assets/mac.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-usage">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html" aria-current="page">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#window">أجزاء النافذة</a><a href="#apps">افتح تطبيقاتك ورتّبها</a><a href="#move">تنقّل في النافذة</a><a href="#waiting">أجب عمّا ينتظرك</a><a href="#write">اكتب ملاحظة</a><a href="#folders">أضف مجلداتك</a><a href="#remove">احذف تطبيقًا أو غيّر اسمه</a><a href="#undo">ارجع عن تغيير</a><a href="#sync">ضع مساحة العمل في iCloud أو git</a><a href="#settings">الإعدادات</a><a href="#keys">اختصارات لوحة المفاتيح</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>تطبيق <bdi>Mac</bdi></h1>
+  <p class="lead">أجزاء النافذة، وما تفعله فيها كل يوم، ثم إعداداتها واختصاراتها.</p>
+</header>
+<section id="window">
+  <h2>أجزاء النافذة</h2>
+  <figure class="map" aria-label="رسم للنافذة، على كل جزء منها رقمه في القائمة التي تحته">
+    <div class="map-w" dir="ltr" aria-hidden="true">
+      <div class="map-s">
+        <div class="map-t" data-p="1"><u></u><u></u><u></u><b>1</b></div>
+        <div data-p="2"><b>2</b><span>Apps</span><p><i style="--c:#4a7fd6"></i><i style="--c:#2f9e77"></i><i style="--c:#c2803a"></i><i style="--c:#8a63c9"></i><i style="--c:#c4566f"></i><i style="--c:#3f8fa8"></i></p></div>
+        <div data-p="3"><b>3</b><span>Folders</span><em></em><em></em></div>
+        <div class="low" data-p="4"><b>4</b><span>Waiting</span></div>
+        <div data-p="5"><b>5</b><span>Agents</span></div>
+        <div data-p="6"><b>6</b><span>Settings</span></div>
+      </div>
+      <div class="map-c" data-p="7"><b>7</b><em></em><em></em><em></em><em></em></div>
+      <div class="map-i" data-p="8"><b>8</b><span>Inspector</span><em></em><em></em><em></em></div>
+    </div>
+    <figcaption>
+      <ol>
+        <li data-n="1"><b>شريط الأدوات:</b> زر الشريط الجانبي، وشعار artidir الذي يعيدك إلى الصفحة الرئيسية، والبحث، وما فتحته قبل قليل</li>
+        <li data-n="2"><b dir="ltr">Apps:</b> أيقونات تطبيقاتك. النقطة تحت الأيقونة: مفتوح. والنقطة عليها: فيه جديد، أو وكيله يحتاجك</li>
+        <li data-n="3"><b dir="ltr">Folders:</b> <span dir="ltr">Artifacts</span> أولًا، وفيه الملفات المفردة التي صنعها وكلاؤك لتبقى، ثم مساحة العمل باسم مجلدها، وهو <span dir="ltr">ArtidirSpace</span> إن لم تختر غيره، ثم المجلدات التي أضفتها</li>
+        <li data-n="4"><b dir="ltr">Waiting:</b> ما ينتظر جوابك. تظهر ما دام شيء ينتظر</li>
+        <li data-n="5"><b dir="ltr">Agents:</b> الوكلاء الذين يملؤون تطبيقاتك، وهل كتبوا في وقتهم: <a href="agents.html#watch">تابع وكلاءك</a></li>
+        <li data-n="6"><b>آخر الشريط الجانبي:</b> <a href="#settings">الإعدادات</a>، والجهاز الذي تعرضه النافذة، وكل ما فتحته معًا</li>
+        <li data-n="7"><b>ما فتحته:</b> تطبيق، أو مجلد، أو ملف، أو الصفحة الرئيسية</li>
+        <li data-n="8"><b>لوحة التفاصيل:</b> وصف التطبيق، وأذوناته، وسجله. تفتحها وتخفيها بـ <span dir="ltr">⌥⌘I</span></li>
+      </ol>
+    </figcaption>
+  </figure>
+</section>
+<section id="apps">
+  <h2>افتح تطبيقاتك ورتّبها</h2>
+  <p>تطبيقاتك أيقونات تحت <span dir="ltr">Apps</span> في الشريط الجانبي. اضغط أيقونة ليفتح تطبيقها. ولتراها كلها في الصفحة الرئيسية، اضغط <b dir="ltr">Apps</b>.</p>
+  <p>هذه نافذة تعمل ببيانات تجريبية. افتح منها تطبيقًا:</p>
+  <div class="fig out" data-fig="window"></div>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>ما تريد</th><th>الطريقة</th></tr>
+</thead>
+    <tbody>
+      <tr><td>تغيير ترتيبها</td><td>اسحب الأيقونة إلى مكان آخر</td></tr>
+      <tr><td>جمع تطبيقين</td><td>ضع أيقونة فوق أخرى. هذا ترتيب في الشريط وحده، ولا ينقل ملفًا</td></tr>
+      <tr><td>فتحها بلوحة المفاتيح</td><td><span dir="ltr">⌘1</span> إلى <span dir="ltr">⌘9</span>، لأول تسعة تطبيقات بترتيبك</td></tr>
+      <tr><td>تثبيت تطبيق خارج <code>apps/</code></td><td>افتحه، ثم اضغط <span dir="ltr">⋯</span> واختر <b dir="ltr">Pin to Sidebar</b></td></tr>
+      <tr><td>فتح تطبيق في نافذة وحده</td><td><b dir="ltr">File › Open in Window</b> <span dir="ltr">(⌥⌘N)</span></td></tr>
+      <tr><td>فتحه من خارج artidir</td><td>ضع الرابط <code>artidir://open/main:apps/tasks</code> في Spotlight أو Shortcuts أو ملاحظاتك. و<code>main</code> فيه اسم مساحة العمل، أينما كان مجلدها</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="move">
+  <h2>تنقّل في النافذة</h2>
+  <p>كل هذه في القوائم، ولأكثرها اختصار:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>ما تريد</th><th>الطريقة</th></tr>
+</thead>
+    <tbody>
+      <tr><td>الرجوع إلى الصفحة الرئيسية</td><td><b dir="ltr">Go › Home</b> <span dir="ltr">(⇧⌘H)</span></td></tr>
+      <tr><td>البحث عن تطبيق أو ملف أو أمر، أو كلمة داخل ملف</td><td><b dir="ltr">View › Search…</b> <span dir="ltr">(⌘K)</span></td></tr>
+      <tr><td>الرجوع إلى ما فتحته قبل قليل</td><td><b dir="ltr">Go › Recents</b> <span dir="ltr">(⌘Y)</span>، أو <span dir="ltr">⌘[</span> للخلف و<span dir="ltr">⌘]</span> للأمام</td></tr>
+      <tr><td>كل ما فتحته معًا</td><td><b dir="ltr">Go › Overview</b>: صورة مصغّرة لكل تطبيق وملف مفتوح</td></tr>
+      <tr><td>تفاصيل ما أمامك: أذوناته، وسجله</td><td>لوحة التفاصيل: <b dir="ltr">View › Show Inspector</b> <span dir="ltr">(⌥⌘I)</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="waiting">
+  <h2>أجب عمّا ينتظرك</h2>
+  <p>قد يسألك وكيل يملأ تطبيقًا قبل أن يفعل شيئًا: هل أرسل هذا الرد؟ أي الخيارين؟ تجد أسئلة تطبيقاتك كلها في <b dir="ltr">Go › Waiting</b>. وما دام سؤال ينتظر، تظهر بطاقة <span dir="ltr">Waiting</span> أسفل الشريط الجانبي.</p>
+  <p>اضغط <b dir="ltr">Allow</b> أو <b dir="ltr">Don’t Allow</b>، أو اختر، أو اكتب جوابك. يحفظه artidir، ويأخذه الوكيل حين يعمل. ولتبني وكيلًا يسألك: <a href="schedule.html#waiting">اجعله يسألك أولًا</a>.</p>
+  <p>ولتصلك إشعارات وأنت في برنامج آخر، شغّل <b dir="ltr">Tell me what is new</b> في <b dir="ltr">Settings › General</b>. يخبرك artidir حين ينتظرك شيء أو يحتاج إليك وكيل، ما دام مفتوحًا.</p>
+</section>
+<section id="write">
+  <h2>اكتب ملاحظة</h2>
+  <ol class="steps">
+    <li><b>اختر <span dir="ltr">File › New File…</span> <span dir="ltr">(⌘N)</span></b>
+      <p>ينشئ ملف Markdown أو JSON أو نص في المجلد المعروض، ويفتحه للكتابة.</p></li>
+    <li><b>اكتب</b>
+      <p>يُحفظ وحده بعد ثانيتين من توقفك، وقبل أن يُغلق. ولتحفظ فورًا اضغط <span dir="ltr">⌘S</span>.</p></li>
+    <li><b>بدّل بين القراءة والكتابة بـ <span dir="ltr">⌘E</span></b>
+      <p><span dir="ltr">Read</span> يعرضه منسّقًا. و<span dir="ltr">Edit</span> نص عادي تظهر فيه علامات Markdown، وفيه <span dir="ltr">⌘F</span> للبحث و<span dir="ltr">⌥⌘F</span> للاستبدال.</p></li>
+  </ol>
+  <h3 id="disk">إن تغيّر الملف وأنت تكتب</h3>
+  <p>قد يكتب وكيل أو سكربت أو نافذة أخرى في الملف قبل أن يُحفظ ما كتبته. عندها يظهر فوقه شريط فيه زرّان:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الزر</th><th>ما يفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k"><span dir="ltr">Keep Mine</span></td><td>يحفظ ما كتبته أنت. والنسخة الأخرى تبقى في <span dir="ltr">History</span></td></tr>
+      <tr><td class="k"><span dir="ltr">Reload</span></td><td>يعرض ما على القرص، ويترك ما كتبته</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="folders">
+  <h2>أضف مجلداتك</h2>
+  <p>يعرض artidir المجلدات التي تختارها، ولا يرى غيرها. لتضيف واحدًا:</p>
+  <ol class="steps">
+    <li><b>اختر <span dir="ltr">File › Add Folder…</span> <span dir="ltr">(⇧⌘O)</span></b>
+      <p>أو <b dir="ltr">Add Folder…</b> في آخر قسم <span dir="ltr">Folders</span> في الشريط الجانبي.</p></li>
+    <li><b>اختر المجلد</b>
+      <p>يظهر تحت <span dir="ltr">Folders</span>، وتبقى ملفاته مكانها.</p></li>
+    <li><b>اضغطه لتتصفحه</b>
+      <p>تفتح منه في النافذة نفسها: التطبيقات، والمجلدات، وملفات Markdown وJSON والنصوص والصور وPDF.</p></li>
+  </ol>
+  <p>نوعان من المجلدات لا يُضافان:</p>
+  <ul>
+    <li>مجلد داخل مساحة العمل أو داخل مجلد أضفته. افتحه من هناك.</li>
+    <li>مجلد يحوي أحدهما، أو يحوي ما يحفظه artidir عن هذا الجهاز، مثل مجلد المستخدم (<code>~</code>). أضف ما تريده مما فيه.</li>
+  </ul>
+</section>
+<section id="remove">
+  <h2>احذف تطبيقًا أو غيّر اسمه</h2>
+  <p><b>لتحذفه:</b> افتح مساحة العمل في Finder، وانقل مجلد التطبيق من <code>apps/</code> إلى سلة المهملات. تذهب معه بياناته كلها.</p>
+  <p>ولتستعيده، أعد المجلد من السلة إلى مكانه. لا تفرغها ما دمت قد تحتاجه، لأن السجل في artidir لا يحفظ مجلدًا نُقل كاملًا.</p>
+  <p><b>لتغيّر اسمه:</b> اطلب من وكيلك أن يغيّر الاسم المكتوب في ملفه <code>arti.json</code>:</p>
+  <p class="say"><q>غيّر اسم تطبيق Tasks في artidir إلى «مهام البيت»، وأبقِ اسم مجلده كما هو.</q></p>
+  <p>واترك اسم المجلد كما هو. إن غيّرته صار عند artidir تطبيقًا آخر: يسألك عن أذوناته من جديد، ولا يعرف الوكيل الذي يملؤه مكانه الجديد.</p>
+</section>
+<section id="undo">
+  <h2>ارجع عن تغيير</h2>
+  <p>قبل أن يستبدل artidir ملفًا أو يحذفه، يحفظ نسخته السابقة، ومعها الوقت ومن كتب. تجدها في لوحة التفاصيل تحت <b dir="ltr">History</b>، وتعيدها بزر <b dir="ltr">Restore…</b>. الخطوات في <a href="fix.html#undo">أصلح مشكلة</a>.</p>
+</section>
+<section id="sync">
+  <h2>ضع مساحة العمل في iCloud أو git</h2>
+  <p>ضع المجلد في iCloud Drive أو Dropbox أو مستودع git، فتنقله تلك الأداة بين أجهزتك، ويعرض artidir ما يصل. لا يزامن artidir بنفسه.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th></th><th>ما فيه</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">ينتقل مع المجلد</td><td>التطبيقات وبياناتها، والملاحظات، وبطاقات الوكلاء، والمظهر الذي اخترته</td></tr>
+      <tr><td class="k">يبقى على هذا الجهاز</td><td>المجلدات التي أضفتها أو اخترتها لتطبيقاتك، وأذونات الشبكة والوكلاء والأجهزة، والسجل، وترتيب الشريط</td></tr>
+    </tbody>
+  </table></div>
+  <p>ولتضيف مهمة من هاتفك، اجعل اختصارًا في Shortcuts يحفظ ملفًا نصيًا في <code>apps/tasks/data/inbox/</code>. هذا المجلد صندوق وارد: يجعل Tasks كل سطر فيه مهمة ثم يحذف الملف، حين يصل وTasks مفتوح، أو حين تفتحه بعد ذلك.</p>
+  <p id="server">ولتفتح تطبيقاتك نفسها من هاتفك، <a href="connect-phone.html">اربطه بالـ Mac</a>، أو <a href="server.html">بخادم بلا شاشة</a>.</p>
+</section>
+<section id="settings">
+  <h2>الإعدادات</h2>
+  <p>اضغط <kbd dir="ltr">⌘,</kbd>، أو زر الإعدادات أسفل الشريط الجانبي. فيها خمسة أقسام:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>القسم</th><th>ما فيه</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k"><span dir="ltr">General</span></td><td>مكان مساحة العمل، و<a href="docs.html#connect">تثبيت الأمر</a> <code>artidir</code>، وجوابك عن التحديثات، و<a href="#waiting">الإشعارات</a></td></tr>
+      <tr><td class="k"><span dir="ltr">Appearance</span></td><td>فاتح أو داكن أو كما في النظام، واللون، وحجم نص الملاحظات، وتقارب القوائم. تُحفظ في مساحة العمل، فتنتقل معها</td></tr>
+      <tr><td class="k"><span dir="ltr">Agents</span></td><td><a href="agent-skill.html#install">تثبيت المهارة</a>، وربط <bdi>Claude Desktop</bdi>، و<a href="agents.html#access">ما يراه وكيل المحادثة</a> وما يكتبه</td></tr>
+      <tr><td class="k"><span dir="ltr">Devices</span></td><td>السماح للأجهزة بالوصول إلى هذا الـ Mac، والمنفذ، وكل جهاز وما يصل إليه: <a href="connect-phone.html">ربط الهاتف</a></td></tr>
+      <tr><td class="k"><span dir="ltr">Keyboard Shortcuts</span></td><td>كل الاختصارات، في قائمة واحدة</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="keys">
+  <h2>اختصارات لوحة المفاتيح</h2>
+  <p>لكل اختصار بند في القوائم، فتجده هناك أيضًا.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>لأي شيء</th><th>الاختصارات</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">للتنقّل</td><td><kbd dir="ltr">⌘K</kbd> يبحث عن تطبيق أو ملف أو أمر، أو كلمة داخل ملف<br><kbd dir="ltr">⌘1 – ⌘9</kbd> يفتح أول تسعة تطبيقات، بترتيبك<br><kbd dir="ltr">⇧⌘H</kbd> الصفحة الرئيسية<br><kbd dir="ltr">⌘Y</kbd> ما فتحته قبل قليل<br><kbd dir="ltr">⌘[</kbd> إلى الخلف<br><kbd dir="ltr">⌘]</kbd> إلى الأمام</td></tr>
+      <tr><td class="k">للكتابة</td><td><kbd dir="ltr">⌘N</kbd> ملف جديد<br><kbd dir="ltr">⌘E</kbd> يبدّل بين القراءة والكتابة<br><kbd dir="ltr">⌘S</kbd> يحفظ فورًا<br><kbd dir="ltr">⌘F</kbd> يبحث في الملف<br><kbd dir="ltr">⌥⌘F</kbd> يبحث في الملف ويستبدل<br><kbd dir="ltr">⌥⌘E</kbd> يبحث عن النص المحدّد</td></tr>
+      <tr><td class="k">لما أمامك</td><td><kbd dir="ltr">⌥⌘I</kbd> يفتح لوحة التفاصيل ويخفيها<br><kbd dir="ltr">⌥⌘N</kbd> يفتحه في نافذة وحده<br><kbd dir="ltr">⌘R</kbd> يعيد تحميل التطبيق<br><kbd dir="ltr">⌘W</kbd> يغلقه</td></tr>
+      <tr><td class="k">لـ artidir نفسه</td><td><kbd dir="ltr">⇧⌘O</kbd> يضيف مجلدًا<br><kbd dir="ltr">⇧⌘N</kbd> نافذة جديدة<br><kbd dir="ltr">⌘,</kbd> الإعدادات<br><kbd dir="ltr">⌘Q</kbd> ينهي artidir</td></tr>
+    </tbody>
+  </table></div>
+  <p>وتجد القائمة كاملة في <b dir="ltr">Settings › Keyboard Shortcuts</b>.</p>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "id": "A-037",
+  "title": "A guest cannot delete outside its data folder",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/notes"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/notes/app.html"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_delete",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "app.html",
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/notes/app.html"
+      }
+    }
+  ]
+}

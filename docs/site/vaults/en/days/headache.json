@@ -1,0 +1,64 @@
+{
+ "agent": "every morning, reads the day before",
+ "page": "What comes before the headache, and a sheet to take to the doctor",
+ "today": {
+  "version": 1,
+  "when": "This morning, 06:30",
+  "updated": "{{now}}",
+  "read": "{{read}}",
+  "by": "Diary agent",
+  "guess": "What I think it is.md",
+  "limit": "The painkiller.md",
+  "questions": "Questions for the doctor.md",
+  "test": null,
+  "factors": [
+   {
+    "name": "Missed lunch",
+    "days": "Days when lunch was missed",
+    "field": "Lunch",
+    "is": "missed",
+    "also": "were days of missed lunch too",
+    "the": "lunch",
+    "without": "Count only the days when you ate lunch"
+   },
+   {"name": "A lot of coffee", "days": "Days of 3 cups or more", "field": "Coffee", "min": 3},
+   {"name": "Little sleep", "days": "Days after less than 6 hours of sleep", "field": "Sleep", "below": 6}
+  ],
+  "lead": {
+   "kind": "Worth noticing",
+   "note": "What I think it is.md",
+   "title": "Coffee and missed lunch come together",
+   "line": "On half the days of a lot of coffee, lunch was missed. That is why coffee looked like the cause."
+  }
+ },
+ "days": [
+  {
+   "who": "You",
+   "did": "wrote your day",
+   "written": 1,
+   "today": {
+    "lead": {
+     "kind": "A trial to consider",
+     "note": "2026-12-27.md",
+     "title": "Three weeks, with lunch on time",
+     "line": "The painkiller reached its limit yesterday. Change one thing alone, to know what helped."
+    }
+   }
+  },
+  {
+   "pass": "A week passes",
+   "who": "You",
+   "did": "tried a week with lunch on time",
+   "written": 7,
+   "today": {
+    "test": {"name": "Lunch on time", "from": "2026-12-28", "days": 21},
+    "lead": {
+     "kind": "Changed this week",
+     "note": "2026-12-30.md",
+     "title": "Fewer painkiller days",
+     "line": "One headache day, a mild one, and it passed without a painkiller."
+    }
+   }
+  }
+ ]
+}

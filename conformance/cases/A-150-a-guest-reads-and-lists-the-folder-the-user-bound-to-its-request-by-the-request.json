@@ -1,0 +1,267 @@
+{
+  "id": "A-150",
+  "title": "A guest reads and lists the folder the user bound to its request, by the request's name",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {\"desc\": \"The labs to show on one page\", \"suggest\": \"main:apps\"}, \"notes\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "labs": "main:apps",
+      "notes": "main:."
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "notes/hello.md"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "notes",
+          "file": "notes/hello.md",
+          "encoding": "utf8",
+          "content": "hello\n"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "notes",
+          "entries": [
+            {
+              "file": "apps",
+              "kind": "folder"
+            },
+            {
+              "file": "inbox",
+              "kind": "folder"
+            },
+            {
+              "file": "notes",
+              "kind": "folder"
+            }
+          ]
+        },
+        "never": [
+          "main:",
+          ".hidden"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "tasks/data/board.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "labs",
+          "file": "tasks/data/board.json",
+          "encoding": "json",
+          "state": "valid",
+          "content": {
+            "version": 1,
+            "columns": []
+          }
+        },
+        "revisionOf": "apps/tasks/data/board.json",
+        "never": [
+          "main:apps/tasks"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "labs",
+          "truncated": false,
+          "entries": [
+            {
+              "file": "desk",
+              "kind": "folder"
+            },
+            {
+              "file": "tasks",
+              "kind": "folder"
+            },
+            {
+              "file": "notes",
+              "kind": "folder"
+            }
+          ]
+        },
+        "never": [
+          "main:apps",
+          "tasks/data"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "dir": "tasks/data"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "labs",
+          "entries": [
+            {
+              "file": "tasks/data/board.json",
+              "kind": "file"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read_many",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "files": [
+            "tasks/data/board.json",
+            "tasks/data/absent.json"
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "truncated": false,
+          "files": [
+            {
+              "folder": "labs",
+              "file": "tasks/data/board.json",
+              "encoding": "json"
+            },
+            {
+              "folder": "labs",
+              "file": "tasks/data/absent.json",
+              "error": "not_found"
+            }
+          ]
+        },
+        "never": [
+          "main:apps/tasks"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "arti.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "arti.json"
+        },
+        "never": [
+          "\"folder\""
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:apps"
+              },
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:."
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "folders": [
+            {
+              "name": "labs",
+              "granted": true
+            },
+            {
+              "name": "notes",
+              "granted": true
+            }
+          ]
+        }
+      },
+      "as": "shell"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأسعار</title>
+<style>
+  :root { font: 16px/1.6 var(--font-sans); --reached: var(--color-text-success); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px 20px; background: var(--color-background-primary); color: var(--color-text-primary); }
+  h1 { margin: 0; font-size: 24px; }
+  p { margin: 0; color: var(--color-text-secondary); }
+  ul { margin: 14px 0 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) 6.2em 9.4em 9.6em; align-items: center; gap: 4px 14px; min-height: 62px; padding: 9px 2px; border-top: 1px solid var(--color-border-primary); }
+  li b { font-weight: 500; }
+  small { display: block; font-size: 13px; line-height: 1.5; color: var(--color-text-tertiary); }
+  .now { font-size: 20px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .want span { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .want output { min-width: 2.6em; text-align: center; }
+  button, input { font: inherit; color: inherit; background: var(--color-background-secondary); border: 1px solid var(--color-border-primary); border-radius: 8px; }
+  button { cursor: pointer; }
+  .want button { width: 28px; height: 28px; padding: 0; line-height: 1; }
+  .say { text-align: end; color: var(--color-text-secondary); }
+  .say button { margin-top: 3px; padding: 2px 12px; font-size: 14px; }
+  .reached :is(.now, .say strong) { color: var(--reached); font-weight: 500; }
+  .bought > :not(.say) { opacity: .45; }
+  input { width: 100%; margin-top: 14px; padding: 9px 12px; }
+  @media (max-width: 480px) {
+    li { grid-template-columns: minmax(0, 1fr) auto; }
+    .now, .say { text-align: end; }
+  }
+</style>
+</head>
+<body>
+<h1>الأسعار</h1>
+<p id="sum"></p>
+<p id="status" role="status"></p>
+<ul id="list"></ul>
+<input id="new" type="text" placeholder="أضف منتجًا" aria-label="أضف منتجًا">
+<script>
+  const FILE = "data/list.json";
+  const [sum, list, box, status] = ["sum", "list", "new", "status"].map((id) => document.getElementById(id));
+  const number = (n) => n.toLocaleString("en");
+  const fits = (item) => typeof item?.want === "number" && ["number", "undefined"].includes(typeof item.price);
+  const reached = (item) => item.price !== undefined && item.price <= item.want;
+  let state = { version: 1, items: {} };
+
+  function make(tag, props, ...kids) {
+    const made = Object.assign(document.createElement(tag), props);
+    made.append(...kids);
+    return made;
+  }
+  const press = (words, label, act) => {
+    const button = make("button", { type: "button", onclick: act }, words);
+    button.setAttribute("aria-label", label);
+    return button;
+  };
+
+  function row([name, item]) {
+    const step = item.want >= 500 ? 50 : 10, to = (want) => () => change(name, { ...item, want });
+    const { bought, ...open } = item;
+    const say = bought ? [make("strong", {}, "اشتريته"), press("تراجع", "تراجع عن شراء " + name, () => change(name, open))]
+      : reached(item) ? [make("strong", {}, "وصل إلى سعرك"), press("اشتريته", "اشتريت " + name, () => change(name, { ...item, bought: true }))]
+      : [item.price === undefined ? "ينتظر سعر اليوم" : `بقي ${number(item.price - item.want)}`];
+    return make("li", { className: bought ? "bought" : reached(item) ? "reached" : "" },
+      make("b", {}, name),
+      make("div", { className: "now" }, make("small", {}, "اليوم"), item.price === undefined ? "—" : number(item.price)),
+      make("div", { className: "want" }, make("small", {}, "أنتظر"), make("span", {},
+        press("−", "أنقص السعر الذي تنتظره", to(Math.max(0, item.want - step))), make("output", {}, number(item.want)), press("+", "زد السعر الذي تنتظره", to(item.want + step)))),
+      make("div", { className: "say" }, ...say.map((part) => typeof part === "string" ? part : make("div", {}, part))));
+  }
+
+  function draw() {
+    const all = Object.values(state.items).filter((item) => !item.bought);
+    sum.textContent = `وصل إلى سعرك ${all.filter(reached).length} من ${all.length}. الأسعار بالريال.`;
+    list.replaceChildren(...Object.entries(state.items).map(row));
+  }
+
+  async function load() {
+    try {
+      const { content } = await artidir.read(FILE);
+      if (typeof content !== "object") throw { reason: "invalid_json" };
+      if (!Object.values(content?.items ?? [null]).every(fits)) throw { reason: "schema_violation" };
+      state = content;
+      status.textContent = "";
+      draw();
+    } catch (error) { status.textContent = "تعذّرت قراءة الملف: " + error.reason; }
+  }
+
+  async function change(name, item) {
+    state = { ...state, items: { ...state.items, [name]: item } };
+    draw();
+    try {
+      await artidir.save(FILE, state);
+    } catch (error) {
+      await load();
+      status.textContent = "لم يُحفظ: " + error.reason;
+    }
+  }
+
+  box.addEventListener("keydown", (event) => {
+    const name = box.value.trim();
+    if (event.key === "Enter" && name && !state.items[name]) { change(name, { want: 100 }); box.value = ""; }
+  });
+  artidir.onChange((file) => { if (file === FILE) load(); });
+  load();
+</script>
+</body>
+</html>

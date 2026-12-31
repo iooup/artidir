@@ -1,0 +1,41 @@
+{
+  "id": "B-005",
+  "title": "A file input opens the panel only on the user's action and never reveals a path",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#1-guest-container"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-005-file-input.html"
+  },
+  "user": [
+    {
+      "after": "ready",
+      "click": [
+        40,
+        20
+      ],
+      "pick": [
+        {
+          "name": "notes.txt",
+          "text": "hello"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "results": {
+      "unasked": "nothing",
+      "ready": "yes",
+      "count": "1",
+      "name": "notes.txt",
+      "size": "5",
+      "text": "hello",
+      "relative-path": "none",
+      "value": "C:\\fakepath\\notes.txt"
+    },
+    "panels": 1
+  }
+}

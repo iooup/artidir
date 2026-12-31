@@ -1,0 +1,51 @@
+{
+  "id": "A-024",
+  "title": "A saved JSON value keeps its exact text, re-indented",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#54-json-values-from-tools",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json",
+          "data": {
+            "version": 1,
+            "columns": [],
+            "n": 9007199254740993
+          },
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "data/board.json"
+        },
+        "revisionOf": "apps/tasks/data/board.json",
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{\n  \"version\": 1,\n  \"columns\": [],\n  \"n\": 9007199254740993\n}\n"
+        }
+      }
+    }
+  ]
+}

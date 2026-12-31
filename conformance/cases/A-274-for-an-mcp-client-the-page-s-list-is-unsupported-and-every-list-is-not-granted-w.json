@@ -1,0 +1,117 @@
+{
+  "id": "A-274",
+  "title": "For an MCP client the page's list is unsupported, and every list is not granted, whatever the user gave",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "apps": [
+      "main:apps/room"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:apps/room"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "never": [
+          "run-42"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {}
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "catalog": [
+            {
+              "name": "waiting",
+              "granted": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

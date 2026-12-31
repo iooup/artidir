@@ -1,0 +1,7 @@
+{
+  "arti": 2,
+  "name": "Desk",
+  "outbox": {
+    "receipts": "receipts.json"
+  }
+}

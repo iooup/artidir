@@ -1,0 +1,17 @@
+{
+ "keep": [],
+ "pairs": [
+  ["مصروف الشهر مقابل خطتك، تملؤه من ملف CSV من بنكك. جرّبه في الصفحة على بيانات تجريبية، وانظر الملف الذي يتغيّر.", "The month’s spending against your plan, filled from your bank’s CSV. Try it on the page with sample data, and see the file that changes."],
+  ["أنت، ووكيل يقترح التصنيف", "You, and an agent that suggests categories"],
+  ["قيود الشهر: تاريخ واسم ومبلغ وفئة.", "The month’s entries: a date, a name, an amount, and a category."],
+  ["الخطة: الفئات، وحدّ كل فئة، وقواعد التصنيف.", "The plan: the categories, each one’s limit, and the rules that sort entries."],
+  ["فئات يقترحها وكيلك، ولا تُعتمد حتى تقبلها.", "Categories your agent suggests. None counts until you accept it."],
+  ["كم بقي من خطة الشهر، لترسم الأيقونة.", "How much of the month’s plan is left, for the icon to draw."],
+  ["ضع كشف البنك <bdi>CSV</bdi> هنا، فتصير سطوره قيودًا ثم يُحذف.", "Put the bank’s <bdi>CSV</bdi> here. Its lines become entries, and it is then deleted."],
+  ["اقترح الفئات", "Suggest categories"],
+  ["حوّل تطبيق <b dir=\"ltr\">Budget</b> في artidir إلى العربية: كل كلمة في صفحته، وتواريخه وأعداده، واجعل الصفحة تُقرأ من اليمين. ولا تلمس قيودي في <bdi>data/</bdi>.", "Put the <b dir=\"ltr\">Budget</b> app in artidir into my language: every word of its page, its dates and numbers, and the side the page reads from. Leave my entries in <bdi>data/</bdi> alone."],
+  ["أعد تطبيق <b dir=\"ltr\">Budget</b> إلى artidir: نزّل <span dir=\"ltr\">https://artidir.com/apps/budget.zip</span>، وضع المجلد الذي فيه داخل <bdi>apps/</bdi> في مساحة العمل. إن كان هناك مجلد باسمه فلا تلمسه واسألني. ثم شغّل <bdi>artidir check --strict</bdi> عليه وافتحه لي.", "Bring the <b dir=\"ltr\">Budget</b> app back to artidir: download <span dir=\"ltr\">https://artidir.com/apps/budget.zip</span>, and put the folder in it inside <bdi>apps/</bdi> in the workspace. If a folder of that name is there, leave it alone and ask me. Then run <bdi>artidir check --strict</bdi> on it and open it for me."],
+  ["كشف بنكك <bdi>CSV</bdi>، أو تكتب بيدك", "Your bank’s <bdi>CSV</bdi>, or entries you type"],
+  ["اقترح الوكيل فئة لقيدين من أربعة لم تُصنّف. انزل في التطبيق إلى القيود لتقبلها أو ترفضها.", "The agent suggested a category for two of the four entries still to sort. Scroll down to the entries in the app to accept or dismiss them."]
+ ]
+}

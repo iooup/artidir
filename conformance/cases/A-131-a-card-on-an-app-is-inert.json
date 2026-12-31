@@ -1,0 +1,67 @@
+{
+  "id": "A-131",
+  "title": "A card on an app is inert",
+  "level": "A",
+  "spec": [
+    "spec/format.md#31-agent-cards",
+    "spec/format.md#3-manifest-optional"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/brief/app.html",
+        "text": "<p>brief</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/brief/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Brief\", \"agent\": {\"fills\": [\"main:apps/tasks/data\"]}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/brief"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "valid",
+            "issues": [
+              {
+                "code": "field_inert",
+                "severity": "advisory",
+                "at": "/agent"
+              }
+            ]
+          }
+        },
+        "never": [
+          "\"agent\""
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "kind": "app"
+        },
+        "never": [
+          "main:apps/brief"
+        ]
+      }
+    }
+  ]
+}

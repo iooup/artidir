@@ -1,0 +1,235 @@
+{
+  "id": "A-177",
+  "title": "Devices are none by default and change only by id with the revision read",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#6-preferences-and-machine-state",
+    "spec/cli.md#5-opening-in-the-desktop-app"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "devices.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "devices": {
+            "version": 1,
+            "on": false,
+            "devices": []
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": " Test phone "
+      },
+      "bind": {
+        "id": "result.id",
+        "rev": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "devices": {
+            "on": false,
+            "devices": [
+              {
+                "name": "Test phone"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": true,
+          "port": 7790,
+          "devices": [
+            {
+              "id": "d-0000000000000000",
+              "name": "Another"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": true,
+          "port": 7790,
+          "devices": [
+            {
+              "id": "$id",
+              "name": "Kitchen phone",
+              "apps": [
+                "main:apps/notes"
+              ],
+              "documents": true
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "devices": {
+            "on": true,
+            "port": 7790,
+            "devices": [
+              {
+                "name": "Kitchen phone",
+                "apps": [
+                  "main:apps/notes"
+                ],
+                "documents": true
+              }
+            ]
+          }
+        }
+      },
+      "bind": {
+        "rev2": "result.revision"
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": false,
+          "devices": []
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        }
+      }
+    },
+    {
+      "call": "devices.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "devices": {
+            "on": true,
+            "devices": [
+              {
+                "name": "Kitchen phone"
+              }
+            ]
+          }
+        },
+        "never": [
+          "\"secret\""
+        ]
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": true,
+          "port": 7790,
+          "reach": {
+            "host": "my mac"
+          },
+          "devices": [
+            {
+              "id": "$id",
+              "name": "Kitchen phone",
+              "apps": [
+                "main:apps/notes"
+              ],
+              "documents": true
+            }
+          ]
+        },
+        "baseRevision": "$rev2"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/devices/reach/host"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": true,
+          "port": 7790,
+          "reach": {
+            "host": "my-mac.example.ts.net",
+            "port": 443
+          },
+          "devices": [
+            {
+              "id": "$id",
+              "name": "Kitchen phone",
+              "apps": [
+                "main:apps/notes"
+              ],
+              "documents": true
+            }
+          ]
+        },
+        "baseRevision": "$rev2"
+      },
+      "expect": {
+        "result": {
+          "devices": {
+            "reach": {
+              "host": "my-mac.example.ts.net",
+              "port": 443
+            },
+            "devices": [
+              {
+                "name": "Kitchen phone"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "devices": {
+            "reach": {
+              "host": "my-mac.example.ts.net",
+              "port": 443
+            }
+          }
+        }
+      }
+    }
+  ]
+}

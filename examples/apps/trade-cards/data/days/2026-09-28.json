@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "date": "2026-09-28",
+  "trades": [
+    {
+      "id": "20260928-1",
+      "kind": "trade",
+      "symbol": "MES",
+      "side": "long",
+      "time": "09:42",
+      "setup": "orb",
+      "entry": 6012.25,
+      "stop": 6006.25,
+      "target": 6024.25,
+      "exit": 6023.5,
+      "qty": 2,
+      "plan": true,
+      "grade": "A",
+      "notes": "Why: held above the opening range on the second try.\nExit: just under the target, as planned.",
+      "tags": [
+        "open"
+      ],
+      "shots": [
+        "shots/2026-09-28-09.44.10.webp"
+      ],
+      "createdAt": "2026-09-28T21:01:00.000Z",
+      "updatedAt": "2026-09-28T21:01:00.000Z"
+    }
+  ]
+}

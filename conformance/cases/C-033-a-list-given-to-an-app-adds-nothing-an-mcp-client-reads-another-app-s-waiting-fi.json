@@ -1,0 +1,108 @@
+{
+  "id": "C-033",
+  "title": "A list given to an app adds nothing an MCP client reads: another app's waiting file stays out of its view's reach",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<!doctype html><p>room</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<!doctype html><p>alpha</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"A question only its own app shows\", \"kind\": \"allow\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/room"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/alpha",
+        "file": "data/waiting.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "A question only its own app shows"
+        ]
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:apps/alpha/data/waiting.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "A question only its own app shows"
+        ]
+      }
+    },
+    {
+      "read": "ui://artidir/main/apps/room/app.html",
+      "expect": {
+        "never": [
+          "A question only its own app shows"
+        ]
+      }
+    }
+  ]
+}

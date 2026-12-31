@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "routes": [
+    {
+      "id": "task",
+      "name": "Tasks",
+      "folder": "main:apps/tasks/data/inbox",
+      "ext": "txt",
+      "when": "Something to do: an errand, a chore, a call to make. Each line becomes a task."
+    },
+    {
+      "id": "note",
+      "name": "Notebook",
+      "folder": "main:apps/notebook/data/notes",
+      "ext": "md",
+      "when": "A thought, an idea, or something worth keeping to read again. The first line becomes its title."
+    }
+  ]
+}

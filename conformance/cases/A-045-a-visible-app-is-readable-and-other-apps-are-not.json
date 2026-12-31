@@ -1,0 +1,65 @@
+{
+  "id": "A-045",
+  "title": "A visible app is readable and other apps are not",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "revisionOf": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "entriesInclude": [
+          "apps/tasks/app.html",
+          "apps/tasks/data"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/journal",
+          "file": "data/entries.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "id": "A-279",
+  "title": "A page whose app's folder was removed and made again reads no list: the new folder is another, whoever made it",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#36-lists-a-page-may-be-given",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/room"
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:apps/room"
+        }
+      },
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/room"
+        }
+      }
+    },
+    {
+      "act": {
+        "mkdir": {
+          "rel": "apps/room"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/room/app.html",
+        "content": "<p>another room</p>\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/room/app.html"
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/room/arti.json",
+        "content": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/room/arti.json"
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:apps/room"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://artidir.com/schemas/receipts.v1.schema.json",
+  "title": "Receipts file (v1)",
+  "description": "What became of each outbox file: the file the app's manifest names as outbox.receipts, written by whoever carries out the outbox. Normative prose: spec/format.md §3.5. It grants nothing. Unknown properties are ignored.",
+  "type": "object",
+  "required": [
+    "version",
+    "items"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "The newest first",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "at"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "done",
+              "failed",
+              "refused",
+              "expired",
+              "unknown"
+            ]
+          },
+          "at": {
+            "$ref": "#/$defs/time"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "by": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "description": "An outbox file's name without .json"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "RFC 3339 with an offset"
+    }
+  }
+}

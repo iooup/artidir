@@ -1,0 +1,88 @@
+{
+  "id": "A-206",
+  "title": "An agent's door neither lists what waits nor answers it nor prunes",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/receipts.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"status\": \"done\", \"at\": \"2026-12-19T10:20:00+03:00\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "text": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "allowWrite": true
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "run-42"
+        ]
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/alpha",
+        "item": "note-1",
+        "digest": "v1",
+        "text": "Ship it"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/alpha/data/outbox/a-3a9516ab195ff5cb199d00872ce1802b.json"
+      }
+    },
+    {
+      "call": "waiting.prune",
+      "params": {
+        "app": "main:apps/alpha"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    }
+  ]
+}

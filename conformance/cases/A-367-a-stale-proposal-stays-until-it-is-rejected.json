@@ -1,0 +1,134 @@
+{
+  "id": "A-367",
+  "title": "A proposal whose file moved on is stale: listed so, accepted as stale without a write, and dropped by a reject",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#10-proposals",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": "propose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "bind": {
+        "id": "result.proposal"
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"b\", \"title\": \"B\" }] }\n"
+        }
+      }
+    },
+    {
+      "call": "proposals.list",
+      "as": "shell",
+      "params": {},
+      "expect": {
+        "result": {
+          "proposals": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "app": "main:apps/tasks",
+              "state": "stale"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "proposals.accept",
+      "as": "shell",
+      "params": {
+        "ids": [
+          "$id"
+        ]
+      },
+      "expect": {
+        "result": {
+          "proposals": [
+            {
+              "state": "stale",
+              "detail": "changed"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"b\", \"title\": \"B\" }] }\n"
+        }
+      }
+    },
+    {
+      "call": "proposals.list",
+      "as": "shell",
+      "params": {},
+      "expect": {
+        "result": {
+          "proposals": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "stale"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "proposals.reject",
+      "as": "shell",
+      "params": {
+        "ids": [
+          "$id"
+        ]
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "proposals.list",
+      "as": "shell",
+      "params": {},
+      "expect": {
+        "never": [
+          "main:apps/tasks/data/board.json"
+        ]
+      }
+    }
+  ]
+}

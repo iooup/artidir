@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What the app's icon is drawn from",
+  "type": "object",
+  "required": [
+    "version",
+    "values"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "values": {
+      "description": "A curve: the twelve months that end with the newest one written in, each the part of its days that a note covers.",
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1
+      }
+    }
+  }
+}

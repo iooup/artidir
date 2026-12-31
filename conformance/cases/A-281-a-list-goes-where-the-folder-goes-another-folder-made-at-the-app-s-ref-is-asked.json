@@ -1,0 +1,154 @@
+{
+  "id": "A-281",
+  "title": "A list goes where the folder goes: another folder made at the app's Ref is asked again, and the folder given the list gives it again when it is back",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#36-lists-a-page-may-be-given",
+    "spec/refs-and-storage.md#6-preferences-and-machine-state"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "act": {
+        "rename": {
+          "from": "apps/room",
+          "to": "apps/away"
+        }
+      }
+    },
+    {
+      "act": {
+        "mkdir": {
+          "rel": "apps/room"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/room/app.html",
+          "text": "<p>room</p>\n"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/room/arti.json",
+          "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/away"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/room"
+        }
+      }
+    },
+    {
+      "act": {
+        "rename": {
+          "from": "apps/away",
+          "to": "apps/room"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    }
+  ]
+}

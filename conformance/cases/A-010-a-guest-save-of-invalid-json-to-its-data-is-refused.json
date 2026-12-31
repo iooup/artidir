@@ -1,0 +1,39 @@
+{
+  "id": "A-010",
+  "title": "A guest save of invalid JSON to its data is refused",
+  "level": "A",
+  "spec": [
+    "spec/format.md#2-what-an-app-may-do",
+    "spec/refs-and-storage.md#51-replace"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{oops",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_json"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "arti": 2,
+  "name": "Tasks",
+  "desc": "The week's tasks on a board or in a list, each with its checklist",
+  "icon": "kanban",
+  "accent": "#0b7c8c",
+  "drawing": [
+    { "d": "M-6 22C36 44 92 44 134 22", "line": 6, "light": "dim" },
+    { "d": "M19.8 37.2L38.7 38.8A5 5 0 0 1 43.2 44.2L39.6 86.1A5 5 0 0 1 34.2 90.6L15.2 89A5 5 0 0 1 10.7 83.5L14.4 41.7A5 5 0 0 1 19.8 37.2Z", "light": "dim" },
+    { "d": "M54.5 42L73.5 42A5 5 0 0 1 78.5 47L78.5 100A5 5 0 0 1 73.5 105L54.5 105A5 5 0 0 1 49.5 100L49.5 47A5 5 0 0 1 54.5 42Z" },
+    { "d": "M89.3 38.8L108.2 37.2A5 5 0 0 1 113.6 41.7L117.3 83.5A5 5 0 0 1 112.8 89L93.8 90.6A5 5 0 0 1 88.4 86.1L84.8 44.2A5 5 0 0 1 89.3 38.8Z" },
+    { "d": "M93.4 68.6L100 74.5L109.1 58.2", "line": 6.5, "light": "clear" },
+    { "d": "M29.5 26L29.5 43M64 30L64 47M98.5 26L98.5 43", "line": 15, "light": "clear" },
+    { "d": "M29.5 26L29.5 43M98.5 26L98.5 43", "line": 7.5 },
+    { "d": "M64 30L64 47", "line": 7.5, "light": "amber" }
+  ],
+  "inbox": {
+    "folder": "inbox",
+    "ext": "txt",
+    "desc": "Tasks, one a line"
+  },
+  "schemas": {
+    "board.json": "schemas/board.v1.json"
+  }
+}

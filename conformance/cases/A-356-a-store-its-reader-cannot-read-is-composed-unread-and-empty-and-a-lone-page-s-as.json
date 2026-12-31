@@ -1,0 +1,114 @@
+{
+  "id": "A-356",
+  "title": "A store its reader cannot read is composed unread and empty, and a lone page's as a page's: neither fails the open",
+  "level": "A",
+  "spec": [
+    "spec/rendering.md#2-host-injections",
+    "spec/format.md#37-web-storage",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/prefs/app.html",
+        "text": "<!doctype html><script>localStorage.setItem('theme', 'light')</script>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/prefs/arti.json",
+        "text": "{ \"arti\": 2, \"name\": \"Prefs\" }"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<!doctype html><p>plain</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{ \"arti\": 2, \"name\": \"Plain\" }"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/data/storage/theme.txt",
+        "text": "kept-elsewhere-7"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/prefs/data",
+        "target": "../plain/data"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/empty/app.html",
+        "text": "<!doctype html><script>sessionStorage.length</script>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/empty/arti.json",
+        "text": "{ \"arti\": 2, \"name\": \"Empty\" }"
+      }
+    },
+    {
+      "write": {
+        "rel": "pages/clock.html",
+        "text": "<!doctype html><script>localStorage.setItem('tz', 'UTC')</script>"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/prefs"
+      },
+      "expect": {
+        "contains": [
+          "{\"files\":[],\"read\":false,\"page\":false,\"truncated\":false"
+        ],
+        "never": [
+          "kept-elsewhere-7",
+          "data/storage/theme.txt"
+        ]
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/empty"
+      },
+      "expect": {
+        "contains": [
+          "{\"files\":[],\"read\":true,\"page\":false,\"truncated\":false"
+        ]
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:pages/clock.html"
+      },
+      "expect": {
+        "result": {
+          "entry": {
+            "ref": "main:pages/clock.html"
+          }
+        },
+        "contains": [
+          "{\"files\":[],\"read\":false,\"page\":true,\"truncated\":false"
+        ]
+      }
+    }
+  ]
+}

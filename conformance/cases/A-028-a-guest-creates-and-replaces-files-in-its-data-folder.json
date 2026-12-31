@@ -1,0 +1,74 @@
+{
+  "id": "A-028",
+  "title": "A guest creates and replaces files in its data folder",
+  "level": "A",
+  "spec": [
+    "spec/format.md#2-what-an-app-may-do",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/notes"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "data/notes/second.md",
+          "text": "# Second\n",
+          "baseRevision": null
+        }
+      },
+      "bind": {
+        "rev": "result.revision"
+      },
+      "expect": {
+        "revisionOf": "apps/notes/data/notes/second.md",
+        "fileEquals": {
+          "rel": "apps/notes/data/notes/second.md",
+          "text": "# Second\n"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "data/notes/second.md",
+          "text": "# Second, edited\n",
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/notes/data/notes/second.md",
+          "text": "# Second, edited\n"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "data/notes/first.md",
+          "text": "clobber\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "exists"
+        },
+        "fileUnchanged": "apps/notes/data/notes/first.md"
+      }
+    }
+  ]
+}

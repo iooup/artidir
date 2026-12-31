@@ -1,0 +1,30 @@
+---
+source: hosts/cli/tests/doctor.rs
+---
+machine state: present
+workspace folder: chosen
+sources:
+  main  workspace  available
+  books  mounted  available
+  gone  mounted  unavailable
+watching: [this machine's watcher]
+agent skill:
+  agents  ~/.agents/skills  artidir's, from another version: install it again in the app (Settings › Agents › Install Agent Skill…)
+  claude  ~/.claude/skills  not artidir's, so artidir leaves it alone
+temporary files, left by writes that stopped before their rename (artidir never removes them; remove one once no artidir is writing):
+  machine state  .artidir-tmp-0000000000000011  file  3 bytes  modified 2026-01-02T03:04:05Z
+  main  .artidir/.artidir-tmp-00000000000000cc  file  5 bytes  modified 2026-01-02T03:04:05Z
+  main  apps/.artidir-tmp-00000000000000bb  folder  24 bytes  modified 2026-01-02T03:04:05Z
+  main  apps/w/data/.artidir-tmp-00000000000000aa  file  12 bytes  modified 2026-01-02T03:04:05Z
+folders whose entry is a link out of their source or to nothing (each shows as a plain folder, yet takes no new file from an agent's or a device's grant, in it or below it; remove the link, or replace it with a file):
+  main  apps/linked
+  books  .  its top, so a device writes no documents in it
+issues:
+  advisory temporary_left  /state/temporary
+  advisory temporary_left  /sources/0/temporary
+  warning  entry_link  /sources/0/entryLinks
+  warning  entry_link  /sources/1/entryLinks
+  warning  source_unavailable  /sources/2
+  warning  skill_stale  /skills/0
+  advisory skill_unmanaged  /skills/1
+0 errors, 4 warnings, 3 advisories

@@ -1,0 +1,11 @@
+---
+source: hosts/cli/tests/cli.rs
+---
+{
+  "error": {
+    "hint": "The file exists. Read its revision with artidir get --json, then replace it with --base.",
+    "reason": "exists",
+    "ref": "main:apps/w/data/board.json"
+  },
+  "reportVersion": 1
+}

@@ -1,0 +1,63 @@
+{
+  "id": "B-026",
+  "title": "A page's localStorage is its app's data/storage/: read at load, saved behind as files, and told of a change on disk",
+  "level": "B",
+  "spec": [
+    "spec/format.md#37-web-storage",
+    "spec/rendering.md#2-host-injections"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/probe/data/storage/theme.txt",
+        "text": "dark"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/probe/data/storage/old.txt",
+        "text": "gone soon"
+      }
+    }
+  ],
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-026-web-storage.html"
+  },
+  "acts": [
+    {
+      "after": "ready",
+      "act": {
+        "write": {
+          "rel": "apps/probe/data/storage/theme.txt",
+          "text": "sepia"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "results": {
+      "theme": "dark",
+      "length": "2",
+      "saved": "yes",
+      "event": "theme: light > sepia",
+      "event-area": "localStorage",
+      "after": "sepia",
+      "session": "1"
+    },
+    "fileEquals": [
+      {
+        "rel": "apps/probe/data/storage/count.json",
+        "text": "3"
+      },
+      {
+        "rel": "apps/probe/data/storage/theme.txt",
+        "text": "sepia"
+      }
+    ],
+    "fileAbsent": [
+      "apps/probe/data/storage/old.txt"
+    ]
+  }
+}

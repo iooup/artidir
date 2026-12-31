@@ -1,0 +1,173 @@
+{
+  "id": "A-161",
+  "title": "A request dropped from a valid manifest and added again is asked again; a manifest missing or not valid ends no binding",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#33-folders"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:apps"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:apps"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/arti.json",
+          "text": "{\"arti\": 2, \"folders\": "
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "never": [
+          "granted"
+        ]
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/desk/arti.json"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "never": [
+          "granted"
+        ]
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/arti.json",
+          "text": "{\"arti\": 2, \"folders\": {\"labs\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:apps"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/arti.json",
+          "text": "{\"arti\": 2, \"folders\": {\"other\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "other",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "granted"
+        ]
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/arti.json",
+          "text": "{\"arti\": 2, \"folders\": {\"labs\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "granted",
+          "main:apps\""
+        ]
+      }
+    }
+  ]
+}

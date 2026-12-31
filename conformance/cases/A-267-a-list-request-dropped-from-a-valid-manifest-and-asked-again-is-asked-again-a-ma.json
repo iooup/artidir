@@ -1,0 +1,161 @@
+{
+  "id": "A-267",
+  "title": "A list request dropped from a valid manifest and asked again is asked again; a manifest missing or not valid ends no grant",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#36-lists-a-page-may-be-given"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/room/arti.json",
+          "text": "{\"arti\": 2, \"catalog\": "
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "never": [
+          "granted"
+        ]
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/room/arti.json"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "never": [
+          "granted"
+        ]
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/room/arti.json",
+          "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/room/arti.json",
+          "text": "{\"arti\": 2, \"catalog\": {\"agents\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "never": [
+          "granted",
+          "catalog"
+        ]
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/room/arti.json",
+          "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "granted"
+        ]
+      }
+    }
+  ]
+}

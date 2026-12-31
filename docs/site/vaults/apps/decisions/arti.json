@@ -1,0 +1,9 @@
+{
+  "arti": 2,
+  "name": "دفتر القرارات",
+  "desc": "ما توقعته مع كل قرار، وكم صحّ منه، قبل أن تقرر من جديد",
+  "icon": "compass",
+  "accent": "#1c7a5b",
+  "folders": { "notes": { "desc": "قراراتك وما توقعته. يقرؤها التطبيق ولا يكتب فيها" } },
+  "schemas": { "today.json": "schemas/today.v1.json", "answers.json": "schemas/answers.v1.json" }
+}

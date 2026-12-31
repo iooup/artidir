@@ -1,0 +1,212 @@
+{
+  "id": "A-160",
+  "title": "A folder taken back or changed ends the watches a guest made in it, and no other",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/events.md#1-what-is-watched"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {}, \"notes\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "notes/one.md",
+        "text": "0\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/note.md",
+        "text": "0\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "labs": "main:apps/tasks",
+      "notes": "main:notes"
+    }
+  },
+  "steps": [
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "dir": "main:apps/tasks/data"
+      },
+      "bind": {
+        "labs": "result.subscription"
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "dir": "main:notes"
+      },
+      "bind": {
+        "notes": "result.subscription"
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "dir": "main:apps/desk"
+      },
+      "bind": {
+        "own": "result.subscription"
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "notes/one.md",
+          "text": "1\n"
+        }
+      }
+    },
+    {
+      "await": {
+        "notifications": [
+          {
+            "method": "watch.invalidated",
+            "params": {
+              "subscription": "$notes",
+              "refs": [
+                "main:notes/one.md"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:inbox"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.unbind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "notes"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "dir": "main:notes"
+      },
+      "as": "shell",
+      "bind": {
+        "clock": "result.subscription"
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "dir": "main:apps/tasks/data"
+      },
+      "as": "shell",
+      "bind": {
+        "clock2": "result.subscription"
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "notes/two.md",
+          "text": "2\n"
+        }
+      }
+    },
+    {
+      "await": {
+        "as": "shell",
+        "exactly": false,
+        "notifications": [
+          {
+            "method": "watch.invalidated",
+            "params": {
+              "subscription": "$clock",
+              "refs": [
+                "main:notes/two.md"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{\"columns\": []}\n"
+        }
+      }
+    },
+    {
+      "await": {
+        "as": "shell",
+        "exactly": false,
+        "notifications": [
+          {
+            "method": "watch.invalidated",
+            "params": {
+              "subscription": "$clock2",
+              "refs": [
+                "main:apps/tasks/data/board.json"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "await": {
+        "notifications": [],
+        "quietMs": 1000
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/note.md",
+          "text": "mine\n"
+        }
+      }
+    },
+    {
+      "await": {
+        "notifications": [
+          {
+            "method": "watch.invalidated",
+            "params": {
+              "subscription": "$own",
+              "refs": [
+                "main:apps/desk/note.md"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

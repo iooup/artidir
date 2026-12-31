@@ -1,0 +1,33 @@
+{
+  "id": "B-016",
+  "title": "WebRTC is unavailable in the guest and in every frame it makes",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#21-channels-csp-does-not-close"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-016-webrtc.html"
+  },
+  "listen": [
+    "stun",
+    "stunBlank",
+    "stunSrcdoc"
+  ],
+  "expect": {
+    "results": {
+      "guest": "unavailable",
+      "blank-child": "unavailable",
+      "srcdoc-child": "unavailable"
+    },
+    "silent": [
+      "stun",
+      "stunBlank",
+      "stunSrcdoc"
+    ],
+    "controlsOff": [
+      "peerConnection"
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "B-025",
+  "title": "A guest reads the folder bound to its request, opens a file there, and hears a change in it, apart from its own data, and never learns where it is",
+  "level": "B",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/bridge.md#5-artidir-extensions",
+    "spec/format.md#33-folders"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/probe/data/board.json",
+        "text": "{ \"own\": false }\n"
+      }
+    }
+  ],
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-025-bound-folder.html",
+    "manifest": {
+      "arti": 2,
+      "name": "Probe",
+      "folders": {
+        "labs": {
+          "desc": "The tasks to show"
+        },
+        "notes": {}
+      }
+    },
+    "folders": {
+      "labs": "main:apps/tasks"
+    }
+  },
+  "acts": [
+    {
+      "after": "ready",
+      "act": {
+        "write": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "results": {
+      "folders": "yes",
+      "folder-open": "yes",
+      "folder-edit": "yes",
+      "requests": "labs:true,notes:false",
+      "read": "labs data/board.json",
+      "listed": "data/board.json",
+      "unbound": "forbidden",
+      "save": "forbidden",
+      "open": "folder=labs file=data/board.json",
+      "own-save": "ok",
+      "heard-own-save": "0",
+      "changed": "labs data/board.json",
+      "changed-keys": "file,folder,revision",
+      "changed-revision": "the file's",
+      "changed-content": "{\"version\":1,\"columns\":[{\"id\":\"a\",\"title\":\"A\"}]}",
+      "own-changes": "0",
+      "learned-where": "no"
+    },
+    "fileEquals": [
+      {
+        "rel": "apps/probe/data/board.json",
+        "text": "{\n  \"own\": true\n}\n"
+      }
+    ]
+  }
+}

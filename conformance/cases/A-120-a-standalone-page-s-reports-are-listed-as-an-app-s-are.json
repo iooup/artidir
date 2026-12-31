@@ -1,0 +1,65 @@
+{
+  "id": "A-120",
+  "title": "A standalone page's reports are listed as an app's are",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#9-diagnostics",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "pages/plan.html",
+        "text": "<!doctype html><p>plan</p>"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "pages/plan.html"
+  },
+  "steps": [
+    {
+      "call": "diagnostics.report",
+      "params": {
+        "level": "error",
+        "message": "boom in a page",
+        "line": 7
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "diagnostics.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:pages/plan.html"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "level": "error",
+              "message": "boom in a page",
+              "line": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "diagnostics.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    }
+  ]
+}

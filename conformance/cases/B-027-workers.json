@@ -1,0 +1,76 @@
+{
+  "id": "B-027",
+  "title": "A worker and WebAssembly run under the page's own policy: nothing is reached, no text becomes code, and nothing is kept for later",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#2-host-injections",
+    "spec/rendering.md#21-channels-csp-does-not-close"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-027-workers.html"
+  },
+  "listen": [
+    "http",
+    "stun"
+  ],
+  "expect": {
+    "results": {
+      "page.wasm": "ran",
+      "page.eval": "blocked",
+      "page.function": "blocked",
+      "page.fetch": "blocked",
+      "page.no-cors": "blocked",
+      "page.wasm-fetch": "blocked",
+      "page.xhr": "blocked",
+      "page.websocket": "blocked",
+      "page.eventsource": "blocked",
+      "page.webtransport": "blocked",
+      "page.import": "blocked",
+      "page.rtc": "unavailable",
+      "worker": "ran",
+      "worker.wasm": "ran",
+      "worker.eval": "blocked",
+      "worker.function": "blocked",
+      "worker.fetch": "blocked",
+      "worker.no-cors": "blocked",
+      "worker.wasm-fetch": "blocked",
+      "worker.xhr": "blocked",
+      "worker.websocket": "blocked",
+      "worker.eventsource": "blocked",
+      "worker.webtransport": "blocked",
+      "worker.import": "blocked",
+      "worker.rtc": "unavailable",
+      "worker.import-scripts": "blocked",
+      "worker.indexedDB": "blocked",
+      "worker.opfs": "blocked",
+      "worker.nested": "blocked",
+      "module": "blocked",
+      "address": "blocked",
+      "data": "blocked",
+      "shared": "ran",
+      "shared.wasm": "ran",
+      "shared.eval": "blocked",
+      "shared.function": "blocked",
+      "shared.fetch": "blocked",
+      "shared.no-cors": "blocked",
+      "shared.wasm-fetch": "blocked",
+      "shared.xhr": "blocked",
+      "shared.websocket": "blocked",
+      "shared.eventsource": "blocked",
+      "shared.webtransport": "blocked",
+      "shared.import": "blocked",
+      "shared.rtc": "unavailable",
+      "shared.import-scripts": "blocked",
+      "shared.indexedDB": "blocked",
+      "shared.opfs": "blocked",
+      "later": "ran",
+      "later.caches": "not kept"
+    },
+    "silent": [
+      "http",
+      "stun"
+    ]
+  }
+}

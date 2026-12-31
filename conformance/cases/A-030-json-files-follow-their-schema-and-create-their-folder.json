@@ -1,0 +1,59 @@
+{
+  "id": "A-030",
+  "title": "JSON files follow their mapped schema, and the first file creates its folder",
+  "level": "A",
+  "spec": [
+    "spec/format.md#8-data-schemas",
+    "spec/refs-and-storage.md#52-create"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/notes"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "data/cards/a.json",
+          "data": {
+            "title": 5
+          },
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/title"
+          }
+        },
+        "fileAbsent": "apps/notes/data/cards/a.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "data/cards/a.json",
+          "data": {
+            "title": "Milk"
+          },
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/notes/data/cards/a.json",
+          "text": "{\n  \"title\": \"Milk\"\n}\n"
+        }
+      }
+    }
+  ]
+}

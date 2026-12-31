@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "Inbox router",
+  "icon": "tag",
+  "agent": {
+    "fills": ["main:apps/inbox/data/routed", "main:apps/tasks/data/inbox", "main:apps/notebook/data/notes"],
+    "where": "this-mac",
+    "runner": "launchd: run/run.sh every 15 minutes, claude -p",
+    "uses": ["Claude Code (claude -p)"]
+  }
+}

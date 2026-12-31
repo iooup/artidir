@@ -1,0 +1,205 @@
+{
+  "id": "A-191",
+  "title": "A write to an outbox file, the receipts file, or the waiting file must have its shape, and only in an app that names them",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/format.md#2-what-an-app-may-do"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk"
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/m-1.json",
+        "content": "{\"version\": 1, \"id\": \"m-1\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"message\", \"text\": \"Run the tests\"}\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/desk/data/outbox/m-1.json"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/m-2.json",
+        "content": "{\"version\": 1, \"id\": \"m-1\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"message\"}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/id",
+            "keyword": "const"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/m-2.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/m-3.json",
+        "content": "{\"version\": 1, \"id\": \"m-3\", \"kind\": \"message\"}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "",
+            "keyword": "required"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/m-3.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-1.json",
+        "content": "{\"version\": 1, \"id\": \"a-1\", \"at\": \"2026-12-19T10:16:00Z\", \"kind\": \"answer\", \"item\": \"run-42\", \"allow\": true}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "",
+            "keyword": "required"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-1.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-c2645ee6bc9d7d14e7c46b48aee67593.json",
+        "content": "{\"version\": 1, \"id\": \"a-c2645ee6bc9d7d14e7c46b48aee67593\", \"at\": \"2026-12-19T10:16:00Z\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"d-1\", \"allow\": true}\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/desk/data/outbox/a-c2645ee6bc9d7d14e7c46b48aee67593.json"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/drafts/free.json",
+        "content": "{\"anything\": true}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "read_only"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/drafts"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/receipts.json",
+        "content": "{\"version\": 1, \"items\": [{\"id\": \"m-1\", \"status\": \"sent\", \"at\": \"2026-12-19T10:15:04+03:00\"}]}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/items/0/status",
+            "keyword": "enum"
+          }
+        },
+        "fileAbsent": "apps/desk/data/receipts.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/receipts.json",
+        "content": "{\"version\": 1, \"items\": [{\"id\": \"m-1\", \"status\": \"done\", \"at\": \"2026-12-19T10:15:04+03:00\", \"note\": \"12 passed\"}]}\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/desk/data/receipts.json"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/waiting.json",
+        "content": "{\"version\": 1, \"items\": [{\"id\": \"q-3\", \"digest\": \"d\", \"since\": \"2026-12-19T10:12:00+03:00\", \"title\": \"Which one?\", \"kind\": \"choose\"}]}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/items/0",
+            "keyword": "required"
+          }
+        },
+        "fileAbsent": "apps/desk/data/waiting.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/waiting.json",
+        "content": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"d-1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test\", \"kind\": \"allow\"}]}\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/desk/data/waiting.json"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/journal/data/outbox/free.json",
+        "content": "{ \"anything\": true }\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/journal/data/outbox/free.json"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/journal/data/receipts.json",
+        "content": "[]\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/journal/data/receipts.json"
+        }
+      }
+    }
+  ]
+}

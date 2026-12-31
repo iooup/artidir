@@ -1,0 +1,131 @@
+{
+  "id": "A-353",
+  "title": "An app whose entry a link inside it takes into the data/ of an app within it, by a file link or a folder link, is given no list",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/hub/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/hub/inner/app.html",
+        "text": "<p>inner</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/hub/inner/data/page.html",
+        "text": "<p>page</p>\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/hub/app.html",
+        "target": "inner/data/page.html"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/web/arti.json",
+        "text": "{\"arti\": 2, \"entry\": \"web/page.html\", \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/web/inner/app.html",
+        "text": "<p>inner</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/web/inner/data/page.html",
+        "text": "<p>page</p>\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/web/web",
+        "target": "inner/data"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/hub"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required",
+                "refused": "data"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/hub",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/web"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required",
+                "refused": "data"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/web",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اربط هاتفك بـ artidir</title>
+<meta name="description" content="كيف تفتح تطبيقات الـ Mac من iPhone: ثبّت Tailscale على الجهازين، وشغّل أمرًا مرة واحدة، وامسح الرمز. وما تفعله إن لم يتصل، وكيف تختار ما يغيّره الهاتف.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/device.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/workspace.js"></script>
+<script defer src="assets/ground.js"></script>
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/space.js"></script>
+<script defer src="assets/mac.js"></script>
+<script defer src="assets/phone.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-connect-phone">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html" aria-current="page">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#before">قبل أن تبدأ</a><a href="#pair">اربط الهاتف</a><a href="#fix">أصلح ما لا يتصل</a><a href="#allow">اختر ما يغيّره الهاتف</a><a href="#stop">احذف هاتفًا أو جدّد رمزه</a><a href="#other">طرق أخرى</a><a href="#path">الطريق إلى الملف</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>ربط الهاتف</h1>
+  <p class="lead">تجهّز الـ Mac مرة، وتمسح رمزًا بهاتفك، فتفتح تطبيقاتك منه. وما تراه عليه بعد ذلك في <a href="iphone.html">صفحة الهاتف</a>.</p>
+  <div class="callout note"><span class="lab">أولًا</span>
+<div>ثبّت artidir على الهاتف <a href="iphone.html#get">من TestFlight</a>.</div></div>
+</header>
+<section id="before">
+  <h2>قبل أن تبدأ</h2>
+  <p>تبقى ملفاتك على الـ Mac، وليس عند artidir خادم يحملها إلى هاتفك. لذلك تصل بين الجهازين بشبكة خاصة تشغّلها أنت. نشرح هنا <bdi>Tailscale</bdi>، وهو مجاني للاستعمال الشخصي.</p>
+  <p>ثبّت <a href="https://tailscale.com/download">Tailscale</a> على الـ Mac وعلى الهاتف، وسجّل الدخول فيهما بالحساب نفسه. به يصل هاتفك إلى الـ Mac من أي مكان، والاتصال مشفّر من الهاتف إلى artidir.</p>
+  <p>عندك شبكة خاصة أخرى، أو ملفاتك في iCloud أو git، أو مساحة عملك على خادم؟ ابدأ من <a href="#other">طرق أخرى</a>.</p>
+</section>
+<section id="pair">
+  <h2>اربط الهاتف</h2>
+  <ol class="steps">
+    <li><b>شغّل <span dir="ltr">Let devices reach this Mac</span></b>
+      <p>على الـ Mac، في <b dir="ltr">Settings › Devices</b>.</p></li>
+    <li><b>شغّل الأمر مرة واحدة</b>
+      <p>في اللوحة نفسها، اضغط <b dir="ltr">Copy Command</b>، والصق الأمر في الطرفية (<bdi>Terminal</bdi>)، واضغط <kbd>Return</kbd>. بهذا الأمر يوصل Tailscale أجهزتك إلى artidir.</p></li>
+    <li><b>أضف هاتفك</b>
+      <p>اكتب اسمه تحت <b dir="ltr">Add a device</b>، واضغط <b dir="ltr">Add Device</b>. يظهر رمز تمسحه، مرة واحدة.</p>
+      <figure class="w-fig s" style="--w:50" aria-label="لوحة Devices في إعدادات artidir: السماح للأجهزة مشغّل، وتحته الأمر وزر Copy Command، ثم رمز الربط لجهاز اسمه Phone">
+            <svg class="sprite" aria-hidden="true"><symbol id="w-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.1"/><path d="M8 1.9v1.6M8 12.5v1.6M1.9 8h1.6M12.5 8h1.6M3.7 3.7l1.1 1.1M11.2 11.2l1.1 1.1M12.3 3.7l-1.1 1.1M4.8 11.2l-1.1 1.1"/></symbol><symbol id="w-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.6v1.3M8 13.1v1.3M1.6 8h1.3M13.1 8h1.3M3.5 3.5l.9.9M11.6 11.6l.9.9M12.5 3.5l-.9.9M4.4 11.6l-.9.9"/></symbol><symbol id="w-spark" viewBox="0 0 16 16"><path d="M8 1.8l1.6 4.6L14.2 8l-4.6 1.6L8 14.2l-1.6-4.6L1.8 8l4.6-1.6z"/></symbol><symbol id="w-phone" viewBox="0 0 16 16"><rect x="4.3" y="1.8" width="7.4" height="12.4" rx="1.8"/><path d="M7 12.1h2"/></symbol><symbol id="w-cmd" viewBox="0 0 16 16"><rect x="5.7" y="5.7" width="4.6" height="4.6"/><circle cx="4.1" cy="4.1" r="1.6"/><circle cx="11.9" cy="4.1" r="1.6"/><circle cx="4.1" cy="11.9" r="1.6"/><circle cx="11.9" cy="11.9" r="1.6"/></symbol></svg>
+            <div class="w-win w-shell w-set" style="--side:13.8em" aria-hidden="true">
+              <div class="w-side">
+                <div class="w-top"><span class="dots"><i></i><i></i><i></i></span></div>
+                <div class="w-row"><svg class="w-ic"><use href="#w-gear"/></svg>General</div>
+                <div class="w-row"><svg class="w-ic"><use href="#w-sun"/></svg>Appearance</div>
+                <div class="w-row"><svg class="w-ic"><use href="#w-spark"/></svg>Agents</div>
+                <div class="w-row on"><svg class="w-ic"><use href="#w-phone"/></svg>Devices</div>
+                <div class="w-row"><svg class="w-ic"><use href="#w-cmd"/></svg>Keyboard Shortcuts</div>
+              </div>
+              <div class="w-main w-form">
+                <div class="w-title">Devices</div>
+                <div class="w-group">
+                  <div><span><b>Let devices reach this Mac</b><small>artidir listens on this Mac only, at 127.0.0.1 port 7790. A private network you run carries it to your devices.</small></span><i class="w-sw on"></i></div>
+                </div>
+                <div class="w-group-h">Connect with Tailscale</div>
+                <div class="w-group">
+                  <div><span class="w-mono">/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg --tcp=7790 tcp://127.0.0.1:7790</span><span class="w-btn">Copy Command</span></div>
+                </div>
+                <div class="w-group-h">Add a device</div>
+                <div class="w-group">
+                  <p>Scan this code with “Phone”, or copy the link and paste it there. artidir shows them only now.</p>
+                  <div><svg class="w-qr" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h31v31H0z"/><path d="M1 1h7v1h-7zM10 1h3v1h-3zM16 1h6v1h-6zM23 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM18 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM29 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h2v1h-2zM15 3h1v1h-1zM17 3h1v1h-1zM19 3h3v1h-3zM23 3h1v1h-1zM25 3h3v1h-3zM29 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM17 4h2v1h-2zM20 4h1v1h-1zM23 4h1v1h-1zM25 4h3v1h-3zM29 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h3v1h-3zM18 5h4v1h-4zM23 5h1v1h-1zM25 5h3v1h-3zM29 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM9 6h10v1h-10zM21 6h1v1h-1zM23 6h1v1h-1zM29 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h7v1h-7zM9 8h1v1h-1zM11 8h1v1h-1zM13 8h2v1h-2zM16 8h1v1h-1zM19 8h2v1h-2zM1 9h1v1h-1zM3 9h5v1h-5zM15 9h2v1h-2zM18 9h1v1h-1zM23 9h5v1h-5zM4 10h3v1h-3zM8 10h1v1h-1zM16 10h2v1h-2zM19 10h7v1h-7zM29 10h1v1h-1zM2 11h7v1h-7zM11 11h2v1h-2zM21 11h1v1h-1zM24 11h2v1h-2zM2 12h1v1h-1zM5 12h2v1h-2zM9 12h1v1h-1zM11 12h3v1h-3zM15 12h1v1h-1zM17 12h1v1h-1zM20 12h3v1h-3zM26 12h1v1h-1zM28 12h1v1h-1zM2 13h3v1h-3zM6 13h2v1h-2zM9 13h4v1h-4zM18 13h1v1h-1zM20 13h1v1h-1zM26 13h2v1h-2zM8 14h1v1h-1zM12 14h1v1h-1zM14 14h3v1h-3zM19 14h2v1h-2zM22 14h4v1h-4zM29 14h1v1h-1zM2 15h3v1h-3zM6 15h4v1h-4zM14 15h6v1h-6zM21 15h3v1h-3zM25 15h3v1h-3zM1 16h3v1h-3zM6 16h1v1h-1zM8 16h3v1h-3zM12 16h3v1h-3zM16 16h2v1h-2zM21 16h1v1h-1zM24 16h2v1h-2zM28 16h1v1h-1zM1 17h2v1h-2zM4 17h1v1h-1zM6 17h3v1h-3zM10 17h4v1h-4zM15 17h2v1h-2zM18 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM26 17h2v1h-2zM1 18h3v1h-3zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h4v1h-4zM17 18h1v1h-1zM20 18h2v1h-2zM23 18h3v1h-3zM27 18h1v1h-1zM29 18h1v1h-1zM1 19h1v1h-1zM4 19h1v1h-1zM7 19h4v1h-4zM16 19h1v1h-1zM21 19h2v1h-2zM27 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM6 20h1v1h-1zM8 20h3v1h-3zM12 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM19 20h5v1h-5zM25 20h1v1h-1zM28 20h1v1h-1zM1 21h1v1h-1zM4 21h7v1h-7zM12 21h1v1h-1zM18 21h8v1h-8zM27 21h3v1h-3zM9 22h7v1h-7zM17 22h3v1h-3zM21 22h1v1h-1zM25 22h5v1h-5zM1 23h7v1h-7zM11 23h7v1h-7zM20 23h2v1h-2zM23 23h1v1h-1zM25 23h3v1h-3zM1 24h1v1h-1zM7 24h1v1h-1zM9 24h2v1h-2zM12 24h1v1h-1zM14 24h1v1h-1zM17 24h1v1h-1zM20 24h2v1h-2zM25 24h1v1h-1zM1 25h1v1h-1zM3 25h3v1h-3zM7 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM21 25h5v1h-5zM27 25h2v1h-2zM1 26h1v1h-1zM3 26h3v1h-3zM7 26h1v1h-1zM9 26h5v1h-5zM17 26h1v1h-1zM20 26h3v1h-3zM24 26h1v1h-1zM26 26h4v1h-4zM1 27h1v1h-1zM3 27h3v1h-3zM7 27h1v1h-1zM9 27h1v1h-1zM12 27h1v1h-1zM16 27h1v1h-1zM19 27h1v1h-1zM22 27h7v1h-7zM1 28h1v1h-1zM7 28h1v1h-1zM10 28h2v1h-2zM13 28h2v1h-2zM16 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM23 28h4v1h-4zM28 28h1v1h-1zM1 29h7v1h-7zM9 29h1v1h-1zM11 29h1v1h-1zM13 29h2v1h-2zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h2v1h-2zM25 29h1v1h-1zM27 29h1v1h-1z"/></svg></div>
+                  <div class="w-acts"><span><span class="w-btn">Copy Link</span> <span class="w-btn">Done</span></span></div>
+                </div>
+              </div>
+            </div>
+          </figure>
+    </li>
+    <li><b>امسح الرمز</b>
+      <p>افتح artidir على الهاتف، واضغط <b dir="ltr">Connect to Your Computer</b> ثم <b dir="ltr">Scan Code</b>. وبعد أن يقرأ الرمز، اضغط <b dir="ltr">Connect</b>.</p></li>
+  </ol>
+  <div class="p-row">
+    <div class="p-say">
+      <p><b>نجح الربط حين تظهر تطبيقات الـ Mac في <span dir="ltr">Apps</span>.</b> وبعدها يتصل الهاتف وحده كلما فتحت artidir عليه.</p>
+      <h3 id="when">ليبقى الاتصال</h3>
+      <ul>
+        <li>الـ Mac مستيقظ.</li>
+        <li>artidir مفتوح عليه، ولو أغلقت نوافذه. ولا يفتح وحده بعد إعادة تشغيل الـ Mac: افتحه أنت.</li>
+        <li>Tailscale متصل على الجهازين.</li>
+      </ul>
+    </div>
+    <div class="p-live" data-fig="phone"></div>
+  </div>
+  <div class="callout caution"><span class="lab">انتبه</span>
+<div>في الرمز سرّ جهازك، فلا ترسل صورته ولا رابطه إلى أحد. وإن تسرّب، <a href="#stop">فاصنع رمزًا جديدًا</a>. ولا تستعمل <code>tailscale funnel</code> أبدًا، لأنه يضع المنفذ على الإنترنت.</div></div>
+</section>
+<section id="fix">
+  <h2>أصلح ما لا يتصل</h2>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>ما تراه</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td>الطرفية تقول <span dir="ltr">no such file or directory</span></td><td>ليس Tailscale في مجلد <span dir="ltr">Applications</span>. ثبّته هناك، ثم أعد الأمر</td></tr>
+      <tr><td>لا يظهر رمز على الـ Mac بعد <b dir="ltr">Add Device</b></td><td>لم يجد artidir عنوان الـ Mac في Tailscale. تأكد أنه متصل على الـ Mac، ثم افتح <b dir="ltr">Settings › Devices</b> من جديد</td></tr>
+      <tr><td><span dir="ltr">artidir can't reach “Mac”.</span></td><td>في أول ربط، تأكد أنك شغّلت الأمر على الـ Mac. ثم تأكد أن Tailscale متصل على الجهازين، وأن الـ Mac مستيقظ وartidir مفتوح عليه، وأن <b dir="ltr">Let devices reach this Mac</b> مشغّل. وحاول من جديد</td></tr>
+      <tr><td><span dir="ltr">“Mac” didn't answer.</span></td><td>وصل الهاتف إلى المنفذ، ولم يجبه artidir. تأكد أنه مفتوح على الـ Mac، ثم اضغط <b dir="ltr">Try Again</b></td></tr>
+      <tr><td><span dir="ltr">“Mac” didn't let this iPhone in.</span></td><td>لم يقبل الـ Mac السر الذي على الهاتف. تأكد أن السماح للأجهزة مشغّل، واصنع رمزًا بـ <b dir="ltr">New Pairing Code…</b>، ثم اضغط <b dir="ltr">Pair Again</b> على الهاتف</td></tr>
+      <tr><td>تطبيق يفتح على الهاتف، ولا يحفظ</td><td>على الـ Mac، تحت اسم الجهاز، شغّل <b dir="ltr">Everything on this Mac</b> أو اسم التطبيق: <a href="#allow">اختر ما يغيّره الهاتف</a></td></tr>
+      <tr><td>سؤال في <span dir="ltr">Waiting</span> بلا أزرار</td><td>لم تسمح لهذا الهاتف بتغيير تطبيقه، أو يُجاب عنه في مكان آخر. السطر تحته يقول أيهما</td></tr>
+    </tbody>
+  </table></div>
+  <p>وإن لم تعمل الكاميرا، فاضغط <b dir="ltr">Copy Link</b> على الـ Mac بدل المسح، ثم <b dir="ltr">Paste</b> على الهاتف.</p>
+</section>
+<section id="allow">
+  <h2>اختر ما يغيّره الهاتف</h2>
+  <p>على الـ Mac، في <b dir="ltr">Settings › Devices</b>، تجد تحت اسم الجهاز <b dir="ltr">Everything on this Mac</b>. وهو مشغّل حين تضيف الجهاز. ما دام مشغّلًا، يستطيع الهاتف أن:</p>
+  <ul>
+    <li>يقرأ كل مجلد أضفته،</li>
+    <li>ويغيّر بيانات كل تطبيق في مساحة العمل،</li>
+    <li>ويكتب المستندات.</li>
+  </ul>
+  <p>ويشمل ذلك ما تضيفه لاحقًا. وإن أردت أن تختار بنفسك، فأطفئه، ويظهر تحته ما تختار منه:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>ما تشغّله</th><th>ما يسمح به للجهاز</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">اسم تطبيق</td><td>أن يغيّر بيانات هذا التطبيق، أي ما في مجلده <code>data/</code>. تظهر هنا تطبيقات مساحة العمل، ولا تظهر تطبيقات المجلدات الأخرى</td></tr>
+      <tr><td class="k"><span dir="ltr">Documents</span></td><td>أن يكتب ملفات Markdown ونصوصًا في مجلدات مساحة العمل. لا يكتب في مجلد تطبيق أو وكيل، ولا في أعلى مساحة العمل، ولا يحذف ملفًا</td></tr>
+      <tr><td class="k">اسم مجلد أضفته</td><td>أن يقرأ هذا المجلد، ولا يغيّر فيه شيئًا</td></tr>
+      <tr><td class="k"><span dir="ltr">Documents in</span> واسم المجلد</td><td>أن يكتب ملفات Markdown ونصوصًا في المجلدات التي بداخله، بحدود <span dir="ltr">Documents</span> نفسها. يظهر بعد أن تشغّل اسم المجلد</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>ما لا يفعله الهاتف، مهما شغّلت:</b></p>
+  <ul>
+    <li>لا يضيف مجلدًا، ولا يغيّر إعدادًا.</li>
+    <li>لا ينشئ تطبيقًا، ولا يغيّر صفحة تطبيق.</li>
+    <li>لا يكتب بين مستنداتك ملفات تعليمات الوكلاء، مثل <code>AGENTS.md</code>.</li>
+    <li>لا يحذف ملفًا بنفسه. لكن تطبيقًا سمحت بتغيير بياناته قد يحذف ملفًا منها.</li>
+  </ul>
+  <p>وما يكتبه يظهر في السجل بالاسم الذي سمّيته به.</p>
+  <p><b>التطبيق الذي أعطيته مجلدًا على الـ Mac</b> يعرض ذلك المجلد على الهاتف، إن كان الهاتف يقرؤه. وحين تسحب المجلد من التطبيق، يتوقف على الهاتف فورًا.</p>
+  <p><b>الرجوع عن تغيير يكون من الـ Mac.</b> لا يعرض تطبيق الهاتف السجل. إن غيّرت من الهاتف ما لم ترده، <a href="fix.html#undo">فأعد الملف كما كان على الـ Mac</a>.</p>
+  <details class="acc">
+    <summary>تفاصيل أدق عن الصلاحيات</summary>
+    <div class="acc-b">
+      <p>لا يكتب <span dir="ltr">Documents</span> في مجلد يسمّي ملفه <code>arti.json</code> صفحة أو بطاقة وكيل. ولا يكتب شيئًا في مساحة عمل فيها أكثر من <span data-limit="ScanMaxEntries">50,000</span> ملف ومجلد، لأن artidir لا يفحصها كلها.</p>
+      <p>ومن يحمل سرّ الجهاز يستطيع أن يطلب من الـ Mac استعادة نسخة، أو الرجوع عن تشغيل وكيل، فيما يغيّره الجهاز وحده. ولا يُحذف بذلك إلا ملف صنعه ذلك التشغيل في بيانات تطبيق يغيّره الجهاز، ولم يتغيّر بعده.</p>
+    </div>
+  </details>
+</section>
+<section id="stop">
+  <h2>احذف هاتفًا أو جدّد رمزه</h2>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>لكي</th><th>افعل</th></tr>
+</thead>
+    <tbody>
+      <tr><td>تصنع سرًّا جديدًا للجهاز</td><td>على الـ Mac: <b dir="ltr">New Pairing Code…</b>. يتوقف السر القديم، ويبقى ما سمحت به كما هو</td></tr>
+      <tr><td>تحذف الجهاز</td><td>على الـ Mac: <b dir="ltr">Remove Device…</b></td></tr>
+      <tr><td>تنسى الـ Mac المفتوح على الهاتف</td><td>على الهاتف: <b dir="ltr">Settings › Forget This Mac</b>. يمحو سرّه وعنوانه وحده</td></tr>
+      <tr><td>تنسى جهازًا غير مفتوح</td><td>على الهاتف: في <b dir="ltr">Workspaces</b> اسحب سطره واضغط <b dir="ltr">Forget</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>أي تغيير في ما تسمح به لجهاز يقطع اتصاله، ثم يتصل من جديد بما صار له. ولتتصل بعد أن تنسى، اصنع رمزًا جديدًا على الـ Mac.</p>
+  <h3 id="more">اربط أكثر من جهاز</h3>
+  <p>لكل Mac أو خادم رمز، وتربط كل واحد بالخطوات نفسها. يحفظ الهاتف كل ما ربطته، ومعه <a href="#folder">مجلد واحد عليه</a>، ويفتح واحدًا منها في كل مرة.</p>
+  <p>لتنتقل بينها، اضغط الزر الذي في أعلى <span dir="ltr">Apps</span>. عليه اسم المفتوح الآن وحالته. تظهر قائمة <b dir="ltr">Workspaces</b>، فاختر منها. وحين تفتح artidir من جديد، يفتح آخر ما كنت فيه.</p>
+</section>
+<section id="other">
+  <h2>طرق أخرى</h2>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>إن كان</th><th>فافعل</th></tr>
+</thead>
+    <tbody>
+      <tr><td>عندك شبكة خاصة غير Tailscale تصل الجهازين</td><td>أوصل بها منفذ artidir إلى هاتفك بدل الخطوة 2، واكتب عنوان الـ Mac فيها تحت <b dir="ltr">How your devices reach this Mac</b>. وباقي الخطوات كما هي. والمنفذ <span dir="ltr">7790</span> على <span dir="ltr">127.0.0.1</span>، وتوصله الشبكة كما هو، بلا أن تفك تشفيره</td></tr>
+      <tr><td>مساحة عملك على خادم بلا شاشة</td><td>جهّز الخادم من <a href="server.html">خادم بلا شاشة</a>، ثم افتح على الهاتف الرابط الذي يطبعه</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="folder">إن كانت مساحة العمل في iCloud أو git</h3>
+  <p>اضغط <b dir="ltr">Choose Folder</b> على الهاتف، واختر المجلد الذي فيه <code>apps/</code>. يعمل الهاتف عندها على النسخة التي وصلت إليه، بلا اتصال بالـ Mac. لم يُجرَّب هذا الطريق بعد.</p>
+</section>
+<section id="path">
+  <h2>الطريق إلى الملف</h2>
+  <p>بين الهاتف والملف أربع محطات. لا تحتاج إلى معرفتها لتربط هاتفك.</p>
+  <details class="acc">
+    <summary>ما تفعله كل محطة</summary>
+    <div class="acc-b">
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>المحطة</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">الهاتف</td><td>يحفظ سرّ الجهاز، وما يعرف به أن من يجيبه هو هذا الـ Mac نفسه. وكلاهما من الرمز، ولا يرسل السر إلا إليه. ويبقى السر في سلسلة مفاتيح الهاتف (<bdi>Keychain</bdi>)، ولا ينقله iCloud إلى جهاز آخر</td></tr>
+      <tr><td class="k">Tailscale</td><td>يحمل الاتصال بين الجهازين، وهو مشفّر من الهاتف إلى artidir. وتشغّله أنت: لا يشغّل artidir شبكة، ولا يتصل بواحدة</td></tr>
+      <tr><td class="k">المستمع</td><td>يستمع على الـ Mac نفسه فقط: <span dir="ltr">127.0.0.1</span> والمنفذ <span dir="ltr">7790</span>، وتغيّر المنفذ من حقل <b dir="ltr">Port</b>. يعرف الهاتف من سرّه، ويرفض من لا سرّ له. وإن غيّرت المنفذ، فشغّل الأمر من جديد، واربط الهاتف برمز جديد</td></tr>
+      <tr><td class="k">النواة</td><td>تسأل قبل كل كتابة: هل سمحت لهذا الهاتف بهذا التطبيق؟ ثم تكتب في الملف على الـ Mac</td></tr>
+    </tbody>
+  </table></div>
+    </div>
+  </details>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

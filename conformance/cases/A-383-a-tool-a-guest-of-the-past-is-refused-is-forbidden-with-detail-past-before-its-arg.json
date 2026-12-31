@@ -1,0 +1,75 @@
+{
+  "id": "A-383",
+  "title": "A tool a guest of the past is refused is forbidden with detail past before its arguments are judged",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": 1
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_log",
+        "arguments": {
+          "level": "nonsense"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": 1
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    }
+  ]
+}

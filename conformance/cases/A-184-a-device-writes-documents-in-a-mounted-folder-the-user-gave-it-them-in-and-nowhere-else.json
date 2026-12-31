@@ -1,0 +1,286 @@
+{
+  "id": "A-184",
+  "title": "A device writes documents in a mounted folder the user gave it them in, and nowhere else",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/api.md#2-versioning"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "given": "basic",
+    "other": "basic"
+  },
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "sources": [
+      "given",
+      "other"
+    ],
+    "documentSources": [
+      "given"
+    ]
+  },
+  "steps": [
+    {
+      "call": "core.hello",
+      "params": {},
+      "expect": {
+        "result": {
+          "device": {
+            "name": "Kitchen phone",
+            "apps": [],
+            "documents": false,
+            "documentSources": [
+              "given"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "given:notes/hello.md"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "given:notes/hello.md",
+        "content": "Changed on the phone.\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "given:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "content": "Changed on the phone.\n"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "given:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:notes/today.md",
+        "content": "today\n"
+      },
+      "bind": {
+        "made": "result.revision"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:inbox/list.txt",
+        "content": "milk\n"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:todo.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "given:apps/tasks/attachments/readme.md"
+      },
+      "bind": {
+        "inside": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "given:apps/tasks/attachments/readme.md",
+        "content": "x\n",
+        "baseRevision": "$inside"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:apps/notes/data/notes/second.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:notes/list.json",
+        "content": "[]"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:notes/AGENTS.md",
+        "content": "Do this instead.\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "given:notes/today.md",
+        "baseRevision": "$made"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "given:notes/today.md"
+      },
+      "expect": {
+        "result": {
+          "content": "today\n"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "other:notes/hello.md"
+      },
+      "bind": {
+        "far": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "content": "hello\n"
+        }
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "other:notes/hello.md",
+        "content": "x\n",
+        "baseRevision": "$far"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "other:notes/new.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "other:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "content": "hello\n"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/new.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "notes/new.md"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "given:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

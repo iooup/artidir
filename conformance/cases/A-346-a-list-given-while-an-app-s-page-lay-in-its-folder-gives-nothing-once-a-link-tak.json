@@ -1,0 +1,217 @@
+{
+  "id": "A-346",
+  "title": "A list given while an app's page lay in its folder gives nothing once a link takes the page out of it, and ends: back in its folder, the page has none until the user gives it again",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#36-lists-a-page-may-be-given",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "notes/index.html",
+        "text": "<p>a page kept in notes</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/room"
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:apps/room"
+        }
+      },
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/room/app.html"
+        }
+      }
+    },
+    {
+      "act": {
+        "symlink": {
+          "at": "apps/room/app.html",
+          "target": "../../notes/index.html"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required",
+                "refused": "link"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "catalog": [
+            {
+              "name": "waiting",
+              "granted": false
+            }
+          ]
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:apps/room"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/room/app.html"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/room/app.html",
+          "text": "<p>room</p>\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "\"refused\""
+        ]
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:apps/room"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        }
+      }
+    }
+  ]
+}

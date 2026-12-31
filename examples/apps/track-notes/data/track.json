@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "order": "asc",
+  "months": [
+    {
+      "id": "2026-07",
+      "year": 2026,
+      "month": 7,
+      "intro": "The month I started walking to work, and writing one thing down each day I did.",
+      "days": [
+        {
+          "id": "jul-02",
+          "day": 2,
+          "end": null,
+          "label": "",
+          "text": "Walked the whole way for the first time: 34 minutes, door to door. The bus takes 25 and leaves me cross."
+        },
+        {
+          "id": "jul-06",
+          "day": 6,
+          "end": null,
+          "label": "",
+          "text": "Rain from the bridge onwards. Took the long side of the canal under the trees and arrived almost dry.\n\n- a spare pair of socks lives in the desk now\n- the bakery on the corner opens at seven"
+        },
+        {
+          "id": "jul-09",
+          "day": 9,
+          "end": null,
+          "label": "",
+          "text": "Twenty pages before bed instead of the phone. Asleep sooner than I expected."
+        },
+        {
+          "id": "jul-14",
+          "day": 14,
+          "end": null,
+          "label": "",
+          "text": "Dinner with Sam and Lina. We said we would rent the cabin at the lake at the end of September, and this time someone wrote the date down."
+        },
+        {
+          "id": "jul-17",
+          "day": 17,
+          "end": null,
+          "label": "",
+          "text": "Too hot to walk. Bus, and no regrets."
+        },
+        {
+          "id": "jul-20",
+          "day": 20,
+          "end": 26,
+          "label": "At home",
+          "text": "A week at my parents' place.\n\n- fixed the garden gate, which needed one screw and two hours\n- father told the story of the borrowed boat again, with a new ending\n- slept nine hours a night\n\nI meant to work in the mornings and did not. Nothing broke."
+        },
+        {
+          "id": "jul-30",
+          "day": 30,
+          "end": null,
+          "label": "",
+          "text": "Counted: eleven walks this month. The days I wrote about are mostly the days I walked."
+        }
+      ]
+    },
+    {
+      "id": "2026-08",
+      "year": 2026,
+      "month": 8,
+      "intro": "",
+      "days": [
+        {
+          "id": "aug-03",
+          "day": 3,
+          "end": null,
+          "label": "",
+          "text": "First tomato. One. We cut it in four."
+        },
+        {
+          "id": "aug-05",
+          "day": 5,
+          "end": null,
+          "label": "",
+          "text": "The report is late because I keep improving the first page. Tomorrow: write the last page first."
+        },
+        {
+          "id": "aug-06",
+          "day": 6,
+          "end": null,
+          "label": "",
+          "text": "Wrote the last page first. It took an hour, and then the middle knew where it was going.\n\nWorth keeping: when a thing will not start, start it from its end."
+        },
+        {
+          "id": "aug-11",
+          "day": 11,
+          "end": null,
+          "label": "",
+          "text": "A long sitting with Noura on the autumn plan. We came out with three things only:\n\n- one meeting a week instead of three\n- every decision is written in one line\n- what has no owner is not started"
+        },
+        {
+          "id": "aug-15",
+          "day": 15,
+          "end": null,
+          "label": "",
+          "text": "Did nothing useful, on purpose. Read on the balcony until the light went."
+        },
+        {
+          "id": "aug-19",
+          "day": 19,
+          "end": null,
+          "label": "",
+          "text": "Knee hurts on stairs. Skipped the walk, booked a check for Friday."
+        },
+        {
+          "id": "aug-21",
+          "day": 21,
+          "end": null,
+          "label": "Check-up",
+          "text": "The knee is fine: too much too soon, she said, and old shoes. Two weeks of short walks, new shoes, and an exercise that looks silly and works."
+        },
+        {
+          "id": "aug-28",
+          "day": 28,
+          "end": null,
+          "label": "",
+          "text": "New shoes. Walked to the river and back without thinking about the knee once."
+        }
+      ]
+    },
+    {
+      "id": "2026-09",
+      "year": 2026,
+      "month": 9,
+      "intro": "Back to the full walk. The lake at the end of it.",
+      "days": [
+        {
+          "id": "sep-01",
+          "day": 1,
+          "end": null,
+          "label": "",
+          "text": "Full walk again: 33 minutes. Autumn plan starts today, with one meeting a week."
+        },
+        {
+          "id": "sep-04",
+          "day": 4,
+          "end": null,
+          "label": "",
+          "text": "The first week with one meeting instead of three. Two people asked whether something was wrong."
+        },
+        {
+          "id": "sep-08",
+          "day": 8,
+          "end": null,
+          "label": "",
+          "text": "The day the boiler stopped.\n\nIt began with a cold shower and the small red light I had been ignoring since spring. The company could come on Thursday. The neighbour knew a man who could come at four. The man came at six, looked at the light, pressed a button for ten seconds, and it started.\n\nHe would not take money for it. He did ask when it had last been serviced, and I had to say that I did not know, so we looked it up together on the sticker inside the door: four years ago, by someone whose name I could not read.\n\nWhat I want to remember is not the button. It is that I had seen the light every morning for five months and had decided each time that it was not today's problem. The same is true of the drawer that sticks, the letter from the bank, and the two messages I keep marking unread.\n\n- boiler service booked, first week of October\n- the letter from the bank: opened, it was nothing\n- the drawer: a bit of candle wax on the runner, two minutes\n- the two messages: answered, one of them made me laugh"
+        },
+        {
+          "id": "sep-10",
+          "day": 10,
+          "end": null,
+          "label": "",
+          "text": "Three days of walking in a row. The mornings are colder, and better."
+        },
+        {
+          "id": "sep-15",
+          "day": 15,
+          "end": null,
+          "label": "",
+          "text": "Finished the book about bridges. The part I keep telling people: they are built to move."
+        },
+        {
+          "id": "sep-18",
+          "day": 18,
+          "end": null,
+          "label": "",
+          "text": "Plan for the autumn is one page. It was nine in July."
+        },
+        {
+          "id": "sep-22",
+          "day": 22,
+          "end": null,
+          "label": "",
+          "text": "Packing list for the lake. Asked Sam to feed the cat; he said yes before I finished the sentence."
+        },
+        {
+          "id": "sep-25",
+          "day": 25,
+          "end": 27,
+          "label": "Weekend at the lake",
+          "text": "The cabin.\n\nNo signal past the second gate, which we complained about for an hour and then forgot. Swam once, badly. Lina beat everyone at chess, twice. On Sunday morning the fog stood on the water until ten, and nobody spoke.\n\nالبحيرة صباح الأحد: ضباب وصمت وقهوة. هذا ما أريد أن أتذكره من سبتمبر."
+        },
+        {
+          "id": "sep-30",
+          "day": 30,
+          "end": null,
+          "label": "",
+          "text": "Seventeen walks. Said yes to the cabin again for spring."
+        }
+      ]
+    }
+  ]
+}

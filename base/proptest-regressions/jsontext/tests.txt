@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 554490578f03a86f7b501913eb1c17f4dc12cb64da72390b95363e2e7d9ccabe # shrinks to value = Array [Number(-6.224922780461163e-184)], pretty = false

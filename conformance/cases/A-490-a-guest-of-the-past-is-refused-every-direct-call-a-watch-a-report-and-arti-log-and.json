@@ -1,0 +1,178 @@
+{
+  "id": "A-490",
+  "title": "A guest of the past is refused every direct call, a watch, a report, and `arti_log`, and `core.hello` still answers",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{}",
+        "baseRevision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json",
+        "content": "{}"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        },
+        "fileAbsent": "apps/tasks/data/new.json"
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "baseRevision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "dir": "main:apps/tasks"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "diagnostics.report",
+      "params": {
+        "level": "error",
+        "message": "from the past"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_log",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "level": "error",
+          "message": "from the past"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "core.hello",
+      "params": {},
+      "expect": {
+        "result": {}
+      }
+    }
+  ]
+}

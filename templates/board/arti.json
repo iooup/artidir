@@ -1,0 +1,13 @@
+{
+  "arti": 2,
+  "name": "Board",
+  "icon": "kanban",
+  "accent": "#3f4fd8",
+  "tile": {
+    "file": "board.json",
+    "shape": "meters"
+  },
+  "schemas": {
+    "board.json": "schemas/board.v1.json"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "id": "A-072",
+  "title": "Preferences take a merge patch with their revision, and a file that is not an object waits for a reset",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#6-preferences-and-machine-state"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "prefs.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "preferences": {
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "call": "prefs.set",
+      "params": {
+        "patch": {
+          "theme": "dark",
+          "keybindings": {
+            "save": "cmd+s"
+          }
+        }
+      },
+      "bind": {
+        "rev": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "preferences": {
+            "version": 1,
+            "theme": "dark"
+          }
+        }
+      }
+    },
+    {
+      "call": "prefs.set",
+      "params": {
+        "patch": {
+          "theme": null,
+          "keybindings": {
+            "find": "cmd+f"
+          }
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "preferences": {
+            "keybindings": {
+              "save": "cmd+s",
+              "find": "cmd+f"
+            }
+          }
+        },
+        "never": [
+          "theme"
+        ]
+      }
+    },
+    {
+      "call": "prefs.set",
+      "params": {
+        "patch": {},
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": ".artidir/preferences.json",
+          "text": "[ not an object ]"
+        }
+      }
+    },
+    {
+      "call": "prefs.get",
+      "params": {},
+      "bind": {
+        "ignored": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "preferences": {
+            "version": 1
+          },
+          "advisory": "preferences_invalid"
+        }
+      }
+    },
+    {
+      "call": "prefs.set",
+      "params": {
+        "patch": {
+          "theme": "light"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "fileEquals": {
+          "rel": ".artidir/preferences.json",
+          "text": "[ not an object ]"
+        }
+      }
+    },
+    {
+      "call": "prefs.set",
+      "params": {
+        "patch": {
+          "theme": "light"
+        },
+        "baseRevision": "$ignored"
+      },
+      "expect": {
+        "result": {
+          "preferences": {
+            "version": 1,
+            "theme": "light"
+          }
+        }
+      }
+    }
+  ]
+}

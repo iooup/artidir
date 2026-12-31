@@ -1,0 +1,71 @@
+{
+  "id": "C-077",
+  "title": "A file an agent made over MCP is not in the state of a moment before it",
+  "level": "C",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/made.json",
+        "data": {
+          "made": true
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "result": {
+          "file": "data/made.json"
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "$at"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "file": "data/board.json"
+            }
+          ]
+        },
+        "never": [
+          "made.json"
+        ]
+      }
+    }
+  ]
+}

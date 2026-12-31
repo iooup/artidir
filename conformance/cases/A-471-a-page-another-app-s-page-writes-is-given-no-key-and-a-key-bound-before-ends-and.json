@@ -1,0 +1,159 @@
+{
+  "id": "A-471",
+  "title": "A page another app's page writes is given no key, and a key bound before ends and does not come back",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/outer/data/app.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/outer/data/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/outer/data"
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "params": {
+        "ref": "main:apps/outer/data",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/outer/data"
+      },
+      "bind": {
+        "inst": "result.instance"
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$inst",
+        "name": "summaries"
+      },
+      "expect": {
+        "result": {
+          "key": "work-key"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/outer/app.html",
+          "text": "<p>outer</p>\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/outer/data"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "required",
+                "refused": "data"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$inst",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "params": {
+        "ref": "main:apps/outer/data",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/outer/app.html"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/outer/data"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key",
+          "\"refused\""
+        ]
+      }
+    }
+  ]
+}

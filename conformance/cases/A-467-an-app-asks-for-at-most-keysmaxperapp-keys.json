@@ -1,0 +1,78 @@
+{
+  "id": "A-467",
+  "title": "An app asks for at most KeysMaxPerApp keys",
+  "level": "A",
+  "spec": [
+    "spec/format.md#39-keys",
+    "spec/limits.md"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/eight/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/eight/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"k0\": { \"host\": \"a.example\" }, \"k1\": { \"host\": \"a.example\" }, \"k2\": { \"host\": \"a.example\" }, \"k3\": { \"host\": \"a.example\" }, \"k4\": { \"host\": \"a.example\" }, \"k5\": { \"host\": \"a.example\" }, \"k6\": { \"host\": \"a.example\" }, \"k7\": { \"host\": \"a.example\" } } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/nine/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/nine/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"k0\": { \"host\": \"a.example\" }, \"k1\": { \"host\": \"a.example\" }, \"k2\": { \"host\": \"a.example\" }, \"k3\": { \"host\": \"a.example\" }, \"k4\": { \"host\": \"a.example\" }, \"k5\": { \"host\": \"a.example\" }, \"k6\": { \"host\": \"a.example\" }, \"k7\": { \"host\": \"a.example\" }, \"k8\": { \"host\": \"a.example\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/eight"
+      },
+      "expect": {
+        "result": {
+          "manifest": {
+            "state": "valid"
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/nine"
+      },
+      "expect": {
+        "result": {
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "keys_too_many",
+                "at": "/keys"
+              }
+            ]
+          },
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

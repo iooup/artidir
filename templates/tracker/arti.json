@@ -1,0 +1,15 @@
+{
+  "arti": 2,
+  "name": "Tracker",
+  "icon": "flame",
+  "accent": "#b4431f",
+  "inbox": {
+    "folder": "inbox",
+    "ext": "txt",
+    "desc": "Habits kept today, one a line"
+  },
+  "schemas": {
+    "habits.json": "schemas/habits.v1.json",
+    "log/*.json": "schemas/day.v1.json"
+  }
+}

@@ -1,0 +1,29 @@
+[package]
+name = "artidir-mcp"
+description = "The artidir MCP host: tools and MCP Apps resources over stdio or loopback HTTP"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+artidir-core.workspace = true
+bytes = "1.12.1"
+http = "1.5.0"
+http-body-util = "0.1.4"
+hyper = { workspace = true, features = ["server", "http1"] }
+hyper-util = { version = "0.1.20", features = ["tokio"] }
+rmcp = { workspace = true, features = ["server", "transport-io", "transport-streamable-http-server"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "sync", "time"] }
+
+[dev-dependencies]
+artidir-conformance.workspace = true
+insta.workspace = true
+hyper = { workspace = true, features = ["client", "http1"] }
+rmcp = { workspace = true, features = ["server", "client", "transport-io"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "io-util", "net"] }
+
+[lints]
+workspace = true

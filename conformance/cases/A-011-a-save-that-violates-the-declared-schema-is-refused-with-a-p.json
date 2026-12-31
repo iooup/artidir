@@ -1,0 +1,41 @@
+{
+  "id": "A-011",
+  "title": "A save that violates the mapped schema is refused with a pointer",
+  "level": "A",
+  "spec": [
+    "spec/format.md#8-data-schemas"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 2, \"columns\": [] }",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/version"
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    }
+  ]
+}

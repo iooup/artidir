@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "by", "when", "question", "works", "rule", "log", "lead"],
+  "properties": {
+    "version": { "const": 1 },
+    "by": { "type": "string" },
+    "when": { "type": "string" },
+    "question": { "type": "string" },
+    "works": { "type": "array", "items": { "type": "string" } },
+    "rule": { "type": "string" },
+    "log": { "type": "object" },
+    "lead": { "type": "object" }
+  }
+}

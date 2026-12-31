@@ -1,0 +1,80 @@
+{
+  "id": "A-226",
+  "title": "history.read refuses a revision not recorded for its Ref, or whose bytes were not kept",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "bind": {
+        "hello": "result.revision"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/new.md",
+        "content": "new\n"
+      },
+      "bind": {
+        "made": "result.revision"
+      }
+    },
+    {
+      "call": "history.read",
+      "params": {
+        "ref": "main:notes/new.md",
+        "revision": "$made"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "ref": "main:notes/new.md",
+            "detail": "gone"
+          }
+        }
+      }
+    },
+    {
+      "call": "history.read",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "revision": "$made"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "detail": "not_recorded"
+          }
+        }
+      }
+    },
+    {
+      "call": "history.read",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "revision": "$hello"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "detail": "not_recorded"
+          }
+        }
+      }
+    }
+  ]
+}

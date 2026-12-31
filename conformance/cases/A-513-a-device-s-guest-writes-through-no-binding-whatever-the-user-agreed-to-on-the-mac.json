@@ -1,0 +1,123 @@
+{
+  "id": "A-513",
+  "title": "A device's guest writes through no binding, whatever the user agreed to on the Mac",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"notes\": {\"desc\": \"Notes to tag\", \"write\": true}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "lab/a.md",
+        "text": "a\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "notes": {
+        "folder": "main:lab",
+        "write": true
+      }
+    },
+    "device": {
+      "writes": [
+        "main:apps/desk"
+      ],
+      "documents": true
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "a.md"
+        }
+      },
+      "expect": {
+        "result": {
+          "content": "a\n"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "new.md",
+          "text": "x\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "lab/new.md"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_delete",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "a.md",
+          "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileUnchanged": "lab/a.md"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/mine.json",
+          "data": {},
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "data/mine.json"
+        }
+      }
+    }
+  ]
+}

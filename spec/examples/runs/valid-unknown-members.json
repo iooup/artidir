@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "start": "2026-10-07T06:00:00+03:00",
+  "end": "2026-10-07T06:00:00+03:00",
+  "outcome": "interrupted",
+  "runner": "launchd",
+  "attempt": 2
+}

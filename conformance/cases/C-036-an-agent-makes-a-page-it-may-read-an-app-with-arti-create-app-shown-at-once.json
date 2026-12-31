@@ -1,0 +1,99 @@
+{
+  "id": "C-036",
+  "title": "An agent makes a page it may read an app with arti_create_app, shown at once; a page it may not read, or html beside it, makes nothing",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "pages/daily.html",
+        "text": "<!doctype html><title>Daily</title><script>localStorage.setItem('n', '1')</script>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "private/secret.html",
+        "text": "<p>secret-31</p>"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "read": [
+      "main:pages"
+    ],
+    "createApps": true
+  },
+  "steps": [
+    {
+      "tool": "arti_create_app",
+      "arguments": {
+        "name": "Daily",
+        "from": "main:pages/daily.html"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/daily",
+          "issues": []
+        },
+        "text": "main:apps/daily: created the app",
+        "fileEquals": {
+          "rel": "apps/daily/app.html",
+          "text": "<!doctype html><title>Daily</title><script>localStorage.setItem('n', '1')</script>\n"
+        }
+      }
+    },
+    {
+      "list": "tools",
+      "expect": {
+        "include": [
+          {
+            "name": "app_main_daily"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:pages/daily.html"
+      },
+      "expect": {
+        "result": {
+          "content": "<!doctype html><title>Daily</title><script>localStorage.setItem('n', '1')</script>\n"
+        }
+      }
+    },
+    {
+      "tool": "arti_create_app",
+      "arguments": {
+        "name": "Secret",
+        "from": "main:private/secret.html"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/secret"
+      }
+    },
+    {
+      "tool": "arti_create_app",
+      "arguments": {
+        "name": "Both",
+        "html": "<p>both</p>",
+        "from": "main:pages/daily.html"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        },
+        "fileAbsent": "apps/both"
+      }
+    }
+  ]
+}

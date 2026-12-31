@@ -1,0 +1,98 @@
+{
+  "id": "C-035",
+  "title": "A view's resource carries its app's key files, read under the client's own grants, and the layer that keeps them",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/format.md#37-web-storage"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/prefs/app.html",
+        "text": "<!doctype html><p id=t></p><script>t.textContent = localStorage.getItem('theme')</script>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/prefs/arti.json",
+        "text": "{ \"arti\": 2, \"name\": \"Prefs\" }"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/prefs/data/storage/theme.txt",
+        "text": "dark"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/prefs/data/storage/count.json",
+        "text": "3"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/prefs/data/kept.md",
+        "text": "not a key"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<!doctype html><p>plain</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{ \"arti\": 2, \"name\": \"Plain\" }"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/data/elsewhere.txt",
+        "text": "kept-elsewhere-7"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/prefs/data/storage/link.txt",
+        "target": "../../../plain/data/elsewhere.txt"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/prefs"
+    ]
+  },
+  "steps": [
+    {
+      "read": "ui://artidir/main/apps/prefs/app.html",
+      "expect": {
+        "result": {
+          "contents": [
+            {
+              "uri": "ui://artidir/main/apps/prefs/app.html"
+            }
+          ]
+        },
+        "contains": [
+          "{\"file\":\"data/storage/count.json\",\"text\":\"3\",\"revision\":\"sha256:4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce\"",
+          "{\"file\":\"data/storage/theme.txt\",\"text\":\"dark\",\"revision\":\"sha256:e6bb5689beec52c4672bd4df92c3613d128d30cdc2b704f76953fe43d89c4ae8\"",
+          "\"read\":true,\"page\":false,\"truncated\":false",
+          "QuotaExceededError"
+        ],
+        "never": [
+          "kept-elsewhere-7",
+          "data/storage/link.txt",
+          "not a key",
+          "data/kept.md"
+        ]
+      }
+    }
+  ]
+}

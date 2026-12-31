@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>artidir على خادم بلا شاشة</title>
+<meta name="description" content="خادم في بيتك عليه مساحة عملك، وهاتفك نافذته: شغّل مستمع الأجهزة من الطرفية، وأضف جهازًا، وأبقه يعمل.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-server">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html" aria-current="page">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#server">شغّل المستمع وأضف جهازًا</a><a href="#devices">أدر الأجهزة</a><a href="#keep">أبقه يعمل</a><a href="#reach">ما يصل إليه الجهاز هناك</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>خادم بلا شاشة</h1>
+  <p class="lead">خادم في بيتك عليه مساحة عمل، تفتحها من هاتفك. كل الخطوات هنا من الطرفية.</p>
+  <div class="callout caution"><span class="lab">الحالة</span>
+<div>هذه نسخة الخادم، وتطبيق الهاتف <a href="iphone.html#get">على TestFlight</a>. أما تطبيق سطح المكتب لـ Linux فسيأتي لاحقًا.</div></div>
+</header>
+<section id="server">
+  <h2>شغّل المستمع وأضف جهازًا</h2>
+  <p>المستمع هو ما يتصل به هاتفك. يشغّله <code>artidir serve</code>، ويضيف <code>artidir device</code> الأجهزة ويحذفها. وعلى الـ Mac تفعل النافذة الأمرين: <a href="connect-phone.html#pair">اربط الهاتف</a>.</p>
+  <ol class="steps">
+    <li><b>ثبّت <code>artidir</code> على الخادم</b>
+      <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">التثبيت</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ curl -fsSL https://releases.artidir.com/install.sh | sh</code></pre></figure>
+      <p>يعمل على Linux بمعالج <code>x86_64</code> أو <code>aarch64</code>، ويضع البرامج في <code>~/.local/bin</code>. لا يطلب كلمة مرور، ولا يشغّل شيئًا. وإن قال لك إن المجلد ليس في <code>PATH</code>، فأضفه إليه. ولتحدّث artidir، شغّل الأمر نفسه من جديد.</p>
+      <p>مساحة العمل هناك <code>~/ArtidirSpace</code>، أو ما تكتبه في <code>ARTIDIR_WORKSPACE</code>. وتُحفظ قائمة الأجهزة على Linux في <code>~/.config/artidir</code>، أو في ما تكتبه في <code>ARTIDIR_STATE_DIR</code>. شغّل كل الأوامر بالمستخدم نفسه والمتغيرات نفسها، لتقرأ كلها قائمة واحدة.</p>
+      <!-- dev -->
+      <p>أو ابنه على الخادم من جذر المستودع بـ <code>cargo build --release -p artidir -p artidir-query</code>، ويلزمه مترجم C مع Rust. ثم ضع <code>artidir</code> و<code>artidir-query</code> من <code>target/release</code> معًا في <code>~/.local/bin</code>. الثاني يقرأ قواعد البيانات للتطبيقات التي تعرضها.</p>
+      <!-- /dev -->
+    </li>
+    <li><b>أنشئ مساحة العمل</b>
+      <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">مساحة العمل</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ mkdir -p ~/ArtidirSpace/apps</code></pre></figure>
+      <p>لا ينشئها artidir وحده هنا. والتطبيقات في <code>apps</code>.</p></li>
+    <li><b>فعّل المستمع</b>
+      <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">المستمع</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir device on --port 7790 --reach server.example</code></pre></figure>
+      <ul>
+        <li><code>--port</code> المنفذ. يستمع على <span dir="ltr">127.0.0.1</span> وحده.</li>
+        <li><code>--reach</code> الاسم أو العنوان الذي يصل به هاتفك إلى الخادم في شبكتك. مع Tailscale، هو ما يطبعه <code>tailscale ip -4</code>. يُكتب في رابط الربط فقط.</li>
+        <li><code>--reach-port</code> المنفذ في شبكتك، إن اختلف عن منفذ المستمع.</li>
+      </ul></li>
+    <li><b>أوصل المنفذ إلى هاتفك بشبكتك الخاصة</b>
+      <p>لا يشغّل artidir شبكة. تشغّلها أنت على الخادم وعلى هاتفك. مع Tailscale، شغّل هذا مرة:</p>
+      <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">الشبكة الخاصة</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ tailscale serve --bg --tcp=7790 tcp://127.0.0.1:7790</code></pre></figure>
+      <p>استعمل <code>--tcp</code>، ولا تستعمل <code style="white-space:nowrap">--tls-terminated-tcp</code>، لأن هاتفك لا يثق إلا بـ artidir نفسه. ولا تستعمل <code>tailscale funnel</code> أبدًا، لأنه يضع المنفذ على الإنترنت. وإن رفض Linux الأمر، فاكتب <code>sudo</code> قبله.</p></li>
+    <li><b>أضف جهازًا</b>
+      <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">جهاز</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir device add "Kitchen phone" --app main:apps/tasks</code></pre></figure>
+      <p>يطبع سرّ الجهاز مرة واحدة، ومعه رابط الربط. افتح الرابط على الهاتف. لا يحفظ artidir السر في أي مكان. و<code>--app</code> تطبيق يستطيع الجهاز أن يغيّر بياناته، وتكرّره لأكثر من تطبيق.</p>
+      <p>لا يغيّر الجهاز هنا إلا ما سمّيته، ما لم تكتب <code>--everything</code>. أما في نافذة الـ Mac، فيُضاف الجهاز و<b dir="ltr">Everything on this Mac</b> مشغّل.</p></li>
+    <li><b>شغّل <code>artidir serve</code></b>
+      <p>يبقى يعمل حتى توقفه. وحين تغيّر قائمة الأجهزة، يقطع كل اتصال في ثانية، ثم يبدأ بالقائمة الجديدة.</p>
+      <p>ويقول أين يستمع، أو لماذا لا يستمع: المستمع مطفأ، أو لا منفذ له، أو برنامج آخر يستعمل المنفذ، فينتظره. لا يطبع اسم جهاز ولا سرًّا.</p></li>
+  </ol>
+</section>
+<section id="devices">
+  <h2>أدر الأجهزة</h2>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>لكي</th><th>افعل</th></tr>
+</thead>
+    <tbody>
+      <tr><td>ترى الأجهزة وما يغيّره كل منها</td><td><code>artidir device list</code></td></tr>
+      <tr><td>تسمح له بكل ما يمكن أن يُسمح به لجهاز، الآن ولاحقًا</td><td><code>artidir device set "Kitchen phone" --everything</code><br>ولترجع عنه: <code>--no-everything</code>. ويقبل <code>add</code> الخيار <code>--everything</code> أيضًا</td></tr>
+      <tr><td>تختار التطبيقات التي يغيّر بياناتها</td><td><code>artidir device set "Kitchen phone" --app main:apps/tasks --app main:apps/track-notes</code><br>ولتمنعه منها كلها: <code>--no-apps</code></td></tr>
+      <tr><td>تسمح له بكتابة المستندات</td><td><code>artidir device set "Kitchen phone" --documents</code><br>ولتمنعه: <code>--no-documents</code></td></tr>
+      <tr><td>تصنع له سرًّا جديدًا</td><td><code>artidir device renew "Kitchen phone"</code><br>يطبع السر الجديد مرة واحدة، ويتوقف القديم</td></tr>
+      <tr><td>تحذفه</td><td><code>artidir device remove "Kitchen phone"</code></td></tr>
+      <tr><td>توقف المستمع وتبقي الأجهزة</td><td><code>artidir device off</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>إن كان لجهازين اسم واحد، فاستعمل المعرّف الذي يطبعه <code>list</code> بدل الاسم.</p>
+</section>
+<section id="keep">
+  <h2>أبقه يعمل</h2>
+  <p>لا يثبّت artidir خدمة. اجعل مدير الخدمات عندك يشغّل <code>artidir serve</code>. على Linux، هذه وحدة systemd لمستخدمك:</p>
+  <figure class="code"><figcaption><span class="fn">~/.config/systemd/user/artidir-serve.service</span><span class="spacer"></span></figcaption>
+<pre data-lang="ini"><code>[Unit]
+Description=artidir: serve this machine's devices
+After=network.target
+
+[Service]
+ExecStart=%h/.local/bin/artidir serve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target</code></pre></figure>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">شغّلها</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ systemctl --user daemon-reload
+$ systemctl --user enable --now artidir-serve
+$ loginctl enable-linger "$USER"</code></pre></figure>
+  <p>السطر الأخير يبقيها تعمل بعد أن تخرج من الجلسة. وتقرأ ما تطبعه بـ <code>journalctl --user -u artidir-serve</code>. وإن لم يستطع <code>serve</code> أن يعمل، خرج بالرمز 3، فيعيد systemd تشغيله.</p>
+  <p>لا تشغّل <code>serve</code> على الـ Mac بجانب النافذة، لأن النافذة تشغّل المستمع بنفسها. وإن شغّلته، أخذ المنفذ حين تغلقها، فلا تجده حين تفتحها.</p>
+</section>
+<section id="reach">
+  <h2>ما يصل إليه الجهاز هناك</h2>
+  <p>يقرأ الجهاز مساحة العمل كلها، ويغيّر بيانات التطبيقات التي سمّيتها، ويكتب المستندات إن سمحت له. والحدود هي نفسها التي في <a href="connect-phone.html#allow">اختر ما يغيّره الهاتف</a>.</p>
+  <p>ولا يقرأ مجلدًا خارج مساحة العمل إلا مع <code>--everything</code>. أما اختيار مجلد واحد بعينه، فمن نافذة الـ Mac وحدها.</p>
+  <p>يستمع على <span dir="ltr">127.0.0.1</span> وحده، ولا يتصل بشيء. شبكة خاصة تشغّلها أنت توصل المنفذ إلى هاتفك.</p>
+  <p>ومن يستطيع أن يشغّل الأوامر بمستخدم الخادم يستطيع أن يضيف جهازًا. فاحمِ ذلك الحساب.</p>
+  <div class="callout caution"><span class="lab">انتبه</span>
+<div>من حمل السر الذي يطبعه <code>add</code> أو <code>renew</code> وصل كما يصل جهازك، فلا تلصقه في محادثة أو ملاحظة. ولا توصل المنفذ بأداة تضعه على الإنترنت.</div></div>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

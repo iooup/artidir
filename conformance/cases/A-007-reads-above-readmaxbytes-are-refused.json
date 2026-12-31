@@ -1,0 +1,37 @@
+{
+  "id": "A-007",
+  "title": "Reads above ReadMaxBytes are refused",
+  "level": "A",
+  "spec": [
+    "spec/limits.md",
+    "spec/refs-and-storage.md#4-reads-and-revisions"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "generate": {
+        "rel": "notes/big.bin",
+        "size": 52428801
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/big.bin"
+      },
+      "expect": {
+        "error": {
+          "reason": "too_large",
+          "data": {
+            "cap": "ReadMaxBytes"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "id": "A-188",
+  "title": "An app's tile gives one line and one count in catalog.apps, and no other listing gives it",
+  "level": "A",
+  "spec": [
+    "spec/format.md#34-the-tile",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/pulse/app.html",
+        "text": "<p>pulse</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/pulse/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Pulse\", \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/pulse/data/status.json",
+        "text": "{ \"line\": \"  3 builds\\n wait \\u202efor you\\udb40\\udc69\\udb40\\udc67\\ufe01\\u3164  \", \"count\": 3 }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/ledger/app.html",
+        "text": "<p>ledger</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/ledger/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"books/now.json\", \"line\": \"/summary/text\", \"count\": \"/open\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/ledger/data/books/now.json",
+        "text": "{ \"summary\": { \"text\": \"Two invoices are open\" }, \"open\": [ {}, {} ] }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/ledger",
+              "tile": {
+                "ref": "main:apps/ledger/data/books/now.json",
+                "line": "Two invoices are open",
+                "count": 2
+              }
+            },
+            {
+              "ref": "main:apps/pulse",
+              "name": "Pulse",
+              "manifest": {
+                "state": "valid",
+                "issues": []
+              },
+              "tile": {
+                "ref": "main:apps/pulse/data/status.json",
+                "line": "3 builds wait for you",
+                "count": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:apps"
+      },
+      "expect": {
+        "entriesInclude": [
+          "apps/pulse"
+        ],
+        "never": [
+          "builds wait",
+          "invoices are open",
+          "status.json"
+        ]
+      }
+    },
+    {
+      "call": "catalog.search",
+      "params": {
+        "query": "pulse"
+      },
+      "expect": {
+        "result": {
+          "results": [
+            {
+              "ref": "main:apps/pulse"
+            }
+          ]
+        },
+        "never": [
+          "builds wait",
+          "status.json"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/pulse"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "valid",
+            "issues": [],
+            "normalized": {
+              "tile": {
+                "file": "status.json",
+                "line": "/line",
+                "count": "/count"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

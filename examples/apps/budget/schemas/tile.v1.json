@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What the app's icon is drawn from",
+  "type": "object",
+  "required": [
+    "version",
+    "values"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "values": {
+      "description": "The jar's three coins, a third of the plan each, from the last to go out to the first: how much of each is left in the latest month.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    }
+  }
+}

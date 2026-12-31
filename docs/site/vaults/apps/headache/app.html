@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ما يسبق الصداع</title>
+<style>
+  :root { color-scheme: light; --page: #f3eff7; --card: #fff; --ink: #251a33; --ink2: #574a68; --ink3: #6f6281; --line: #251a331c; --pain: #a3245c; --with: #5b3fd1; --hot: #b3261e; font: 16px/1.7 "SF Arabic", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; min-width: 0; margin: 0; }
+  body { background: var(--page); color: var(--ink); padding: clamp(18px, 3vw, 34px); }
+  button { font: inherit; color: inherit; cursor: pointer; text-align: start; background: none; border: 0; padding: 0; }
+  :focus-visible { outline: 2px solid var(--with); outline-offset: 2px; border-radius: 6px; }
+  .by { color: var(--ink3); font-size: 14.5px; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 24px; }
+  h1 { font-size: clamp(26px, 3.6vw, 36px); line-height: 1.32; font-weight: 700; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--pain); }
+  .paper { min-height: 44px; padding: 5px 20px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap; }
+  .paper:hover { background: #3d2c53; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; margin-top: 20px; }
+  .card { padding: 20px 22px; border-radius: 18px; background: var(--card); }
+  .card h2 { margin: 1px 0 5px; font-size: 19px; line-height: 1.5; font-weight: 650; text-wrap: balance; }
+  .card p { font-size: 15px; color: var(--ink2); }
+  .card > small { font-size: 14px; font-weight: 600; color: var(--with); }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+  .cal span { font-size: 12.5px; text-align: center; color: var(--ink3); }
+  .cal button { position: relative; aspect-ratio: 1; max-height: 50px; width: 100%; border-radius: 9px; background: #ece6f2; text-align: center; font: 600 13px/1 ui-rounded, system-ui; color: var(--ink3); }
+  .cal .p { background: color-mix(in srgb, var(--pain) var(--s), #f0c9da); color: #fff; }
+  .cal .in { box-shadow: 0 0 0 2.5px var(--card), 0 0 0 4.5px var(--with); }
+  .cal button:hover { filter: brightness(.94); }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 13px; font-size: 13.5px; color: var(--ink3); }
+  .key i { display: inline-block; width: 13px; height: 13px; margin-inline-end: 7px; border-radius: 4px; vertical-align: -2px; background: var(--pain); }
+  .key .r { background: none; box-shadow: inset 0 0 0 2px var(--with); }
+  .facs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .facs button { padding: 8px 13px; border-radius: 13px; background: #f1ecf6; }
+  .facs button:hover { background: #e8e0f1; } .facs [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--with); }
+  .facs b { display: block; font-weight: 600; line-height: 1.5; } .facs span { font-size: 13.5px; color: var(--ink2); }
+  .side2 { margin-top: 16px; }
+  .side2 > b { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+  .side2 em { flex: none; font: 700 18px/1.6 ui-rounded, system-ui; color: var(--pain); }
+  .dots { display: grid; grid-template-columns: repeat(auto-fill, 15px); gap: 5px; margin-top: 5px; }
+  .dots i { height: 15px; border-radius: 4px; background: #ddd4e6; } .dots .p { background: var(--pain); }
+  .only { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px 14px; border-radius: 12px; background: #5b3fd114; font-size: 15px; cursor: pointer; }
+  .only input { flex: none; width: 19px; height: 19px; accent-color: var(--with); }
+  .card .tells { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 17px; font-weight: 600; color: var(--ink); }
+  .card .tells + p { margin-top: 3px; }
+  .low { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .low.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar { display: grid; grid-auto-flow: column; gap: 4px; margin: 8px 0 9px; } .bar i { height: 20px; border-radius: 5px; background: #e6deee; } .bar .on { background: var(--with); } .hot .bar .on { background: var(--hot); }
+  .hot { box-shadow: inset 0 0 0 1.5px var(--hot); } .hot > small { color: var(--hot); }
+  .go { margin-top: 7px; font-size: 15px; font-weight: 600; color: var(--with); text-decoration: underline; text-underline-offset: 5px; }
+  .foot { margin-top: 16px; font-size: 13.5px; color: var(--ink3); }
+  .back { margin-top: 18px; font-weight: 600; color: var(--with); min-height: 40px; }
+  .art { max-width: 680px; margin-top: 12px; padding: 24px clamp(18px, 4vw, 34px) 28px; border-radius: 18px; background: var(--card); }
+  .art.wide { max-width: 800px; border-radius: 4px; box-shadow: 0 1px 2px #251a3326, 0 14px 40px #251a331c; }
+  .art h3 { font-size: 28px; line-height: 1.3; } .art h4 { margin-top: 20px; font-size: 18px; } .art p, .art ul { margin-top: 10px; } .art ul { padding: 0; list-style: none; }
+  .art li { padding: 6px 0; border-bottom: 1px solid var(--line); } .art .from { color: var(--ink2); font-size: 15px; }
+  .art table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 15.5px; }
+  .art :is(th, td) { padding: 6px 0; padding-inline-end: 12px; border-bottom: 1px solid var(--line); text-align: start; font-weight: 400; } .art thead th { font-size: 13.5px; color: var(--ink3); vertical-align: bottom; line-height: 1.5; } .art tfoot :is(th, td) { font-weight: 700; border: 0; }
+  .none { margin-top: 24px; color: var(--ink2); }
+  @media (max-width: 860px) { .low, .low.two { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .top { grid-template-columns: 1fr; } }
+  @media (max-width: 460px) { .facs { grid-template-columns: 1fr; } .facs button { display: flex; justify-content: space-between; } }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+  const notes = artidir.folder("notes"), main = document.getElementById("main"), MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  let today = null, texts = {}, open = null, pick = null, only = false;
+  const stem = (f) => f.replace(/\.md$/, "");
+  function make(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat().filter((k) => k != null)); return e; }
+  const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${many}`;
+  const days1 = (n) => n ? count(n, "يوم واحد", "يومان", "أيام", "يومًا") : "لا يوم";
+  const name = (f) => { const [, m, d] = stem(f).split("-").map(Number); return `${d} ${MONTHS[m - 1]}`; };
+
+  /* ---------- what the diary holds ---------- */
+  const field = (text, key) => { const m = (text || "").match(new RegExp("^- " + key + ": (.+)$", "m")); return m ? m[1] : ""; };
+  // A file named by a date is a day. The numbers are read from its text as it stands.
+  const log = () => Object.keys(texts).filter((f) => /^\d{4}-\d\d-\d\d\.md$/.test(f)).sort().map((file) => {
+    const t = texts[file], h = field(t, "الصداع").match(/^(\d+)(?:، من (\d+) إلى (\d+))?/);
+    return { file, text: t, pain: h ? +h[1] : 0, from: h && +h[2], long: h && h[2] ? h[3] - h[2] : 0, pill: field(t, "المسكّن").startsWith("نعم") };
+  });
+  // A factor the agent chose: a line of the day, and its condition.
+  const has = (f, day) => { const v = field(day.text, f.field); return f.is ? v === f.is : f.min ? parseFloat(v) >= f.min : parseFloat(v) < f.below; };
+  const pains = (list) => list.filter((d) => d.pain).length;
+  function split(f, list) {
+    const on = list.filter((d) => has(f, d)), off = list.filter((d) => !has(f, d)), k = pains(on), all = pains(list);
+    // Had the two no link: how often would chance bring this many or more?
+    const pickN = (n, r) => { let c = 1; for (let i = 1; i <= r; i++) c = c * (n - r + i) / i; return r < 0 || r > n ? 0 : c; };
+    let chance = 0; for (let i = k; i <= Math.min(on.length, all); i++) chance += pickN(all, i) * pickN(list.length - all, on.length - i) / pickN(list.length, on.length);
+    return { on, off, chance };
+  }
+  const best = (list) => today.factors.map((f) => ({ f, ...split(f, list) })).sort((a, b) => a.chance - b.chance)[0];
+
+  /* ---------- the page ---------- */
+  function calendar(list, f) {
+    return make("section", { className: "card" }, make("h2", {}, count(list.length, "يوم", "يومان", "أيام", "يومًا") + ` من يومياتك`), make("div", { className: "cal" }, ["أحد", "إثن", "ثلا", "أرب", "خمي", "جمع", "سبت"].map((d) => make("span", {}, d)), list.map((d) => {
+      const b = make("button", { className: (d.pain ? "p " : "") + (has(f, d) ? "in" : ""), title: name(d.file), ariaLabel: `${name(d.file)}: ${d.pain ? "صداع شدته " + d.pain : "بلا صداع"}${has(f, d) ? "، " + f.name : ""}`, onclick: () => go(d.file) }, String(+stem(d.file).slice(8))); b.style.setProperty("--s", 30 + d.pain * 8 + "%"); return b; })),
+      make("p", { className: "key" }, make("span", {}, make("i", {}), "صداع، والأغمق أشد"), make("span", {}, make("i", { className: "r" }), f.name)));
+  }
+  function compare(list, f) {
+    const lead = today.factors[0], held = only && f !== lead ? list.filter((d) => !has(lead, d)) : list, s = split(f, held), whole = split(f, list);
+    const side = (title, days) => make("div", { className: "side2" }, make("b", {}, title, make("em", {}, `${pains(days)} من ${days.length}`)), make("div", { className: "dots" }, [...days].sort((a, b) => !!b.pain - !!a.pain).map((d) => make("i", { className: d.pain ? "p" : "" }))));
+    const often = s.chance < .01 ? "في أقل من واحدة من كل مئة مرة" : `في نحو ${Math.round(s.chance * 100)} من كل مئة مرة`;
+    const both = whole.on.filter((d) => has(lead, d)).length;
+    const words = s.chance < .02 ? ["صلة واضحة في يومياتك", `لو لم تكن بينهما صلة، لجاء هذا بالصدفة ${often}.`] : s.chance < .2 ? ["قد تكون صلة، وقد لا تكون", `الصدفة وحدها تأتي بهذا ${often}.` + (f !== lead && !only ? ` لكن ${both} من ${whole.on.length} من هذه الأيام ${lead.also}. فأيهما السبب؟` : "")] : ["لا صلة تظهر", `الصدفة وحدها تأتي بهذا ${often}.` + (only && f !== lead ? ` كان الفرق كله من ${lead.the}.` : "")];
+    return make("section", { className: "card" }, make("div", { className: "facs", role: "group", ariaLabel: "ما قد يسبق الصداع" }, today.factors.map((x) => { const n = split(x, list), b = make("button", { onclick: () => { pick = x.name; only = false; draw(); main.querySelector('[aria-pressed="true"]').focus(); } }, make("b", {}, x.name), make("span", {}, `${pains(n.on)} من ${n.on.length}`)); b.setAttribute("aria-pressed", x === f); return b; })),
+      side(f.days, s.on), side("بقية الأيام", s.off),
+      f === lead ? null : make("label", { className: "only" }, make("input", { type: "checkbox", checked: only, onchange: (e) => { only = e.target.checked; draw(); main.querySelector(".only input").focus(); } }), lead.without),
+      make("p", { className: "tells" }, words[0]), make("p", {}, words[1]));
+  }
+  function pills(list) {
+    const limit = parseInt(field(texts[today.limit], "الحد")) || 10, n = list.slice(-30).filter((d) => d.pill).length, hot = n >= limit;
+    return make("section", { className: "card" + (hot ? " hot" : "") }, make("small", {}, hot ? "اسأل طبيبك" : "أيام المسكّن"), make("h2", {}, `${days1(n)} في آخر 30، والحد ${limit}`), make("div", { className: "bar" }, Array.from({ length: Math.max(limit, n) }, (_, i) => make("i", { className: i < n ? "on" : "" }))),
+      make("p", {}, hot ? "إن بقي عند الحد أكثر من ثلاثة أشهر، فقد يصير المسكّن نفسه سبب صداع." : "الحد لنوع المسكّن الذي عندك، ومصدره في الملاحظة."), make("button", { className: "go", onclick: () => go(today.limit) }, stem(today.limit)));
+  }
+  function test(list) {
+    if (!today.test) return null;
+    const after = list.filter((d) => stem(d.file) >= today.test.from), before = list.filter((d) => stem(d.file) < today.test.from), weekly = Math.round(pains(before) / before.length * 7 * 10) / 10;
+    return make("section", { className: "card" }, make("small", {}, `تجربتك: اليوم ${after.length} من ${today.test.days}`), make("h2", {}, today.test.name), make("div", { className: "bar" }, Array.from({ length: today.test.days }, (_, i) => make("i", { className: i < after.length ? "on" : "" }))), make("p", {}, `الصداع فيها: ${days1(pains(after))}. وقبلها كان المتوسط ${weekly} كل أسبوع. ${after.length < today.test.days ? "أكملها قبل أن تحكم." : ""}`));
+  }
+  const span = (list) => `${name(list[0].file)} إلى ${name(list[list.length - 1].file)}`;
+  function paper(list) {
+    const weeks = []; for (let i = 0; i < list.length; i += 7) weeks.push(list.slice(i, i + 7));
+    const ill = list.filter((d) => d.pain), avg = (l, k) => l.length ? String(Math.round(l.reduce((a, d) => a + d[k], 0) / l.length * 10) / 10) : "–", line = (head, l, tag = "td") => { const p = l.filter((d) => d.pain); return make("tr", {}, make("th", {}, head), [pains(l), avg(p, "pain"), avg(p, "long"), l.filter((d) => d.pill).length].map((v) => make(tag, {}, String(v)))); }, top = best(list);
+    return make("article", { className: "art wide" }, make("h3", {}, "ورقة الزيارة"), make("p", { className: "from" }, `من ${span(list)} · ${days1(list.length)}، كل يوم في يومه`),
+      make("table", {}, make("thead", {}, make("tr", {}, ["الأسبوع من", "أيام الصداع", "شدته من 10", "ساعاته", "أيام المسكّن"].map((t) => make("th", {}, t)))), make("tbody", {}, weeks.map((w) => line(name(w[0].file), w))), make("tfoot", {}, line("المجموع والمتوسط", list))),
+      make("h4", {}, "متى يبدأ"), make("p", {}, `بين ${Math.min(...ill.map((d) => d.from))}:00 و${Math.max(...ill.map((d) => d.from))}:00، و${ill.filter((d) => d.from >= 12).length} من ${ill.length} منها بعد الظهر.`),
+      make("h4", {}, "ما يسبقه"), make("p", {}, `${top.f.name}: صداع في ${pains(top.on)} من ${top.on.length}. وفي بقية الأيام ${pains(top.off)} من ${top.off.length}.`),
+      make("h4", {}, stem(today.questions)), make("ul", {}, (texts[today.questions] || "").split("\n").filter((l) => l.startsWith("- ")).map((l) => make("li", {}, l.slice(2)))));
+  }
+
+  /* ---------- a note ---------- */
+  const body = (text) => text.trim().split(/\n{2,}/).map((b) => {
+    const h = b.match(/^# (.*)/); if (h) return make("h3", {}, h[1]);
+    if (/^- /.test(b)) return make("ul", {}, b.split("\n").map((l) => make("li", {}, l.slice(2))));
+    return make("p", { className: b.startsWith("المصدر") ? "from" : "" }, b);
+  });
+  function go(file) { open = file; draw(); scrollTo(0, 0); }
+  function draw() {
+    if (!today) return;
+    const list = log(), back = make("button", { className: "back", onclick: () => go(null) }, "→ الصفحة");
+    if (open === "paper") return main.replaceChildren(back, paper(list));
+    if (open) return main.replaceChildren(back, make("article", { className: "art" }, body(texts[open] || "حُذفت هذه الملاحظة.")));
+    const top = best(list), f = today.factors.find((x) => x.name === pick) || today.factors[0], guess = field(texts[today.guess], "السبب"), third = test(list);
+    main.replaceChildren(make("p", { className: "by" }, `${today.by} · ${today.when}`), make("div", { className: "head" }, make("h1", {}, guess && !top.f.name.includes(guess) ? [`ظننته ${guess}. ويومياتك تقول: `, make("em", {}, top.f.name)] : ["الأقرب إلى صداعك: ", make("em", {}, top.f.name)]), make("button", { className: "paper", onclick: () => go("paper") }, "ورقة الزيارة")),
+      make("div", { className: "top" }, calendar(list, f), compare(list, f)),
+      make("div", { className: "low" + (third ? "" : " two") }, pills(list), third, make("section", { className: "card" }, make("small", {}, today.lead.kind), make("h2", {}, today.lead.title), make("p", {}, today.lead.line), make("button", { className: "go", onclick: () => go(today.lead.note) }, /^\d/.test(today.lead.note) ? name(today.lead.note) : stem(today.lead.note)))),
+      make("p", { className: "foot" }, "أن يجتمع أمران لا يعني أن أحدهما سبب الآخر. هذه يومياتك مرتبة لتسأل بها، وليست نصيحة طبية."));
+  }
+  async function load() {
+    try {
+      const files = (await notes.list()).entries.filter((e) => e.kind === "file").map((e) => e.file);
+      texts = Object.fromEntries((await notes.readMany(files)).files.map((f) => [f.file, f.content]));
+      today = (await artidir.read("data/today.json")).content; if (open !== "paper" && !texts[open]) open = null;
+      draw();
+    } catch (error) { main.replaceChildren(make("p", { className: "none" }, error.reason === "forbidden" ? "اختر مجلد يومياتك لتبدأ الصفحة." : "تعذّرت القراءة: " + error.reason)); }
+  }
+  artidir.onChange(load); notes.onChange(load);
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "arti": 2,
+  "name": "Dashboard",
+  "icon": "chart",
+  "accent": "#256d9b",
+  "schemas": {
+    "metrics/*.json": "schemas/metric.v1.json"
+  }
+}

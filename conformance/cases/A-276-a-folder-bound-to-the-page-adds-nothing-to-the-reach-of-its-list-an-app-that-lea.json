@@ -1,0 +1,133 @@
+{
+  "id": "A-276",
+  "title": "A folder bound to the page adds nothing to the reach of its list: an app that leads out of main:apps into it is left out",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/format.md#36-lists-a-page-may-be-given"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {\"desc\": \"The labs\"}}, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "elsewhere/far/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "elsewhere/far/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "elsewhere/far/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}]}\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/far",
+        "target": "../elsewhere/far"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/room",
+    "folders": {
+      "labs": "main:elsewhere"
+    }
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/room",
+          "folder": "labs",
+          "file": "far/data/waiting.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "labs"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:apps/room"
+        }
+      },
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha"
+            }
+          ]
+        },
+        "never": [
+          "main:apps/far"
+        ]
+      }
+    }
+  ]
+}

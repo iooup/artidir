@@ -1,0 +1,92 @@
+{
+  "id": "A-482",
+  "title": "A file removed since the moment is read and listed in the past",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.delete",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "fileAbsent": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "content": {
+            "version": 1,
+            "columns": []
+          },
+          "revision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee"
+        },
+        "fileAbsent": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "glob": "data/**"
+        }
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "file": "data/board.json",
+              "kind": "file",
+              "size": 32
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

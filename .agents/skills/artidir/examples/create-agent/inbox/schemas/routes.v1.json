@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Where the inbox's items may go: each route a folder another app captures from",
+  "type": "object",
+  "required": [
+    "version",
+    "routes"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "routes": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "folder",
+          "ext",
+          "when"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "folder": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*:(.+/)?data(/.+)?$",
+            "maxLength": 300
+          },
+          "ext": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{1,8}$"
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    }
+  }
+}

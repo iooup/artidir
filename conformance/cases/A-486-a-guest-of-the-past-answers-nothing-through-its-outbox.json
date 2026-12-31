@@ -1,0 +1,62 @@
+{
+  "id": "A-486",
+  "title": "A guest of the past answers nothing through its outbox",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Tasks\", \"schemas\": {\"board.json\": \"schemas/board.v1.json\"}, \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/outbox/answer-1.json",
+          "data": {
+            "id": "answer-1"
+          },
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        },
+        "fileAbsent": "apps/tasks/data/outbox/answer-1.json"
+      }
+    }
+  ]
+}

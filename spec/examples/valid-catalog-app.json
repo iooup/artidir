@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "Control room",
+  "desc": "Every app's questions on one page",
+  "icon": "bell",
+  "catalog": {
+    "waiting": {
+      "desc": "The questions to show on one page"
+    }
+  }
+}

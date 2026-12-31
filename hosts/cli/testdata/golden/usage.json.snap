@@ -1,0 +1,130 @@
+---
+source: hosts/cli/tests/usage.rs
+---
+{
+  "reportVersion": 1,
+  "tool": {
+    "name": "artidir",
+    "version": "VERSION"
+  },
+  "from": "2026-11-12T00:01:00Z",
+  "to": "2026-11-13T02:00:00Z",
+  "writes": {
+    "shell": 1,
+    "guest": 1,
+    "cli": 4,
+    "mcp": 0,
+    "device": 0
+  },
+  "weeks": [
+    {
+      "from": "2026-11-09",
+      "used": [
+        {
+          "ref": "main:apps/track",
+          "count": 4
+        },
+        {
+          "ref": "books:.",
+          "count": 1
+        }
+      ],
+      "daily": [
+        "main:apps/track"
+      ]
+    },
+    {
+      "from": "2026-11-02",
+      "used": [
+        {
+          "ref": "main:apps/lab",
+          "count": 1
+        }
+      ],
+      "daily": []
+    },
+    {
+      "from": "2026-10-26",
+      "used": [],
+      "daily": []
+    },
+    {
+      "from": "2026-10-19",
+      "used": [],
+      "daily": []
+    },
+    {
+      "from": "2026-10-12",
+      "used": [],
+      "daily": []
+    }
+  ],
+  "places": [
+    {
+      "ref": "books:.",
+      "days": [
+        "2026-11-12"
+      ],
+      "writes": 0,
+      "writers": []
+    },
+    {
+      "ref": "main:.",
+      "days": [],
+      "writes": 1,
+      "last": "2026-11-12T00:05:00Z",
+      "writers": [
+        {
+          "principal": "shell",
+          "writes": 1,
+          "last": "2026-11-12T00:05:00Z"
+        }
+      ]
+    },
+    {
+      "ref": "main:apps/lab",
+      "days": [
+        "2026-11-05"
+      ],
+      "writes": 4,
+      "last": "2026-11-12T00:06:00Z",
+      "writers": [
+        {
+          "principal": "cli",
+          "by": "lab-agent",
+          "writes": 2,
+          "last": "2026-11-12T00:02:00Z"
+        },
+        {
+          "principal": "cli",
+          "writes": 1,
+          "last": "2026-11-12T00:03:00Z"
+        },
+        {
+          "principal": "cli",
+          "by": "labtnega",
+          "writes": 1,
+          "last": "2026-11-12T00:06:00Z"
+        }
+      ]
+    },
+    {
+      "ref": "main:apps/track",
+      "days": [
+        "2026-11-12",
+        "2026-11-11",
+        "2026-11-10",
+        "2026-11-09"
+      ],
+      "writes": 1,
+      "last": "2026-11-12T00:04:00Z",
+      "writers": [
+        {
+          "principal": "guest",
+          "writes": 1,
+          "last": "2026-11-12T00:04:00Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "invalid-outbox-answer-without-digest",
+  "at": "2026-12-19T10:16:00Z",
+  "kind": "answer",
+  "item": "run-42",
+  "allow": true
+}

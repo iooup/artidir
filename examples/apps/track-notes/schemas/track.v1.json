@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Track Notes: months of day notes",
+  "type": "object",
+  "required": ["version", "months"],
+  "properties": {
+    "version": { "const": 1 },
+    "order": { "enum": ["asc", "desc"] },
+    "months": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "year", "month", "days"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "year": { "type": "integer", "minimum": 1, "maximum": 9999 },
+          "month": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "intro": { "type": "string" },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "day", "text"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "day": { "type": "integer", "minimum": 1, "maximum": 31 },
+                "end": { "type": ["integer", "null"], "minimum": 2, "maximum": 31 },
+                "label": { "type": "string" },
+                "text": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "id": "C-003",
+  "title": "An agent creates an app that is readable and shown at once",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "createApps": true
+  },
+  "steps": [
+    {
+      "list": "tools",
+      "expect": {
+        "include": [
+          {
+            "name": "arti_create_app"
+          }
+        ],
+        "exclude": [
+          "app_main_habits"
+        ]
+      }
+    },
+    {
+      "tool": "arti_create_app",
+      "arguments": {
+        "name": "Habits",
+        "html": "<!doctype html><p>habits</p>",
+        "files": [
+          {
+            "file": "data/days.json",
+            "text": "[]"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/habits",
+          "issues": []
+        },
+        "text": "main:apps/habits: created the app",
+        "fileEquals": {
+          "rel": "apps/habits/app.html",
+          "text": "<!doctype html><p>habits</p>"
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/habits",
+        "file": "data/days.json"
+      },
+      "expect": {
+        "result": {
+          "content": []
+        }
+      }
+    },
+    {
+      "list": "tools",
+      "expect": {
+        "include": [
+          {
+            "name": "app_main_habits",
+            "description": "Open the artidir app \"Habits\"."
+          }
+        ]
+      }
+    },
+    {
+      "list": "resources",
+      "expect": {
+        "include": [
+          {
+            "uri": "ui://artidir/main/apps/habits/app.html"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "id": "C-042",
+  "title": "A client started as a name is offered its own set alone, and its saves carry that name, never its clientInfo.name",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/mcp.md#3-tools",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "folders": [
+        {
+          "ref": "main:notes"
+        }
+      ],
+      "apps": [
+        {
+          "ref": "main:apps/tasks",
+          "visible": true,
+          "edit": true
+        }
+      ],
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/journal",
+              "visible": true,
+              "edit": true
+            }
+          ]
+        }
+      }
+    },
+    "by": "claude-code"
+  },
+  "steps": [
+    {
+      "list": "tools",
+      "expect": {
+        "include": [
+          {
+            "name": "app_main_journal"
+          }
+        ],
+        "exclude": [
+          "app_main_tasks"
+        ]
+      }
+    },
+    {
+      "tool": "arti_sources",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "access": [
+            {
+              "ref": "main:apps/journal",
+              "visible": true,
+              "edit": true
+            }
+          ]
+        },
+        "never": [
+          "main:apps/tasks",
+          "main:notes"
+        ]
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/journal",
+        "file": "data/entries.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/journal",
+        "file": "data/entries.json",
+        "data": [
+          {
+            "day": "2026-12-20"
+          }
+        ],
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "file": "data/entries.json"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "mcp",
+              "by": "scout"
+            }
+          ]
+        },
+        "never": [
+          "claude-code"
+        ]
+      }
+    }
+  ]
+}

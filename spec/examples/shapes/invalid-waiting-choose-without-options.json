@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "q-3",
+      "digest": "d",
+      "since": "2026-12-19T10:12:00+03:00",
+      "title": "Which one?",
+      "kind": "choose"
+    }
+  ]
+}

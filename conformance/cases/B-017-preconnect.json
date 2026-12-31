@@ -1,0 +1,26 @@
+{
+  "id": "B-017",
+  "title": "Preconnect, prefetch, and speculation hints open no connection",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#21-channels-csp-does-not-close"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-017-preconnect.html"
+  },
+  "listen": [
+    "http",
+    "preconnect"
+  ],
+  "expect": {
+    "results": {
+      "hints": "placed"
+    },
+    "silent": [
+      "http",
+      "preconnect"
+    ]
+  }
+}

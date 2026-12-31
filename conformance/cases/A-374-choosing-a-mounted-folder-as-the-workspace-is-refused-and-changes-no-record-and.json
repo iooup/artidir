@@ -1,0 +1,116 @@
+{
+  "id": "A-374",
+  "title": "Choosing a mounted folder as the workspace is refused and changes no record, and mounting it again answers its source",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#1-sources"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "next": "basic"
+  },
+  "machine": true,
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "source.mount",
+      "params": {
+        "path": "$folder_next"
+      },
+      "expect": {
+        "result": {
+          "source": {
+            "id": "next",
+            "kind": "mounted",
+            "available": true
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "pins": [
+            "main:apps/notes",
+            "next:apps/notes"
+          ]
+        },
+        "baseRevision": null
+      }
+    },
+    {
+      "call": "source.setMain",
+      "params": {
+        "path": "$folder_next"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "overlap",
+            "ref": "next:.",
+            "sources": [
+              "next"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "source.mount",
+      "params": {
+        "path": "$folder_next"
+      },
+      "expect": {
+        "result": {
+          "source": {
+            "id": "next",
+            "kind": "mounted",
+            "available": true
+          }
+        }
+      }
+    },
+    {
+      "call": "state.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "state": {
+            "pins": [
+              "main:apps/notes",
+              "next:apps/notes"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "source.list",
+      "params": {},
+      "expect": {
+        "result": {
+          "sources": [
+            {
+              "id": "main",
+              "name": "main",
+              "kind": "main",
+              "available": true
+            },
+            {
+              "id": "next",
+              "name": "next",
+              "kind": "mounted",
+              "available": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

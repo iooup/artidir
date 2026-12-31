@@ -1,0 +1,101 @@
+{
+  "id": "A-484",
+  "title": "A guest of the past saves and deletes nothing: each is `forbidden` with `detail: \"past\"`, and the file is unchanged",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json",
+          "data": {
+            "version": 1,
+            "columns": [
+              {
+                "id": "next",
+                "title": "Next"
+              }
+            ]
+          },
+          "baseRevision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/other.json",
+          "data": {},
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        },
+        "fileAbsent": "apps/tasks/data/other.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_delete",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json",
+          "baseRevision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    }
+  ]
+}

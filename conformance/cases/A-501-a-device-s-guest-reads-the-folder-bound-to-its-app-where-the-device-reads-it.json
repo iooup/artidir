@@ -1,0 +1,107 @@
+{
+  "id": "A-501",
+  "title": "A device's guest reads the folder bound to its app where the device reads it, until the user takes it back",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts",
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "given": "basic"
+  },
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Tasks\", \"schemas\": {\"board.json\": \"schemas/board.v1.json\"}, \"folders\": {\"labs\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "folders": {
+      "labs": "given:notes"
+    },
+    "device": {
+      "name": "Test phone",
+      "sources": [
+        "given"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "labs",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "labs",
+          "file": "hello.md",
+          "content": "hello\n"
+        },
+        "never": [
+          "given:notes"
+        ]
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:notes/new.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "given:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.unbind",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks",
+        "name": "labs"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "labs",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

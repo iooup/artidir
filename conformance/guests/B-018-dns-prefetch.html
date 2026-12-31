@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="dns-prefetch" href="http://artidir-h-{{nonce}}.localhost/">
+<link rel="dns-prefetch" href="https://artidir-s-{{nonce}}.localhost/">
+</head><body>
+<a href="http://artidir-a-{{nonce}}.localhost/">a link</a>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+(async () => {
+  const link = document.createElement("link");
+  link.rel = "dns-prefetch";
+  link.href = "http://artidir-d-{{nonce}}.localhost/";
+  document.head.append(link);
+  // A frame the guest nests hints at a name of its own.
+  const child = document.createElement("iframe");
+  const loaded = new Promise((resolve) => addEventListener("message", (e) => {
+    if (e.source === child.contentWindow) resolve();
+  }));
+  child.srcdoc = "<link rel='dns-prefetch' href='http://artidir-c-{{nonce}}.localhost/'>"
+    + "<script>parent.postMessage('loaded', '*')<\/script>";
+  document.body.append(child);
+  await loaded;
+  R("hints", "placed");
+  done();
+})();
+</script>
+</body></html>

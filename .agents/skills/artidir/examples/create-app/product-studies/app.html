@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product studies</title>
+<style id="look">
+  /* The template's own look. `artidir scaffold --style kit` puts the house
+     style here instead; the layout below uses only these properties. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #212326);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#686c72, #9da0a6);
+    --line: light-dark(#e2dfd9, #35383c);
+    --accent: light-dark(#6b4fa0, #c3aef0);
+    --on-accent: light-dark(#ffffff, #121416);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  h1, h2 { font-weight: 600; line-height: 1.25; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  h1 { font-size: 22px; margin-block: 0 4px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row input { flex: 1; min-inline-size: 12rem; }
+  .notice { border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  header { display: grid; gap: 8px; margin-block-end: 16px; max-inline-size: 48rem; }
+  #brief > * { margin-block: 0 6px; }
+  .layout { display: flex; gap: 20px; align-items: flex-start; }
+  #latest { flex: 0 0 17rem; max-block-size: 75vh; overflow-y: auto; }
+  #latest h2 { font-size: 12px; color: var(--muted); margin-block: 12px 4px; }
+  #latest ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+  #latest button { inline-size: 100%; text-align: start; display: grid; background: transparent; border-color: transparent; }
+  #latest button[aria-current="true"] { background: var(--surface); border-color: var(--accent); }
+  #latest .where { font-size: 12px; color: var(--muted); }
+  .view { flex: 1; min-inline-size: 0; display: grid; gap: 8px; }
+  #doc {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding-block: 4px 16px; padding-inline: 20px; line-height: 1.65; overflow-wrap: anywhere;
+  }
+  #doc h2 { font-size: 20px; } #doc h3 { font-size: 17px; } #doc h4, #doc h5, #doc h6 { font-size: 15px; }
+  #doc blockquote { margin-inline: 0; padding-block: 8px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+  #doc blockquote > :first-child { margin-block-start: 0; } #doc blockquote > :last-child { margin-block-end: 0; }
+  #doc pre, #doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  #doc pre { background: var(--bg); border-radius: 8px; padding-block: 8px; padding-inline: 12px; overflow-x: auto; }
+  #doc .plain { white-space: pre-wrap; }
+  #doc .table { overflow-x: auto; }
+  #doc table { border-collapse: collapse; }
+  #doc th, #doc td { border: 1px solid var(--line); padding-block: 4px; padding-inline: 8px; text-align: start; vertical-align: top; }
+  #doc a { color: var(--accent); }
+  #doc li.task { list-style: none; }
+  li { text-align: start; }
+  #text { min-block-size: 60vh; resize: vertical; line-height: 1.6; }
+  @media (max-width: 720px) {
+    .layout { flex-direction: column; }
+    #latest { flex: none; inline-size: 100%; max-block-size: 40vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Product studies</h1>
+  <div id="brief" dir="auto"></div>
+  <div class="row">
+    <button id="new" type="button" class="primary">New note</button>
+    <button id="readme" type="button" class="quiet" hidden>Read the whole brief</button>
+  </div>
+  <div id="naming" class="row" hidden>
+    <input id="name" dir="auto" aria-label="The new note's title" placeholder="Title of the note" autocomplete="off">
+    <button id="create" type="button" class="primary">Create</button>
+    <button id="cancel" type="button">Cancel</button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="latest" aria-label="Latest"></nav>
+  <main class="view">
+    <div id="bar" class="row" hidden>
+      <span id="shown" class="muted" dir="auto"></span>
+      <button id="edit" type="button" aria-pressed="false">Edit</button>
+      <button id="open" type="button" class="quiet">Open in artidir</button>
+    </div>
+    <p id="choice" class="notice" hidden>
+      <span>This changed elsewhere.</span>
+      <button id="theirs" type="button">Show theirs</button>
+      <button id="mine" type="button">Keep mine</button>
+    </p>
+    <article id="doc" hidden></article>
+    <textarea id="text" dir="auto" aria-labelledby="shown" hidden></textarea>
+    <p id="empty" class="muted" hidden></p>
+  </main>
+</div>
+<p id="status" class="muted" role="status"></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const onEnter = (input, act) => input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); act(); }
+  });
+  const dateOf = (d) =>
+    d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => dateOf(new Date());
+  const asDate = (date) => { const [y, m, d] = date.split("-").map(Number); return new Date(y, m - 1, d); };
+  const dayWords = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
+  const DATA = "data";
+  const NOTES = "data/notes";
+  const README = "README.md";
+  const DAY = /^\d{4}-\d{2}-\d{2}/;
+  const HEADING = /^\s{0,3}#{1,6}\s/;
+  // What the notebook reads itself; a page and anything else open in artidir.
+  const kindOf = (file) =>
+    /\.(md|markdown)$/i.test(file) ? "markdown"
+      : /\.txt$/i.test(file) ? "text"
+      : /\.json$/i.test(file) ? "json"
+      : /\.html?$/i.test(file) ? "page" : "other";
+  const writable = (file) => file.startsWith(DATA + "/") && (kindOf(file) === "markdown" || kindOf(file) === "text");
+
+  // ---- Markdown, drawn as elements: nothing a file holds becomes markup.
+
+  const SPANS = [
+    { re: /`([^`]+)`/, draw: (m) => make("code", "", m[1]) },
+    { re: /!\[([^\]]*)\]\([^)]*\)/, draw: (m) => make("span", "muted", "[" + (m[1] || "image") + "]") },
+    { re: /\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/, draw: (m, from) => link(m[1], m[2], from) },
+    { re: /<(https?:\/\/[^>\s]+)>/, draw: (m, from) => link(m[1], m[1], from) },
+    { re: /\*\*(?=\S)(.+?)\*\*/, draw: (m, from) => wrap("strong", m[1], from) },
+    { re: /\*(?=[^\s*])(.+?)\*/, draw: (m, from) => wrap("em", m[1], from) },
+    { re: /~~(?=\S)(.+?)~~/, draw: (m, from) => wrap("del", m[1], from) },
+  ];
+
+  function inline(text, into, from) {
+    let rest = text;
+    while (rest) {
+      let best = null;
+      for (const span of SPANS) {
+        const m = span.re.exec(rest);
+        if (m && (!best || m.index < best.m.index)) best = { span, m };
+      }
+      if (!best) { into.append(rest); return; }
+      if (best.m.index) into.append(rest.slice(0, best.m.index));
+      into.append(best.span.draw(best.m, from));
+      rest = rest.slice(best.m.index + best.m[0].length);
+    }
+  }
+
+  function wrap(tag, text, from) {
+    const node = make(tag);
+    inline(text, node, from);
+    return node;
+  }
+
+  function link(label, target, from) {
+    const node = make("a");
+    node.href = "#";
+    inline(label, node, from);
+    node.addEventListener("click", (event) => { event.preventDefault(); follow(target, from); });
+    return node;
+  }
+
+  // A web address asks the user; a file of this notebook shows here.
+  function follow(target, from) {
+    if (/^https?:\/\//i.test(target)) {
+      artidir.openLink(target).catch(() => say("That link could not open here."));
+      return;
+    }
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("#")) return;
+    let path;
+    try { path = decodeURIComponent(target.split("#")[0]); } catch (error) { return; }
+    const parts = path.startsWith("/") ? [] : from.split("/").slice(0, -1);
+    for (const part of path.split("/")) {
+      if (part === "..") { if (!parts.length) return; parts.pop(); }
+      else if (part && part !== ".") parts.push(part);
+    }
+    show(parts.join("/"));
+  }
+
+  const LIST = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+  const RULE = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
+  const DIVIDER = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+  const cells = (row) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+
+  function blocks(text, from) {
+    const out = document.createDocumentFragment();
+    const lines = text.replace(/\r\n?/g, "\n").split("\n");
+    const words = [];
+    const paragraph = () => {
+      if (!words.length) return;
+      const node = make("p");
+      node.dir = "auto";
+      inline(words.join(" "), node, from);
+      out.append(node);
+      words.length = 0;
+    };
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      let m;
+      if (!line.trim()) { paragraph(); i++; continue; }
+      if ((m = /^\s{0,3}(`{3,}|~{3,})/.exec(line))) {
+        paragraph();
+        const code = [];
+        for (i++; i < lines.length && !lines[i].trimStart().startsWith(m[1]); i++) code.push(lines[i]);
+        i++;
+        const pre = make("pre");
+        pre.append(make("code", "", code.join("\n")));
+        out.append(pre);
+        continue;
+      }
+      if ((m = /^\s{0,3}(#{1,6})\s+(.*?)(\s+#+)?\s*$/.exec(line))) {
+        paragraph();
+        // The notebook's name is its h1; a note's headings sit below it.
+        const node = make("h" + Math.min(m[1].length + 1, 6));
+        node.dir = "auto";
+        inline(m[2], node, from);
+        out.append(node);
+        i++;
+        continue;
+      }
+      if (RULE.test(line)) { paragraph(); out.append(make("hr")); i++; continue; }
+      if (/^\s{0,3}>/.test(line)) {
+        paragraph();
+        const quoted = [];
+        while (i < lines.length && /^\s{0,3}>/.test(lines[i])) quoted.push(lines[i++].replace(/^\s{0,3}>\s?/, ""));
+        const node = make("blockquote");
+        node.append(blocks(quoted.join("\n"), from));
+        out.append(node);
+        continue;
+      }
+      if (LIST.test(line)) {
+        paragraph();
+        let end = i + 1;
+        while (end < lines.length) {
+          if (LIST.test(lines[end]) || /^\s+\S/.test(lines[end])) { end++; continue; }
+          const next = lines[end + 1];
+          if (!lines[end].trim() && next !== undefined && (LIST.test(next) || /^\s{2,}\S/.test(next))) { end++; continue; }
+          break;
+        }
+        out.append(list(lines.slice(i, end), from));
+        i = end;
+        continue;
+      }
+      if (line.includes("|") && i + 1 < lines.length && DIVIDER.test(lines[i + 1])) {
+        paragraph();
+        const table = make("table");
+        const head = make("tr");
+        for (const cell of cells(line)) { const th = make("th"); th.dir = "auto"; inline(cell, th, from); head.append(th); }
+        table.append(make("thead"));
+        table.firstChild.append(head);
+        const body = make("tbody");
+        for (i += 2; i < lines.length && lines[i].includes("|") && lines[i].trim(); i++) {
+          const row = make("tr");
+          for (const cell of cells(lines[i])) { const td = make("td"); td.dir = "auto"; inline(cell, td, from); row.append(td); }
+          body.append(row);
+        }
+        table.append(body);
+        const scroll = make("div", "table");
+        scroll.append(table);
+        out.append(scroll);
+        continue;
+      }
+      words.push(line.trim());
+      i++;
+    }
+    paragraph();
+    return out;
+  }
+
+  // Items at the first line's indent. The lines right after an item go on
+  // with its text; after a blank line or a deeper item, the lines below it
+  // are its own blocks — a nested list among them.
+  function list(lines, from) {
+    const first = LIST.exec(lines[0]);
+    const ordered = /\d/.test(first[2]);
+    const node = make(ordered ? "ol" : "ul");
+    if (ordered && parseInt(first[2], 10) !== 1) node.start = parseInt(first[2], 10);
+    let item = null;
+    let words = [];
+    let inner = [];
+    let going = false;
+    const close = () => {
+      if (!item) return;
+      let text = words.join(" ");
+      const task = /^\[([ xX])\]\s+(.*)$/.exec(text);
+      if (task) {
+        const box = make("input");
+        box.type = "checkbox";
+        box.disabled = true;
+        box.checked = task[1] !== " ";
+        item.className = "task";
+        item.append(box, " ");
+        text = task[2];
+      }
+      inline(text, item, from);
+      if (inner.some((line) => line.trim())) {
+        const indent = Math.min(...inner.filter((line) => line.trim()).map((line) => line.search(/\S/)));
+        item.append(blocks(inner.map((line) => line.slice(indent)).join("\n"), from));
+      }
+      inner = [];
+    };
+    for (const line of lines) {
+      const m = LIST.exec(line);
+      if (m && m[1].length <= first[1].length) {
+        close();
+        item = make("li");
+        item.dir = "auto";
+        node.append(item);
+        words = [m[3]];
+        going = true;
+      } else if (going && line.trim() && !m) {
+        words.push(line.trim());
+      } else {
+        going = false;
+        inner.push(line);
+      }
+    }
+    close();
+    return node;
+  }
+
+  // ---- The brief: the first section of README.md, after the heading that
+  // names the notebook; the manifest's description when there is none.
+
+  let description = "";
+  let briefText = "";
+
+  function briefOf(text) {
+    const lines = text.replace(/\r\n?/g, "\n").split("\n");
+    let i = 0;
+    while (i < lines.length && !lines[i].trim()) i++;
+    if (i < lines.length && HEADING.test(lines[i])) i++;
+    const section = [];
+    for (; i < lines.length && !HEADING.test(lines[i]); i++) section.push(lines[i]);
+    return { brief: section.join("\n").trim(), more: i < lines.length };
+  }
+
+  function drawBrief() {
+    if (briefText) $("brief").replaceChildren(blocks(briefText, README));
+    else $("brief").replaceChildren(...(description ? [make("p", "", description)] : []));
+  }
+
+  async function refreshTitle() {
+    try {
+      const { content } = await artidir.read("arti.json");
+      // The app is called what its manifest says, so a renamed copy says so.
+      if (content && typeof content.name === "string") {
+        document.title = content.name;
+        $("title").textContent = content.name;
+      }
+      description = content && typeof content.desc === "string" ? content.desc : "";
+    } catch (error) {
+      description = "";
+    }
+    drawBrief();
+  }
+
+  async function refreshBrief() {
+    let text = "";
+    try {
+      const { content } = await artidir.read(README);
+      text = typeof content === "string" ? content : "";
+    } catch (error) {
+      // No README: the manifest's description stands in.
+    }
+    const { brief, more } = briefOf(text);
+    briefText = brief;
+    $("readme").hidden = !text.trim() || (!more && !!brief);
+    drawBrief();
+  }
+
+  // ---- Latest: every file in data/ under its day, newest first.
+
+  let files = [];
+  let truncated = false;
+
+  function describe(entry) {
+    const name = entry.file.slice(entry.file.lastIndexOf("/") + 1);
+    const inData = entry.file.slice(DATA.length + 1);
+    const folder = inData.includes("/") ? inData.slice(0, inData.lastIndexOf("/")) : "";
+    const time = Date.parse(entry.modified);
+    const named = DAY.exec(name);
+    const day = named ? named[0] : Number.isNaN(time) ? "" : dateOf(new Date(time));
+    const bare = name.replace(/\.[^.]+$/, "") || name;
+    const label = named ? bare.slice(named[0].length).replace(/^[\s_.-]+/, "") || bare : bare;
+    return { file: entry.file, label, folder, day, time: Number.isNaN(time) ? 0 : time };
+  }
+
+  const newestFirst = (a, b) => b.day.localeCompare(a.day) || b.time - a.time || a.file.localeCompare(b.file);
+
+  async function refreshFiles() {
+    try {
+      const found = await artidir.list(DATA + "/**");
+      files = found.entries.filter((entry) => entry.kind === "file").map(describe).sort(newestFirst);
+      truncated = !!found.truncated;
+    } catch (error) {
+      // No data/ yet: nothing to list.
+      files = [];
+      truncated = false;
+      if (error.reason !== "not_found") fail("Could not list the files (" + error.reason + ").");
+    }
+    drawLatest();
+  }
+
+  let pending = null;
+  const refreshSoon = () => {
+    clearTimeout(pending);
+    pending = setTimeout(refreshFiles, 250);
+  };
+
+  function drawLatest() {
+    const parts = [];
+    let day = null;
+    let rows = null;
+    for (const entry of files) {
+      if (entry.day !== day || !rows) {
+        day = entry.day;
+        parts.push(make("h2", "", day ? dayWords.format(asDate(day)) : "Undated"));
+        rows = make("ul");
+        parts.push(rows);
+      }
+      const button = make("button");
+      button.type = "button";
+      button.setAttribute("aria-current", entry.file === current ? "true" : "false");
+      const label = make("span", "", entry.label);
+      label.dir = "auto";
+      button.append(label);
+      if (entry.folder) {
+        const where = make("span", "where", entry.folder);
+        where.dir = "auto";
+        button.append(where);
+      }
+      button.addEventListener("click", () => show(entry.file));
+      const row = make("li");
+      row.append(button);
+      rows.append(row);
+    }
+    if (truncated) parts.push(make("p", "muted", "data/ holds more files than one list shows."));
+    $("latest").replaceChildren(...parts);
+    $("empty").hidden = current !== null;
+    $("empty").textContent = files.length
+      ? "Choose a file from Latest."
+      : "Nothing here yet. An agent adds files to data/, or begin with New note.";
+  }
+
+  // ---- The file shown, read here or opened in artidir; a note is edited
+  // here, saved as it is typed.
+
+  let current = null;
+  let kind = null;
+  let saved = "";
+  let editing = false;
+  let timer = null;
+  // A change elsewhere waits for theirs or mine: nothing is saved meanwhile.
+  let held = false;
+
+  async function load(file) {
+    try {
+      const { content } = await artidir.read(file);
+      return { text: typeof content === "string" ? content : JSON.stringify(content, null, 2) };
+    } catch (error) {
+      return { error };
+    }
+  }
+
+  function draw() {
+    const entry = files.find((f) => f.file === current);
+    $("bar").hidden = current === null;
+    $("shown").textContent = current === README ? "The brief" : entry ? entry.label : current || "";
+    $("edit").hidden = !current || !writable(current);
+    $("edit").textContent = editing ? "Done" : "Edit";
+    $("edit").setAttribute("aria-pressed", String(editing));
+    $("text").hidden = !editing;
+    $("doc").hidden = editing || current === null;
+    $("choice").hidden = !held;
+    if (!editing && current !== null) {
+      const doc = $("doc");
+      if (kind === "markdown") doc.replaceChildren(blocks(saved, current));
+      else if (kind === "text") { const node = make("p", "plain", saved); node.dir = "auto"; doc.replaceChildren(node); }
+      else if (kind === "json") { const pre = make("pre"); pre.append(make("code", "", saved)); doc.replaceChildren(pre); }
+      else doc.replaceChildren(make("p", "muted", kind === "page" ? "A page opens in a tab of its own." : "This file opens in artidir."));
+    }
+    drawLatest();
+  }
+
+  async function show(file, edit = false) {
+    if (!(await flush())) return;
+    const next = kindOf(file);
+    let text = "";
+    if (next !== "page" && next !== "other") {
+      $("text").readOnly = true;
+      const got = await load(file);
+      $("text").readOnly = false;
+      if (got.error) { fail("Could not read " + file + " (" + got.error.reason + ")."); return; }
+      text = got.text;
+    }
+    current = file;
+    kind = next;
+    saved = text;
+    held = false;
+    editing = edit && writable(file);
+    $("text").value = saved;
+    artidir.setDirty(false);
+    say("");
+    draw();
+    if (next === "page") openHere();
+    if (editing) { $("text").focus(); $("text").setSelectionRange(saved.length, saved.length); }
+  }
+
+  function openHere() {
+    if (current === null) return;
+    artidir.open(current).catch((error) =>
+      error.reason === "unsupported" ? say("Only artidir opens files from here.") : fail("Could not open it (" + error.reason + ")."));
+  }
+
+  // Saves what is typed; an error keeps it on screen, never called saved.
+  async function flush() {
+    clearTimeout(timer);
+    if (held) return false;
+    const text = $("text").value;
+    if (!editing || text === saved) return true;
+    const file = current;
+    try {
+      await artidir.saveText(file, text);
+      if (file === current) saved = text;
+      artidir.setDirty($("text").value !== saved);
+      say("");
+      refreshSoon();
+      return true;
+    } catch (error) {
+      if (error.reason === "conflict") { held = true; $("choice").hidden = false; }
+      else fail("Not saved (" + error.reason + ").");
+      return false;
+    }
+  }
+
+  // The file shown changed elsewhere: shown again while nothing is typed;
+  // what is typed stays, and theirs or mine is the user's choice.
+  async function reread() {
+    if (kind === "page" || kind === "other") return;
+    const file = current;
+    const before = saved;
+    const typed = $("text").value;
+    const got = await load(file);
+    if (file !== current) return;
+    if (got.error) {
+      if (got.error.reason === "not_found" && !editing) { current = null; draw(); }
+      return;
+    }
+    if (editing && $("text").value !== before) {
+      if (got.text !== before && got.text !== saved) { held = true; $("choice").hidden = false; }
+      return;
+    }
+    saved = got.text;
+    if (editing && $("text").value === typed) $("text").value = saved;
+    draw();
+  }
+
+  $("text").addEventListener("input", () => {
+    artidir.setDirty($("text").value !== saved);
+    clearTimeout(timer);
+    timer = setTimeout(flush, 800);
+  });
+  artidir.onTeardown(flush);
+  $("edit").addEventListener("click", async () => {
+    if (editing) {
+      if (!(await flush())) return;
+      editing = false;
+    } else {
+      editing = true;
+      $("text").value = saved;
+    }
+    draw();
+    if (editing) $("text").focus();
+  });
+  $("open").addEventListener("click", openHere);
+  $("readme").addEventListener("click", () => show(README));
+  // Theirs: what is typed is dropped, not saved, and the file shown again.
+  $("theirs").addEventListener("click", async () => {
+    const got = await load(current);
+    if (got.error) { fail("Could not read it (" + got.error.reason + ")."); return; }
+    held = false;
+    saved = got.text;
+    $("text").value = saved;
+    artidir.setDirty(false);
+    draw();
+  });
+  $("mine").addEventListener("click", async () => {
+    await artidir.read(current).catch(() => {});
+    held = false;
+    saved = null;
+    $("choice").hidden = true;
+    flush();
+  });
+
+  // ---- New note: data/notes/<today>-<title>.md, opened to write in.
+
+  const slugOf = (title) =>
+    title.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "")
+      || "note";
+
+  async function create() {
+    const title = $("name").value.trim();
+    if (!title) { $("name").focus(); return; }
+    if (!(await flush())) return;
+    const base = NOTES + "/" + today() + "-" + slugOf(title);
+    for (let n = 1; n < 100; n++) {
+      const file = base + (n > 1 ? "-" + n : "") + ".md";
+      const there = await artidir.read(file).then(() => true, (error) => (error.reason === "not_found" ? false : error));
+      if (there === true) continue;
+      if (there) { fail("Could not make the note (" + there.reason + ")."); return; }
+      try {
+        await artidir.saveText(file, "# " + title + "\n\n");
+      } catch (error) {
+        if (error.reason === "conflict") continue;
+        fail("Could not make the note (" + error.reason + ").");
+        return;
+      }
+      $("naming").hidden = true;
+      await refreshFiles();
+      await show(file, true);
+      return;
+    }
+    fail("Could not find a free name for the note.");
+  }
+
+  $("new").addEventListener("click", () => {
+    $("naming").hidden = false;
+    $("name").value = "";
+    $("name").focus();
+  });
+  $("cancel").addEventListener("click", () => { $("naming").hidden = true; });
+  $("create").addEventListener("click", create);
+  onEnter($("name"), create);
+  $("name").addEventListener("keydown", (event) => { if (event.key === "Escape") $("naming").hidden = true; });
+
+  artidir.onChange((changed) => {
+    if (changed === "arti.json") refreshTitle();
+    if (changed === README) refreshBrief();
+    if (changed === DATA || changed.startsWith(DATA + "/")) refreshSoon();
+    if (changed === current) reread();
+  });
+  artidir.onStale((changed) => {
+    if (changed === DATA || changed.startsWith(DATA + "/")) refreshSoon();
+    if (changed === current) $("choice").hidden = false;
+  });
+
+  refreshTitle();
+  refreshBrief();
+  // It opens on the newest file it reads itself.
+  refreshFiles().then(() => {
+    const first = files.find((entry) => ["markdown", "text"].includes(kindOf(entry.file)));
+    if (first) show(first.file);
+    else draw();
+  });
+</script>
+</body>
+</html>

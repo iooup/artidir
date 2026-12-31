@@ -1,0 +1,41 @@
+{
+  "id": "A-016",
+  "title": "The MCP principal is read-only without --allow-write, even for a visible app",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [] }",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    }
+  ]
+}

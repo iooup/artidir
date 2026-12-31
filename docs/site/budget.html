@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget · artidir</title>
+<meta name="description" content="مصروف الشهر مقابل خطتك، تملؤه من ملف CSV من بنكك. جرّبه في الصفحة على بيانات تجريبية، وانظر الملف الذي يتغيّر.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/device.css">
+<link rel="stylesheet" href="assets/figures.css">
+<link rel="stylesheet" href="assets/app.css">
+<script defer src="assets/workspace.js"></script>
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/space.js"></script>
+<script defer src="assets/app.js"></script>
+</head>
+<body class="p-budget">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="g-window" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/></symbol><symbol id="g-term" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15.5H17"/></symbol><symbol id="g-chat" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5Z"/></symbol><symbol id="g-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol><symbol id="g-wire" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5.5" r="2.5"/><circle cx="19" cy="18.5" r="2.5"/><path d="m7.3 10.9 9.4-4.3M7.3 13.1l9.4 4.3"/></symbol><symbol id="g-ear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.4 9.4 0 0 1 0-13.2M18.6 5.4a9.4 9.4 0 0 1 0 13.2"/></symbol><symbol id="g-dir" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol><symbol id="g-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v4h4"/></symbol><symbol id="g-list" viewBox="0 0 24 24"><path d="m4 7 1.5 1.5L8 6M4 15l1.5 1.5L8 14M11.5 7.5H20M11.5 15.5H20"/></symbol><symbol id="g-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol></svg>
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html" aria-current="true">المعرض</a><a href="docs.html">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<section class="app-h">
+<nav class="crumb" aria-label="المسار"><a href="gallery.html">المعرض</a><span aria-hidden="true">/</span><bdi>Budget</bdi></nav>
+<div class="app-t"><span class="ic" style="--s:68px;--c:#2e7d4f" aria-hidden="true"><svg viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 20V26C46 36 25 36 25 54V97A16 16 0 0 0 41 113H87A16 16 0 0 0 103 97V54C103 36 82 36 82 26V20" fill="none" stroke="currentColor" stroke-width="8" opacity=".5"/><path d="M42 17H86" fill="none" stroke="currentColor" stroke-width="11"/><path d="M35.3 93.5A13 13 0 1 1 61.3 93.5A13 13 0 1 1 35.3 93.5Z" fill="currentColor" stroke="none" opacity="0.55"/><path d="M66.7 93.5A13 13 0 1 1 92.7 93.5A13 13 0 1 1 66.7 93.5Z" fill="#ffffff14" stroke="none"/><path d="M51 69.5A13 13 0 1 1 77 69.5A13 13 0 1 1 51 69.5Z" fill="#ffffff14" stroke="none"/><path d="M14 50H114" fill="none" style="stroke:var(--cut)" stroke-width="16"/><path d="M18 50H110" fill="none" style="stroke:var(--new)" stroke-width="7.5"/></svg></span>
+<div>
+<h1 dir="ltr">Budget</h1><small dir="ltr">apps/budget</small></div><p class="acts"><a class="btn" href="#try">جرّبه هنا</a><a class="btn line" href="https://artidir.com/apps/budget.zip" download>نزّل المجلد <bdi>ZIP</bdi></a></p>
+<p class="lead">مصروف الشهر مقابل خطتك، تملؤه من ملف CSV من بنكك.</p><p class="ship">يأتي مع artidir. نزّل المجلد إن حذفته، أو لتقرأ ملفاته قبل أن تثبّت artidir.</p></div>
+<dl class="has">
+<div><dt>يلزمه</dt><dd>كشف بنكك <bdi>CSV</bdi>، أو تكتب بيدك</dd></div>
+<div><dt>يكتب بياناته</dt><dd>أنت، ووكيل يقترح التصنيف</dd></div>
+<div><dt>يقرأ من خارج مجلده</dt><dd>لا شيء</dd></div>
+<div><dt>الشبكة</dt><dd>لا يتصل بشيء</dd></div>
+</dl>
+</section>
+<div id="try" class="bench" data-fig="app" data-id="budget" data-at="mac">
+<div class="bench-bar">
+<div class="segs" role="group" aria-label="الشاشة"><button type="button" data-on="mac" aria-pressed="true">Mac</button><button type="button" data-on="phone" aria-pressed="false">iPhone</button></div><button type="button" class="act on" data-agent>اكتب كوكيل</button><script type="application/json">{"then": "اقترح الوكيل فئة لقيدين من أربعة لم تُصنّف. انزل في التطبيق إلى القيود لتقبلها أو ترفضها.", "later": "data/suggestions/2026-09.json"}</script><button type="button" class="act" data-take hidden></button><button type="button" class="act" data-again>من البداية</button></div>
+<p class="bench-s" data-said role="status">غيّر شيئًا في التطبيق، وانظر الملف الذي يتغيّر.</p>
+<div class="bench-b">
+<div class="stage">
+<div class="screen"></div></div>
+<div class="disk">
+<div class="files" dir="ltr" role="group" aria-label="ملفات التطبيق">
+<div><button type="button" class="row" data-file="data/months/"><span>data/months/</span><small>أنت</small>
+<template>قيود الشهر: تاريخ واسم ومبلغ وفئة. <span class="note">يكتبه: أنت من التطبيق</span></template></button><button type="button" class="row" data-file="data/budget.json"><span>data/budget.json</span><small>أنت</small>
+<template>الخطة: الفئات، وحدّ كل فئة، وقواعد التصنيف. <span class="note">يكتبه: أنت من التطبيق</span></template></button><button type="button" class="row" data-file="data/suggestions/"><span>data/suggestions/</span><small>أنت ووكيلك</small>
+<template>فئات يقترحها وكيلك، ولا تُعتمد حتى تقبلها. <span class="note">يكتبه: أنت من التطبيق، ووكيلك</span></template></button><button type="button" class="row" data-file="data/tile.json"><span>data/tile.json</span><small>أنت</small>
+<template>كم بقي من خطة الشهر، لترسم الأيقونة. <span class="note">يكتبه: أنت من التطبيق</span></template></button><button type="button" class="row" data-file="data/inbox/"><span>data/inbox/</span><small>أي برنامج</small>
+<template>ضع كشف البنك <bdi>CSV</bdi> هنا، فتصير سطوره قيودًا ثم يُحذف. <span class="note">يكتبه: أي برنامج</span></template></button></div><b dir="rtl">يغيّرها وكيلك حين تطلب</b>
+<div><button type="button" class="row" data-file="app.html"><span>app.html</span><small></small>
+<template>الصفحة: شكل التطبيق وما يفعله. <span class="note">يكتبه: وكيلك، حين تطلب</span></template></button><button type="button" class="row" data-file="arti.json"><span>arti.json</span><small></small>
+<template>اسم التطبيق وأيقونته، وقواعد ملفاته. <span class="note">يكتبه: وكيلك، حين تطلب</span></template></button><button type="button" class="row" data-file="README.md"><span>README.md</span><small></small>
+<template>شرح للوكيل: ما في كل ملف، ومن يكتبه. <span class="note">يكتبه: وكيلك، حين تطلب</span></template></button><button type="button" class="row" data-file="schemas/"><span>schemas/</span><small></small>
+<template>القواعد: ما يخالفها لا يُحفظ عبر artidir. <span class="note">يكتبه: وكيلك، حين تطلب</span></template></button></div></div>
+<div class="peek">
+<p class="of" dir="ltr"><span data-path></span><span data-rev></span></p>
+<p class="holds"></p>
+<div class="code" tabindex="0"></div></div></div></div>
+<div class="bench-f">
+<p>بيانات تجريبية، ويزول ما تكتبه حين تغلق الصفحة.</p></div></div>
+<section class="part" id="ask">
+<div class="say">
+<h2>اطلب من وكيلك</h2>
+<p>انسخ الطلب إلى وكيلك. ما يقرؤه يذهب إلى النموذج الذي يعمل به. وقبل أول طلب، <a href="agents.html#coding">صِله</a> مرة واحدة.</p></div>
+<div class="r-asks" data-fig="asks">
+<div class="segs" role="group" aria-label="الطلبات"><button type="button" data-ask aria-pressed="true">اقترح الفئات</button><button type="button" data-ask aria-pressed="false">حوّله إلى العربية</button><button type="button" data-ask aria-pressed="false">أعده إن حذفته</button></div>
+<div class="r-ask"><q>في تطبيق <b dir="ltr">Budget</b> في artidir، اقترح فئة لكل قيد غير مصنّف هذا الشهر كما يصف <bdi>README</bdi>. اكتب في <bdi>data/suggestions/</bdi> وحده، ولا تغيّر القيود.</q><button type="button" class="act" data-copy>نسخ</button></div>
+<div class="r-ask" hidden><q>حوّل تطبيق <b dir="ltr">Budget</b> في artidir إلى العربية: كل كلمة في صفحته، وتواريخه وأعداده، واجعل الصفحة تُقرأ من اليمين. ولا تلمس قيودي في <bdi>data/</bdi>.</q><button type="button" class="act" data-copy>نسخ</button></div>
+<div class="r-ask" hidden><q>أعد تطبيق <b dir="ltr">Budget</b> إلى artidir: نزّل <span dir="ltr">https://artidir.com/apps/budget.zip</span>، وضع المجلد الذي فيه داخل <bdi>apps/</bdi> في مساحة العمل. إن كان هناك مجلد باسمه فلا تلمسه واسألني. ثم شغّل <bdi>artidir check --strict</bdi> عليه وافتحه لي.</q><button type="button" class="act" data-copy>نسخ</button></div></div>
+</section>
+<nav class="beside" aria-label="تطبيقات أخرى"><a href="before-renewal.html"><span class="ic" style="--s:48px;--c:#7d5a3c" aria-hidden="true"><svg viewBox="0 0 128 128" aria-hidden="true"><path d="M30 14H98" fill="none" stroke="currentColor" stroke-width="10"/><path d="M30 114H98" fill="none" stroke="currentColor" stroke-width="10"/><path d="M40 20C40 46 57 54 57 64C57 74 40 82 40 108" fill="none" stroke="currentColor" stroke-width="6"/><path d="M88 20C88 46 71 54 71 64C71 74 88 82 88 108" fill="none" stroke="currentColor" stroke-width="6"/><path d="M52 40H76C73 48 66 53 64 60C62 53 55 48 52 40Z" style="fill:var(--new)" stroke="none"/><path d="M64 68V86" fill="none" stroke="currentColor" stroke-width="5" opacity=".5"/><path d="M48 104C50 94 58 89 64 89C70 89 78 94 80 104Z" fill="currentColor" stroke="none" opacity=".5"/></svg></span><span><small>السابق</small><bdi>Before It Renews</bdi><em>آخر يوم للإلغاء أو المطالبة بالضمان، ومعه جملته من عقدك.</em></span></a><a href="morning-paper.html"><span class="ic" style="--s:48px;--c:#b84032" aria-hidden="true"><svg viewBox="0 0 128 128" aria-hidden="true"><path d="M28 28H104A8 8 0 0 1 112 36V102A8 8 0 0 1 104 110H28A8 8 0 0 1 20 102V36A8 8 0 0 1 28 28Z" fill="currentColor" stroke="none" opacity=".5"/><path d="M22 14H89A10 10 0 0 1 99 24V104A10 10 0 0 1 89 114H22A10 10 0 0 1 12 104V24A10 10 0 0 1 22 14Z" style="fill:var(--cut)" stroke="none"/><path d="M24 18H86A8 8 0 0 1 94 26V102A8 8 0 0 1 86 110H24A8 8 0 0 1 16 102V26A8 8 0 0 1 24 18Z" fill="currentColor" stroke="none"/><path d="M27 33H83" fill="none" style="stroke:var(--cut)" stroke-width="8"/><path d="M29 45H55A4 4 0 0 1 59 49V71A4 4 0 0 1 55 75H29A4 4 0 0 1 25 71V49A4 4 0 0 1 29 45Z" style="fill:var(--cut)" stroke="none"/><path d="M32 49H52A3 3 0 0 1 55 52V68A3 3 0 0 1 52 71H32A3 3 0 0 1 29 68V52A3 3 0 0 1 32 49Z" style="fill:var(--new)" stroke="none"/><path d="M68 53H82M68 67H82" fill="none" style="stroke:var(--cut)" stroke-width="6"/><path d="M28 85H82M28 97H66" fill="none" style="stroke:var(--cut)" stroke-width="6"/></svg></span><span><small>التالي</small><bdi>Morning Paper</bdi><em>صحيفة يومية يكتبها وكيلك قبل أن تستيقظ، عن مواضيع تختارها.</em></span></a></nav>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

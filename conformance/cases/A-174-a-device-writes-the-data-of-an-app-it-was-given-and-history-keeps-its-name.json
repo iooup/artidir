@@ -1,0 +1,171 @@
+{
+  "id": "A-174",
+  "title": "A device writes the data of an app it was given, and history keeps its name",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#4-app-contracts",
+    "spec/api.md#2-versioning"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/tasks",
+      "main:notes"
+    ]
+  },
+  "steps": [
+    {
+      "call": "core.hello",
+      "params": {},
+      "expect": {
+        "result": {
+          "device": {
+            "name": "Kitchen phone",
+            "apps": [
+              "main:apps/tasks"
+            ],
+            "documents": false
+          }
+        },
+        "never": [
+          "main:notes"
+        ]
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "revisionOf": "apps/tasks/data/board.json"
+      },
+      "bind": {
+        "now": "result.revision"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 2, \"columns\": [] }\n",
+        "baseRevision": "$now"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/version"
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/data/archive/one.json",
+        "content": "{}"
+      },
+      "expect": {
+        "revisionOf": "apps/tasks/data/archive/one.json"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "bind": {
+        "journal": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json",
+        "content": "[]",
+        "baseRevision": "$journal"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/journal/data/entries.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/other.html",
+        "content": "x"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/tasks/other.html"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/new.md",
+        "content": "x"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "notes/new.md"
+      }
+    }
+  ]
+}

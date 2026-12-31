@@ -1,0 +1,151 @@
+{
+  "id": "A-280",
+  "title": "The core's deletes end no list: an app an agent makes then takes another name, and the folder the user gave the list to gives it again once it is an app again",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#36-lists-a-page-may-be-given",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "createApps": true,
+    "readAll": true
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:apps/room/app.html",
+        "baseRevision": "sha256:10ebc77bf71ef5952a3b9b5b527b288ada14e9aaf7410b55c859ab6f704fc56e"
+      },
+      "expect": {
+        "result": {}
+      },
+      "as": "shell"
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:apps/room/arti.json",
+        "baseRevision": "sha256:a99c280fc479f91af0b49c013bc0ae25997b0d0604f83b24d6ae1a99acc2a6fa"
+      },
+      "expect": {
+        "result": {}
+      },
+      "as": "shell"
+    },
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Room",
+        "template": "room"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/room-2"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room-2"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/room/app.html",
+        "content": "<p>room</p>\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/room/app.html"
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/room/arti.json",
+        "content": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/room/arti.json"
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    }
+  ]
+}

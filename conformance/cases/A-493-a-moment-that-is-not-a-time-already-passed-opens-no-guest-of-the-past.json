@@ -1,0 +1,60 @@
+{
+  "id": "A-493",
+  "title": "A moment that is not a time already passed opens no guest of the past",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "2999-01-01T00:00:00Z"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/at"
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "1969-12-31T23:59:59Z"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/at"
+          }
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "2999-01-01T00:00:00Z"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/at"
+          }
+        }
+      }
+    }
+  ]
+}

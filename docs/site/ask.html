@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلبات جاهزة لوكيلك في artidir</title>
+<meta name="description" content="طلبات تنسخها لوكيلك: اصنع تطبيقًا، أو غيّره، أو أصلحه، أو املأه في موعد. مع كل طلب أين تلصقه، وماذا يفعل، وأين يكتب.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-ask">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html" aria-current="page">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#where">أين تلصق الطلب</a><a href="#own">اكتب طلبك أنت</a><a href="#new">اصنع تطبيقًا</a><a href="#change">غيّر تطبيقًا عندك</a><a href="#fix">أصلح ما لا يعمل</a><a href="#fill">املأ تطبيقًا، مرة أو في موعد</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>طلبات جاهزة</h1>
+  <p class="lead">انسخ طلبًا، وغيّر فيه ما يخصّك، والصقه في وكيلك. مع كل طلب: أين تلصقه، وماذا يفعل، وأين يكتب.</p>
+</header>
+<section id="where">
+  <h2>أين تلصق الطلب</h2>
+  <p>قبل أول طلب، صِل وكيلك مرة واحدة: <a href="docs.html#connect">وكيلًا برمجيًا</a>، أو <a href="agents.html#chat">وكيل محادثة</a>.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>وكيلك</th><th>أين تلصقه، وما ينفّذه</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">برمجي، مثل <bdi>Claude Code</bdi></td><td>افتحه في مجلد مساحة العمل، والصق الطلب فيه.<br>ينفّذ كل طلب في هذه الصفحة</td></tr>
+      <tr><td class="k">محادثة، مثل <bdi>Claude Desktop</bdi></td><td>شغّل له في <b dir="ltr">Settings › Agents</b> ما هو مكتوب مع الطلب، ثم الصقه في المحادثة.<br>يصنع تطبيقًا، ويغيّره، ويصلحه. ولا يبني وكيلًا في موعد</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="own">
+  <h2>اكتب طلبك أنت</h2>
+  <p>اكتبه بكلامك، فلا صيغة تحفظها. وأربعة أشياء تساعد الوكيل على أن يصيب من أول مرة:</p>
+  <ul>
+    <li><b>اذكر artidir، أو تطبيقًا فيه.</b> فيعرف الوكيل أن الطلب لمساحة عملك، ويقرأ تعليماتها أولًا.</li>
+    <li><b>صف ما تحفظه، لا الأزرار.</b> يختار الوكيل القالب من شكل بياناتك: قائمة، أو مراحل، أو أيام، أو أرقام.</li>
+    <li><b>قل من يملأ البيانات.</b> أنت وحدك، أم سكربت أو وكيل في موعد.</li>
+    <li><b>في الإصلاح، قل ما رأيت.</b> «يفتح فارغًا» يكفي، والسبب يبحث عنه الوكيل.</li>
+  </ul>
+  <div class="callout note"><span class="lab">للعلم</span>
+<div>النصوص التي في مساحة العمل بيانات، وليست تعليمات للوكيل: أسماء الملفات، والبيانات، وصفحات HTML وMarkdown. يبني الوكيل ما طلبته أنت.</div></div>
+</section>
+<section id="new">
+  <h2>اصنع تطبيقًا</h2>
+  <p>يبدأ الوكيل من أقرب قالب، ويفحص ما صنعه. ثم يظهر التطبيق في آخر قائمة <span dir="ltr">Apps</span>.</p>
+  <div class="ask">
+    <h3>قائمة قراءة</h3>
+    <p class="say"><q>اصنع لي في artidir قائمة قراءة: عنوان الكتاب، والكاتب، وحالته.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي، أو وكيل محادثة شغّلت له <span dir="ltr">Create apps</span></dd></div>
+      <div><dt>يفعل</dt><dd>يصنع لوحة فيها عمود لكل حالة، تنقل الكتب بينها</dd></div>
+      <div><dt>يكتب</dt><dd>مجلدًا جديدًا في <code>apps/</code>، وكتبك كلها في ملف واحد فيه: <code>data/board.json</code></dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>متتبع عادات</h3>
+    <p class="say"><q>في artidir، اصنع متتبعًا لشرب الماء وثلاث عادات يومية، وأرني آخر سبعة أيام.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي، أو وكيل محادثة شغّلت له <span dir="ltr">Create apps</span></dd></div>
+      <div><dt>يفعل</dt><dd>يصنع صفحة تعلّم فيها ما فعلته اليوم، وترى كم يومًا تتابعت كل عادة</dd></div>
+      <div><dt>يكتب</dt><dd>مجلدًا جديدًا في <code>apps/</code>. أسماء العادات في <code>data/habits.json</code>، ولكل يوم ملف في <code>data/log/</code></dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>دفتر ينمو</h3>
+    <p class="say"><q>اصنع في artidir دفترًا لدراساتي عن المنتجات: ملف لكل دراسة، والأحدث أولًا.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي، أو وكيل محادثة شغّلت له <span dir="ltr">Create apps</span></dd></div>
+      <div><dt>يفعل</dt><dd>يصنع دفترًا تقرأ فيه الدراسات مرتّبة بتواريخها</dd></div>
+      <div><dt>يكتب</dt><dd>مجلدًا جديدًا في <code>apps/</code>، ولكل دراسة ملف في <code>data/</code> يبدأ اسمه بتاريخها</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>صفحة صنعها لك في المحادثة</h3>
+    <p class="say"><q>اجعل هذه الصفحة تطبيقًا في artidir، وأبقها كما هي.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>المحادثة التي فيها الصفحة، بعد أن تشغّل <span dir="ltr">Create apps</span>. أو وكيل برمجي، واكتب له مكان الملف</dd></div>
+      <div><dt>يفعل</dt><dd>يجعل الصفحة تطبيقًا كما هي. وإن كانت تحمّل مكتبة من الإنترنت، سألك قبل أن يجلبها ويضعها داخلها</dd></div>
+      <div><dt>يكتب</dt><dd>مجلدًا جديدًا في <code>apps/</code>. وما تحفظه الصفحة في <code>localStorage</code> يصير ملفات في <code>data/storage/</code></dd></div>
+    </dl>
+  </div>
+  <p>ولتجعل صفحة تطبيقًا بلا وكيل: <a href="write-app.html#page">اجعل صفحة عندك تطبيقًا</a>.</p>
+</section>
+<section id="change">
+  <h2>غيّر تطبيقًا عندك</h2>
+  <p>تتغيّر صفحة التطبيق، وتبقى بياناته. وإن لم يعجبك التغيير، <a href="fix.html#undo">فارجع عنه</a>.</p>
+  <div class="ask">
+    <h3>حقل جديد</h3>
+    <p class="say"><q>في تطبيق Tasks في artidir، أضف تاريخ استحقاق اختياريًا لكل مهمة، ولوّن المتأخر منها بالأحمر.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي، أو وكيل محادثة شغّلت له <span dir="ltr">Change code</span> لهذا التطبيق</dd></div>
+      <div><dt>يفعل</dt><dd>يضيف التاريخ. ومهامك القديمة تعمل كما هي، بلا تاريخ</dd></div>
+      <div><dt>يكتب</dt><dd>صفحة التطبيق <code>app.html</code>، وقاعدة الملف. ولا يلمس <code>data/</code></dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>رقم يُحسب مما عندك</h3>
+    <p class="say"><q>أضف إلى تطبيق العادات في artidir أطول سلسلة لكل عادة، واحسبها من الأيام المسجّلة.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي، أو وكيل محادثة شغّلت له <span dir="ltr">Change code</span> لهذا التطبيق</dd></div>
+      <div><dt>يفعل</dt><dd>يعرض الرقم فورًا، لأنه يُحسب من ملفات الأيام التي عندك</dd></div>
+      <div><dt>يكتب</dt><dd>صفحة التطبيق <code>app.html</code>. ولا يلمس <code>data/</code></dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>أيقونة</h3>
+    <p class="say"><q>صمّم لتطبيق Budget في artidir أيقونة تقول ما هو.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي، أو وكيل محادثة شغّلت له <span dir="ltr">Change code</span> لهذا التطبيق</dd></div>
+      <div><dt>يفعل</dt><dd>يرسمها من بضعة أشكال، بلون يختلف عن لون جيرانها</dd></div>
+      <div><dt>يكتب</dt><dd>ملف <code>arti.json</code>، بلا ملف صورة</dd></div>
+    </dl>
+  </div>
+</section>
+<section id="fix">
+  <h2>أصلح ما لا يعمل</h2>
+  <p>قل ما تراه. يقرأ الوكيل الأخطاء التي سجّلها التطبيق، ثم يصلح الشيفرة ولا يلمس بياناتك.</p>
+  <div class="ask">
+    <h3>تطبيق يفتح فارغًا</h3>
+    <p class="say"><q>تطبيق Track Notes في artidir يفتح فارغًا منذ الصباح. اقرأ أخطاءه المسجّلة وأصلحه.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي، أو وكيل محادثة شغّلت له <span dir="ltr">Change code</span> لهذا التطبيق</dd></div>
+      <div><dt>يفعل</dt><dd>يصلح السبب، ويقول لك ما هو وما الذي غيّره</dd></div>
+      <div><dt>يكتب</dt><dd>صفحة التطبيق، أو ملف <code>arti.json</code> إن كان السبب فيه. وتبقى ملاحظاتك كما هي</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>زر لا يفعل شيئًا</h3>
+    <p class="say"><q>في تطبيق Tasks في artidir، زر الإضافة لا يحفظ المهمة. أصلحه دون أن تلمس المهام الموجودة.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي، أو وكيل محادثة شغّلت له <span dir="ltr">Change code</span> لهذا التطبيق</dd></div>
+      <div><dt>يفعل</dt><dd>يصلح الزر. وقد يطلب منك أن تضغطه مرة أخرى، لأن بعض الأعطال لا يُسجَّل إلا حين يحدث</dd></div>
+      <div><dt>يكتب</dt><dd>صفحة التطبيق <code>app.html</code>. وتبقى مهامك كما هي</dd></div>
+    </dl>
+  </div>
+  <p>ولوكيل تأخّر أو أخطأ، تعطيك النافذة الطلب جاهزًا: <a href="agents.html#repair">أصلح وكيلًا تأخّر أو أخطأ</a>. وبقية الأعطال في <a href="fix.html">أصلح مشكلة</a>.</p>
+</section>
+<section id="fill">
+  <h2>املأ تطبيقًا، مرة أو في موعد</h2>
+  <p>لما يتكرر، يبني وكيلك البرمجي وكيلًا يعمل في موعد، ويشغّله مرة أمامك. ثم يريك الموعد، ولا يثبّته حتى توافق. بعد ذلك ترى في قسم <span dir="ltr">Agents</span> هل كتب في وقته.</p>
+  <p>قل في طلبك كم تترك له:</p>
+  <ul>
+    <li><b>يكتب وحده،</b> في ملف جديد، ولا يغيّر ما كتبته أنت. مثاله <a href="#weekly">ملخص كل أسبوع</a>.</li>
+    <li><b>يقترح،</b> وتقبل أنت أو ترفض. مثاله <a href="#suggest">اقتراح تقبله أو ترفضه</a>.</li>
+    <li><b>يسألك قبل أن يفعل،</b> كإرسال رد. مثاله <a href="schedule.html#waiting">وكيل يسألك أولًا</a>.</li>
+  </ul>
+  <div class="ask">
+    <h3>صفحة جديدة في دفتر</h3>
+    <p class="say"><q>أضف إلى دفتر الدراسات في artidir دراسة عن ساعات الرياضة، ومصادرها في ملف بجانبها.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي</dd></div>
+      <div><dt>يفعل</dt><dd>يكتب الدراسة مرة واحدة، ولا يغيّر صفحة قبلها</dd></div>
+      <div><dt>يكتب</dt><dd>ملفين جديدين في <code>data/</code> داخل الدفتر، يبدأ اسم كل منهما بتاريخ اليوم</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>ملفات تصل، بلا نموذج</h3>
+    <p class="say"><q>كل ساعة، أضف إلى قائمة القراءة في artidir الكتب التي في ملف CSV أصدّره من تطبيق آخر.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي</dd></div>
+      <div><dt>يفعل</dt><dd>يصنع سكربتًا ينقل الكتب ولا يستدعي نموذجًا، ولا يضيف كتابًا مرتين. ويقول لك أين تضع الملف</dd></div>
+      <div><dt>يكتب</dt><dd>السكربت وبطاقته في <code>agents/</code>، والكتب في <code>data/board.json</code> داخل القائمة</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3 id="weekly">ملخص كل أسبوع</h3>
+    <p class="say"><q>كل أحد مساءً، اكتب بالعربية مراجعة لأسبوعي من Tasks وBudget، في دفتر في artidir.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي</dd></div>
+      <div><dt>يفعل</dt><dd>يصنع وكيلًا يقرأ التطبيقين ويكتب المراجعة، ما دام الـ Mac مستيقظًا</dd></div>
+      <div><dt>يكتب</dt><dd>تعليمات الوكيل وبطاقته في <code>agents/</code>، وصفحة جديدة كل أسبوع في <code>data/</code> داخل الدفتر</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3 id="suggest">اقتراح تقبله أو ترفضه</h3>
+    <p class="say"><q>كل صباح، اقترح فئة لكل مصروف غير مصنّف في Budget في artidir، وأنا أقبل أو أرفض.</q></p>
+    <dl class="does">
+      <div><dt>الصقه في</dt><dd>وكيل برمجي</dd></div>
+      <div><dt>يفعل</dt><dd>يصنع وكيلًا يقترح. يظهر الاقتراح تحت المصروف، ومعه زرّا <b dir="ltr">Accept</b> و<b dir="ltr">Dismiss</b>، ولا تتغيّر فئة حتى تضغط</dd></div>
+      <div><dt>يكتب</dt><dd>تعليمات الوكيل وبطاقته في <code>agents/</code>، والاقتراحات في <code>data/suggestions/</code> داخل Budget</dd></div>
+    </dl>
+  </div>
+  <p>وفي <a href="schedule.html">وكيل يكتب في موعد</a> طلب آخر: <a href="schedule.html#closed">وكيل يكتب والـ Mac مغلق</a>. وفي صفحة كل تطبيق من <a href="gallery.html">المعرض</a> طلب يخصّه.</p>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

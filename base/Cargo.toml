@@ -1,0 +1,23 @@
+[package]
+name = "artidir-base"
+description = "artidir-base: the pure code the core and its companion programs share; it decides no authority"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Nothing of the workspace, and only what docs/dependencies.md names for it:
+# `cargo xtask check` holds both (decision 56).
+[dependencies]
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[dev-dependencies]
+proptest = { workspace = true }
+# The tests compare a float parsed back with the one written; the core has
+# this through jsonschema.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+
+[lints]
+workspace = true

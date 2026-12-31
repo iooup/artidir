@@ -1,0 +1,9 @@
+{
+  "arti": 2,
+  "name": "Control room",
+  "icon": "bell",
+  "accent": "#8a3b8f",
+  "catalog": {
+    "waiting": { "desc": "Every app's questions, on one page" }
+  }
+}

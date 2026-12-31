@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List</title>
+<style id="look">
+  /* The template's own look. `artidir scaffold --style kit` puts the house
+     style here instead; the layout below uses only these properties. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #212326);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#686c72, #9da0a6);
+    --line: light-dark(#e2dfd9, #35383c);
+    --accent: light-dark(#2f6f5e, #7fc6b1);
+    --on-accent: light-dark(#ffffff, #121416);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  h1, h2 { font-weight: 600; line-height: 1.25; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  h1 { font-size: 22px; margin-block: 0 4px; }
+  /* A list item's own `match-parent` would align right-to-left text in it
+     by the list's direction; `start` aligns each block by its own. */
+  li { text-align: start; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; min-inline-size: 0; }
+  .notice { border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  main { max-inline-size: 36rem; }
+  #items { list-style: none; padding: 0; margin-block: 16px; }
+  #items li { display: flex; align-items: center; gap: 10px; padding-block: 6px; border-block-end: 1px solid var(--line); }
+  #items li span { flex: 1; overflow-wrap: anywhere; }
+  #items li.done span { color: var(--muted); text-decoration: line-through; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">List</h1>
+  <p id="left" class="muted"></p>
+  <div class="row">
+    <input id="text" dir="auto" autocomplete="off" placeholder="Add an item" aria-label="New item">
+    <button id="add" type="button" class="primary">Add</button>
+  </div>
+  <ul id="items"></ul>
+  <button id="clear" type="button" hidden>Clear done</button>
+</main>
+<p id="choice" class="notice" hidden>
+  <span id="what">This changed elsewhere.</span>
+  <button id="theirs" type="button">Show theirs</button>
+  <button id="mine" type="button">Keep mine</button>
+</p>
+<p id="status" class="muted" role="status"></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const dateOf = (d) =>
+    d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => dateOf(new Date());
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const onEnter = (input, act) => input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); act(); }
+  });
+
+  // The app is called what its manifest says, so a renamed copy says so.
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+  const FILE = "data/items.json";
+  const EMPTY = () => ({ version: 1, items: [] });
+  let state = EMPTY();
+
+  function render() {
+    $("items").replaceChildren(...state.items.map((item) => {
+      const row = make("li", item.done ? "done" : "");
+      const box = make("input");
+      box.type = "checkbox";
+      box.checked = item.done;
+      box.setAttribute("aria-label", item.text);
+      box.addEventListener("change", () => change(() => { item.done = box.checked; }));
+      const text = make("span", "", item.text);
+      text.dir = "auto";
+      const remove = make("button", "quiet", "×");
+      remove.type = "button";
+      remove.setAttribute("aria-label", "Remove " + item.text);
+      remove.addEventListener("click", () => change(() => { state.items = state.items.filter((i) => i !== item); }));
+      row.append(box, text, remove);
+      return row;
+    }));
+    const left = state.items.filter((item) => !item.done).length;
+    $("left").textContent = state.items.length ? left + " of " + state.items.length + " left" : "Nothing here yet.";
+    $("clear").hidden = !state.items.some((item) => item.done);
+  }
+
+  let ready = false;
+  // Whether what is on screen is not in its file yet.
+  let unsaved = false;
+  function setUnsaved(on) { unsaved = on; artidir.setDirty(on); }
+
+  async function load() {
+    try {
+      const { content } = await artidir.read(FILE);
+      state = content;
+    } catch (error) {
+      if (error.reason !== "not_found") { fail("Could not read " + FILE + " (" + error.reason + ")."); return; }
+      state = EMPTY();
+    }
+    ready = true;
+    $("choice").hidden = true;
+    say("");
+    render();
+  }
+
+  // What the app's icon is drawn from (`tile` in arti.json): a square for each
+  // of the last 16 items, lit once it is done.
+  const values = () => state.items.slice(-16).map((item) => (item.done ? 1 : null));
+
+  // Saves what is on screen; an error keeps it there, never called saved.
+  async function save() {
+    setUnsaved(true);
+    try {
+      await artidir.save(FILE, { ...state, values: values() });
+      setUnsaved(false);
+      say("");
+      return true;
+    } catch (error) {
+      if (error.reason === "conflict") $("choice").hidden = false;
+      else fail("Not saved (" + error.reason + ").");
+      return false;
+    }
+  }
+
+  function change(act) {
+    act();
+    render();
+    return save();
+  }
+
+  $("theirs").addEventListener("click", () => { setUnsaved(false); load(); });
+  $("mine").addEventListener("click", async () => {
+    const mine = state;
+    await artidir.read(FILE).catch(() => {});
+    state = mine;
+    $("choice").hidden = true;
+    save();
+  });
+  artidir.onStale((changed) => { if (changed === FILE) $("choice").hidden = false; });
+  // The page is about to end: what is typed and not added yet is added, and
+  // a save that failed is tried again.
+  artidir.onTeardown(() => {
+    if (!ready) return;
+    if ($("text").value.trim()) return add();
+    if (unsaved) return save();
+  });
+
+  async function takeInbox() {
+    if (!ready) return;
+    let found;
+    try { found = await artidir.list("data/inbox/*"); } catch (error) { return; }
+    const files = found.entries.filter((entry) => entry.kind === "file");
+    const lines = [];
+    const taken = [];
+    for (const entry of files) {
+      try {
+        const { content } = await artidir.read(entry.file);
+        const text = typeof content === "string" ? content : JSON.stringify(content);
+        for (const line of text.split(/\r?\n/)) {
+          const words = line.replace(/^\s*[-*]\s*(\[[ xX]\]\s*)?/, "").trim();
+          if (words) lines.push(words);
+        }
+        taken.push(entry.file);
+      } catch (error) {
+        // A file that cannot be read stays in the inbox.
+      }
+    }
+    if (!taken.length) return;
+    if (await capture(lines)) {
+      for (const file of taken) await artidir.remove(file).catch(() => {});
+    }
+  }
+
+  // Each line of an inbox file is an item.
+  async function capture(lines) {
+    for (const text of lines) state.items.push({ id: newId(), text, done: false });
+    render();
+    return save();
+  }
+
+  function add() {
+    const text = $("text").value.trim();
+    if (!text) return;
+    $("text").value = "";
+    return change(() => state.items.push({ id: newId(), text, done: false }));
+  }
+  $("add").addEventListener("click", add);
+  onEnter($("text"), add);
+  $("clear").addEventListener("click", () => change(() => { state.items = state.items.filter((i) => !i.done); }));
+  artidir.onChange((changed) => {
+    if (changed === FILE) load();
+    else if (changed === "data" || changed.startsWith("data/inbox")) takeInbox();
+  });
+  load().then(takeInbox);
+</script>
+</body>
+</html>

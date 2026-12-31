@@ -1,0 +1,96 @@
+{
+  "id": "C-072",
+  "title": "An agent reads, word for word, what a device sent to an app it fills, and history names the device",
+  "level": "C",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/mcp.md#3-tools",
+    "spec/format.md#38-what-an-app-takes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "apps": [
+      "main:apps/desk"
+    ],
+    "allowWrite": [
+      "main:apps/desk"
+    ],
+    "device": {
+      "name": "Kitchen phone",
+      "writes": [
+        "main:apps/desk"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "call": "inbox.send",
+      "as": "device",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "Call the plumber\r\n\tbefore Friday — قبل الجمعة\n"
+      },
+      "bind": {
+        "ref": "ref"
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "$ref"
+      },
+      "expect": {
+        "result": {
+          "content": "Call the plumber\r\n\tbefore Friday — قبل الجمعة\n",
+          "encoding": "utf8"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "$ref"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "create",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

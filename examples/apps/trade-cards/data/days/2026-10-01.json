@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "date": "2026-10-01",
+  "trades": [
+    {
+      "id": "20261001-1",
+      "kind": "trade",
+      "symbol": "MES",
+      "side": "long",
+      "time": "14:05",
+      "setup": "vwap",
+      "entry": 6040.5,
+      "stop": 6035.5,
+      "target": 6050.5,
+      "exit": 6048,
+      "qty": 2,
+      "plan": true,
+      "grade": "A",
+      "notes": "Why: back above the day’s average price, with the range behind it.\nLesson: the plan was enough. Nothing to add.",
+      "tags": [
+        "afternoon"
+      ],
+      "shots": [
+        "shots/2026-10-01-14.09.27.webp"
+      ],
+      "createdAt": "2026-10-01T21:01:00.000Z",
+      "updatedAt": "2026-10-01T21:01:00.000Z"
+    },
+    {
+      "id": "20261001-2",
+      "kind": "trade",
+      "symbol": "MES",
+      "side": "long",
+      "time": "15:20",
+      "setup": "pullback",
+      "entry": 6052,
+      "stop": 6047,
+      "target": 6062,
+      "exit": 6050.25,
+      "qty": 1,
+      "plan": true,
+      "notes": "Closed before the bell with the trade going nowhere.",
+      "createdAt": "2026-10-01T21:02:00.000Z",
+      "updatedAt": "2026-10-01T21:02:00.000Z"
+    }
+  ]
+}

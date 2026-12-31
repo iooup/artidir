@@ -1,0 +1,29 @@
+{
+  "id": "A-106",
+  "title": "An atomic replace by another program is seen through the folder",
+  "level": "A",
+  "spec": ["spec/events.md#1-what-is-watched"],
+  "fixture": "basic",
+  "principal": { "kind": "shell" },
+  "steps": [
+    {
+      "call": "watch.subscribe",
+      "params": { "refs": ["main:notes/hello.md"] },
+      "bind": { "sub": "result.subscription" }
+    },
+    { "act": { "write": { "rel": "notes/.hello.md.swp", "text": "saved by an editor\n" } } },
+    { "act": { "rename": { "from": "notes/.hello.md.swp", "to": "notes/hello.md" } } },
+    {
+      "await": {
+        "notifications": [
+          { "method": "watch.invalidated", "params": { "subscription": "$sub", "generation": 1, "refs": ["main:notes/hello.md"], "reason": "external" } }
+        ]
+      }
+    },
+    {
+      "call": "file.read",
+      "params": { "ref": "main:notes/hello.md" },
+      "expect": { "result": { "content": "saved by an editor\n" } }
+    }
+  ]
+}

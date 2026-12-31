@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "month": "2026-08",
+  "entries": [
+    {"id": "2608-01", "date": "2026-08-01", "payee": "Rent — August", "amount": 3300, "category": "home"},
+    {"id": "2608-02", "date": "2026-08-01", "payee": "Salary", "amount": 16500, "kind": "income"},
+    {"id": "2608-03", "date": "2026-08-03", "payee": "Hypermarket — weekly shop", "amount": 702.1, "category": "groceries", "source": "import"},
+    {"id": "2608-04", "date": "2026-08-06", "payee": "Electricity bill", "amount": 655.3, "category": "home", "source": "import", "note": "The air conditioning, all month"},
+    {"id": "2608-05", "date": "2026-08-08", "payee": "Internet and phone", "amount": 399, "category": "home"},
+    {"id": "2608-06", "date": "2026-08-10", "payee": "Hypermarket — weekly shop", "amount": 588.45, "category": "groceries", "source": "import"},
+    {"id": "2608-07", "date": "2026-08-12", "payee": "Fuel station", "amount": 120, "category": "transport", "source": "import"},
+    {"id": "2608-08", "date": "2026-08-14", "payee": "Abha — hotel, three nights", "amount": 1450, "category": "fun"},
+    {"id": "2608-09", "date": "2026-08-15", "payee": "مطعم", "amount": 240, "category": "dining", "source": "import"},
+    {"id": "2608-10", "date": "2026-08-18", "payee": "Hypermarket — weekly shop", "amount": 640.2, "category": "groceries", "source": "import"},
+    {"id": "2608-11", "date": "2026-08-20", "payee": "Fuel station", "amount": 135, "category": "transport", "source": "import"},
+    {"id": "2608-12", "date": "2026-08-22", "payee": "Pharmacy", "amount": 48, "category": "health", "source": "import"},
+    {"id": "2608-13", "date": "2026-08-25", "payee": "Cafe", "amount": 92, "category": "dining", "source": "import"},
+    {"id": "2608-14", "date": "2026-08-28", "payee": "صدقة", "amount": 250, "category": "giving"},
+    {"id": "2608-15", "date": "2026-08-30", "payee": "Hypermarket — weekly shop", "amount": 455, "category": "groceries", "source": "import"}
+  ]
+}

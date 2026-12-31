@@ -1,0 +1,124 @@
+{
+  "id": "A-205",
+  "title": "A waiting file that is too large, not JSON, or not its shape is listed with its state and nothing that waits",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/limits.md"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/big/app.html",
+        "text": "<p>big</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/big/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Big\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "generate": {
+        "rel": "apps/big/data/waiting.json",
+        "size": 1048577
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/broke/app.html",
+        "text": "<p>broke</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/broke/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Broke\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/broke/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/odd/app.html",
+        "text": "<p>odd</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/odd/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Odd\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/odd/data/waiting.json",
+        "text": "{\"version\": 2, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/big",
+              "items": [],
+              "waiting": {
+                "state": "too_large"
+              }
+            },
+            {
+              "app": "main:apps/broke",
+              "items": [],
+              "waiting": {
+                "state": "invalid_json"
+              }
+            },
+            {
+              "app": "main:apps/odd",
+              "items": [],
+              "waiting": {
+                "state": "schema_mismatch",
+                "revision": "sha256:9ea4b7f73afd0de77225542f34068473c508e8f34432a40c69d00b8332ce1dbd"
+              }
+            }
+          ]
+        },
+        "never": [
+          "run-42"
+        ]
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/odd",
+        "item": "run-42",
+        "digest": "sha256:9f2c",
+        "allow": true
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "ref": "main:apps/odd/data/waiting.json"
+          }
+        },
+        "fileAbsent": "apps/odd/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    }
+  ]
+}

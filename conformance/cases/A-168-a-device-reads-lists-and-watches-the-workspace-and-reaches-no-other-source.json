@@ -1,0 +1,158 @@
+{
+  "id": "A-168",
+  "title": "A device reads, lists, and watches the workspace, and reaches no other source",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/api.md#1-transport-neutral-envelope"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "other": "basic"
+  },
+  "principal": {
+    "kind": "device"
+  },
+  "steps": [
+    {
+      "call": "source.list",
+      "params": {},
+      "expect": {
+        "result": {
+          "sources": [
+            {
+              "id": "main",
+              "kind": "main"
+            }
+          ]
+        },
+        "never": [
+          "\"other\""
+        ]
+      }
+    },
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/tasks"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:notes"
+      },
+      "expect": {
+        "entriesInclude": [
+          "notes/hello.md"
+        ]
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "content": "hello\n"
+        },
+        "revisionOf": "notes/hello.md"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "other:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "other:notes"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "refs": [
+          "other:notes/hello.md"
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "refs": [
+          "main:notes/hello.md"
+        ]
+      },
+      "bind": {
+        "sub": "result.subscription"
+      },
+      "expect": {
+        "result": {
+          "generation": 0
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "notes/hello.md",
+          "text": "changed on the Mac\n"
+        }
+      }
+    },
+    {
+      "await": {
+        "notifications": [
+          {
+            "method": "watch.invalidated",
+            "params": {
+              "subscription": "$sub",
+              "generation": 1,
+              "refs": [
+                "main:notes/hello.md"
+              ],
+              "reason": "external"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "content": "changed on the Mac\n"
+        }
+      }
+    }
+  ]
+}

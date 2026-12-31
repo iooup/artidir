@@ -1,0 +1,88 @@
+{
+  "id": "A-483",
+  "title": "A listing of the past leaves out the files made since",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json",
+        "content": "{}"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks/data/new.json"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "glob": "data/**"
+        }
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "file": "data/board.json"
+            }
+          ]
+        },
+        "never": [
+          "new.json"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read_many",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "glob": "data/*"
+        }
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "file": "data/board.json",
+              "revision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee"
+            }
+          ]
+        },
+        "never": [
+          "new.json"
+        ]
+      }
+    }
+  ]
+}

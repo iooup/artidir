@@ -1,0 +1,139 @@
+{
+  "id": "A-463",
+  "title": "artifact.inspect gives an app's inbox as the core reads it, with txt for an extension it does not name, and leaves it out on a folder, where it is inert",
+  "level": "A",
+  "spec": [
+    "spec/format.md#38-what-an-app-takes",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words.\\nOne a line.\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<p>plain</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Plain\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/app.html",
+        "text": "<p>lost</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Lost\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bare/app.html",
+        "text": "<p>bare</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bare/arti.json",
+        "text": "{\"arti\": 2, \"inbox\": {\"folder\": \"inbox\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "shelf/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Shelf\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"md\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/bare"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "valid",
+            "normalized": {
+              "inbox": {
+                "folder": "inbox",
+                "ext": "txt"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "manifest": {
+            "normalized": {
+              "inbox": {
+                "folder": "inbox",
+                "ext": "txt",
+                "desc": "A task, in a few words.\nOne a line."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:shelf"
+      },
+      "expect": {
+        "result": {
+          "kind": "folder",
+          "manifest": {
+            "state": "valid"
+          }
+        },
+        "never": [
+          "\"inbox\""
+        ]
+      }
+    }
+  ]
+}

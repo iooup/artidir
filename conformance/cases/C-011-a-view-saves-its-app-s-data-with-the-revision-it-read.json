@@ -1,0 +1,135 @@
+{
+  "id": "C-011",
+  "title": "A view saves its app's data with the revision it read, and a stale save changes nothing",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      },
+      "expect": {
+        "result": {
+          "content": {
+            "version": 1,
+            "columns": []
+          }
+        }
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "next",
+              "title": "Next"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "file": "data/board.json"
+        },
+        "text": "main:apps/tasks data/board.json: "
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": []
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": []
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "exists"
+        }
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            "Next"
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/columns/0"
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "app.html",
+        "text": "<p>",
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/tasks/app.html"
+      }
+    }
+  ]
+}

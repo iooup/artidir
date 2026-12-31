@@ -1,0 +1,87 @@
+/* An example app's own page: the app beside its files, and the requests. */
+body{background:radial-gradient(60rem 26rem at 50% -4rem,#8bb8fa17,#0000) no-repeat,radial-gradient(#ffffff12 1px,#0000 1.4px) 0 0/30px 30px,var(--bg)}
+.app-h{display:grid;gap:18px;padding-block:clamp(14px,2vw,26px) clamp(20px,2.4vw,30px)}
+.crumb{display:flex;gap:8px;font-size:15px;color:var(--tx3)}
+.crumb a{color:var(--tx2)}.crumb a:hover{color:var(--acc)}
+.app-t{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;align-items:center}
+.app-t h1{font-size:clamp(28px,3.6vw,42px);line-height:1.2}
+.app-t>div{display:grid;justify-items:start;gap:2px}
+.app-t small{font:14px/1.6 var(--mono);color:var(--tx3)}
+.app-t .lead{grid-column:1/-1}
+.app-t :is(.acts,.ship){order:1;grid-column:1/-1;justify-self:start}
+.ship{font-size:15px;line-height:1.7;color:var(--tx3)}
+.has{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;background:var(--win);overflow:hidden}
+.has>div{padding:12px 18px;box-shadow:0 0 0 .5px var(--line)}
+.has dt{font-size:14px;color:var(--tx3)}
+.has dd{font-size:16px;line-height:1.6}
+
+.bench{--app:clamp(290px,50dvh,470px);--disk:clamp(210px,33dvh,310px);margin-bottom:clamp(40px,5vw,64px);border:1px solid var(--line2);border-radius:20px;background:var(--win);overflow:hidden}
+.bench-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.bench-bar .segs{padding:3px;background:var(--win);margin-inline-end:auto}
+.bench-bar .segs button{min-height:34px;padding-inline:14px;font-size:15px}
+.bench-bar .act{min-height:40px;padding-inline:14px;font-size:15px;background:var(--win)}
+.bench-bar .act.on{border-color:var(--acc);background:var(--acc);color:var(--on);font-weight:500}
+.bench-bar .act.on:hover:not(:disabled){background:#a9cbfc}
+.bench-s{padding:8px 16px;border-bottom:1px solid var(--line);background:var(--card);font-size:15px;line-height:1.6}
+.bench-s:empty{display:none}
+.bench-b{display:grid;grid-template:var(--app) var(--disk)/minmax(0,1fr)}
+.stage{position:relative;display:grid;min-width:0;overflow:hidden;background:#1e1e1e}
+.screen{position:relative;width:100%;height:100%;overflow:hidden}
+[data-at="phone"] .stage{place-content:center;background:var(--ink)}
+[data-at="phone"] .screen{width:406px;height:820px;border:8px solid #2b2f36;border-radius:52px;outline:1px solid #ffffff2e;background:#1e1e1e;transform:scale(var(--k,1))}
+.disk{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);min-width:0;min-height:0;border-top:1px solid var(--line2)}
+.disk .files{position:relative;display:flex;gap:4px;overflow-x:auto;padding:6px 8px;border-bottom:1px solid var(--line)}
+.disk .row{flex:none;width:auto;min-height:38px;padding:3px 12px;font-size:14px;white-space:nowrap}
+.disk .files>b{display:none}
+.disk .row small{margin-inline-start:8px;font-family:var(--body)}
+.disk .files>div{display:contents}
+.peek{padding:0;min-width:0;min-height:0}
+.peek>.of{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;padding:9px 16px 0;font:14px/1.7 var(--mono)}
+.of [data-path]{overflow-wrap:anywhere}.of [data-rev]{color:var(--tx3);font-size:13px}
+.peek>.holds{padding:0 16px 8px;font-size:15px;line-height:1.65;color:var(--tx2)}
+.peek .code{position:relative;min-height:0;margin:0;padding:6px 0}
+.peek .lines{font-size:13px;line-height:1.85}
+.bench-f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;padding:9px 16px;border-top:1px solid var(--line);font-size:15px}
+.bench-f p{color:var(--tx3);font-size:14.5px}
+
+.r-asks{display:grid;gap:16px;border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2vw,22px);background:var(--win)}
+.r-ask{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-height:112px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--ink)}
+.r-ask q{quotes:none;font-size:17px;line-height:1.9;overflow-wrap:anywhere}
+.r-ask .act{flex:none}
+
+.beside{display:grid;gap:18px;padding-block:32px clamp(44px,6vw,76px);border-top:1px solid var(--line)}
+.beside a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--win);text-decoration:none}
+.beside a:hover{border-color:var(--acc)}.beside a:hover .ic{filter:brightness(1.15)}
+.beside span:not(.ic){display:grid;line-height:1.6}
+.beside bdi{justify-self:start}
+.beside small{font-size:14px;color:var(--tx3)}
+.beside em{font-style:normal;font-size:15px;color:var(--tx2)}
+
+@media(max-width:619px){
+  .bench-bar .segs{display:none}
+  .bench-bar .act{flex:1 1 auto;justify-content:center;padding-inline:9px;font-size:14.5px;white-space:nowrap}
+  .r-ask{display:grid}.r-ask .act{justify-self:start}
+}
+/* side by side, and stacked where a Mac's app has no room beside its files */
+@media(min-width:620px){
+  .has{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .app-t{grid-template-columns:auto minmax(0,1fr) auto}
+  .app-t .acts{order:0;grid-column:auto}
+  .bench{--app:clamp(500px,76dvh,720px)}
+  .bench-b{grid-template:var(--app)/minmax(0,1fr) minmax(0,392px)}
+  .bench[data-at="phone"] .bench-b{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .disk{border-top:0;border-inline-start:1px solid var(--line2)}
+  .disk .files,.disk .files>div{display:grid;gap:1px}
+  .disk .files{align-content:start;overflow:auto;max-height:310px;padding:8px}
+  .disk .files>b{display:block;padding:6px 12px 2px;font-size:13px;font-weight:400;color:var(--tx3);text-align:right}
+  html[dir="ltr"] .disk .files>b{text-align:left}
+  .disk .row{width:100%;min-height:33px}
+  .disk .row small{display:block;margin-inline-start:auto;font-family:var(--body)}
+  .beside{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:620px) and (max-width:999px){
+  .bench:not([data-at="phone"]){--app:clamp(290px,50dvh,470px)}
+  .bench:not([data-at="phone"]) .bench-b{grid-template:var(--app) var(--disk)/minmax(0,1fr)}
+  .bench:not([data-at="phone"]) .disk{grid-template:minmax(0,1fr)/252px minmax(0,1fr);border-top:1px solid var(--line2);border-inline-start:0}
+  .bench:not([data-at="phone"]) .files{max-height:none;border-bottom:0;border-inline-end:1px solid var(--line)}
+}

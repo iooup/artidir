@@ -1,0 +1,81 @@
+{
+  "id": "A-135",
+  "title": "An agent that wrote within its expect is on time, and one that did not is late",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#31-agent-cards"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/fresh/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Fresh\", \"agent\": {\"fills\": [\"main:apps/journal/data\"], \"expect\": \"P1D\", \"where\": \"cloud\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/data/today.md",
+        "text": "written now\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/stale/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Stale\", \"agent\": {\"fills\": [\"main:notes/hello.md\"], \"expect\": \"PT1H\"}}\n"
+      }
+    },
+    {
+      "touch": {
+        "rel": "notes/hello.md",
+        "modified": "2020-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "truncated": false,
+          "agents": [
+            {
+              "ref": "main:agents/fresh",
+              "name": "Fresh",
+              "expect": "P1D",
+              "where": "cloud",
+              "state": "on_time",
+              "fills": [
+                {
+                  "ref": "main:apps/journal/data",
+                  "readable": true,
+                  "app": "main:apps/journal",
+                  "file": "main:apps/journal/data/today.md",
+                  "data": "valid"
+                }
+              ]
+            },
+            {
+              "ref": "main:agents/stale",
+              "state": "late",
+              "lastWrite": "2020-01-01T00:00:00Z",
+              "fills": [
+                {
+                  "ref": "main:notes/hello.md",
+                  "readable": true,
+                  "file": "main:notes/hello.md",
+                  "modified": "2020-01-01T00:00:00Z"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

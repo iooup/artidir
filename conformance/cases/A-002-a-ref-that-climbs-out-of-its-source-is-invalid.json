@@ -1,0 +1,26 @@
+{
+  "id": "A-002",
+  "title": "A Ref that climbs out of its source is invalid",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#2-refs",
+    "spec/format.md#5-portable-relative-paths"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:../outside.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    }
+  ]
+}

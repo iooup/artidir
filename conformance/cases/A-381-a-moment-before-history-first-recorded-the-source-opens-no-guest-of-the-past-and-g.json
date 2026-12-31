@@ -1,0 +1,121 @@
+{
+  "id": "A-381",
+  "title": "A moment before history first recorded the source opens no guest of the past and gives no state, before or after that first record",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "2001-01-01T00:00:00Z"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "detail": "gone"
+          }
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "2001-01-01T00:00:00Z"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "detail": "gone"
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "before"
+        }
+      }
+    },
+    {
+      "call": "app.entry",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "$at"
+      },
+      "expect": {
+        "result": {
+          "past": {
+            "at": "$at"
+          }
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "$at"
+      },
+      "expect": {
+        "result": {
+          "writable": false
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "$before"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "detail": "gone"
+          }
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "$before"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "detail": "gone"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "A-074",
+  "title": "The shell grants and revokes consent to an app's hosts, and the contract says which",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"api.example.com\"] }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.revoke",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "required"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

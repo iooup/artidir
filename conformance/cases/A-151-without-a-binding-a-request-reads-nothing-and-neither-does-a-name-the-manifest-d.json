@@ -1,0 +1,159 @@
+{
+  "id": "A-151",
+  "title": "Without a binding a request reads nothing, and neither does a name the manifest does not ask for",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/capabilities.md#2-check"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {\"desc\": \"The labs to show on one page\", \"suggest\": \"main:apps\"}, \"notes\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "notes": "main:notes"
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "tasks/data/board.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read_many",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "files": [
+            "tasks/data/board.json"
+          ]
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "other",
+          "file": "tasks/data/board.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "../tasks/data/board.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "notes",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "notes",
+          "file": "hello.md",
+          "encoding": "utf8",
+          "content": "hello\n"
+        }
+      }
+    }
+  ]
+}

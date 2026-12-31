@@ -1,0 +1,180 @@
+{
+  "id": "A-070",
+  "title": "The shell's state keeps pins, recents, seen times, and the rail's layout, changed only with its revision",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#6-preferences-and-machine-state"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "state.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "state": {
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "pins": [
+            "main:apps/notes"
+          ],
+          "recents": [
+            "main:apps/tasks",
+            "main:notes/hello.md"
+          ],
+          "seen": [
+            {
+              "ref": "main:apps/notes",
+              "at": "2026-11-04T10:00:00Z"
+            }
+          ],
+          "layout": [
+            {
+              "ref": "main:apps/tasks"
+            },
+            {
+              "group": "Work",
+              "apps": [
+                "main:apps/notes",
+                "main:apps/journal"
+              ]
+            }
+          ]
+        },
+        "baseRevision": null
+      },
+      "bind": {
+        "rev": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "state": {
+            "pins": [
+              "main:apps/notes"
+            ],
+            "seen": [
+              {
+                "ref": "main:apps/notes",
+                "at": "2026-11-04T10:00:00Z"
+              }
+            ],
+            "layout": [
+              {
+                "ref": "main:apps/tasks"
+              },
+              {
+                "group": "Work",
+                "apps": [
+                  "main:apps/notes",
+                  "main:apps/journal"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "state.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "state": {
+            "version": 1,
+            "pins": [
+              "main:apps/notes"
+            ],
+            "recents": [
+              "main:apps/tasks",
+              "main:notes/hello.md"
+            ],
+            "seen": [
+              {
+                "ref": "main:apps/notes",
+                "at": "2026-11-04T10:00:00Z"
+              }
+            ],
+            "layout": [
+              {
+                "ref": "main:apps/tasks"
+              },
+              {
+                "group": "Work",
+                "apps": [
+                  "main:apps/notes",
+                  "main:apps/journal"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "pins": [
+            "main:../up"
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "seen": [
+            {
+              "ref": "main:apps/notes",
+              "at": "yesterday"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/state/seen/0/at"
+          }
+        }
+      }
+    }
+  ]
+}

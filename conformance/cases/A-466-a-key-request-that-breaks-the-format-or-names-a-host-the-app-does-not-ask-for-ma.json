@@ -1,0 +1,290 @@
+{
+  "id": "A-466",
+  "title": "A key request that breaks the format, or names a host the app does not ask for, makes the manifest ignored",
+  "level": "A",
+  "spec": [
+    "spec/format.md#39-keys",
+    "spec/format.md#7-validation"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/bad-host/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-host/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"k\": { \"host\": \"b.example\" } } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-none/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-none/arti.json",
+        "text": "{ \"arti\": 2, \"keys\": { \"k\": { \"host\": \"a.example\" } } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-missing/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-missing/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"k\": { \"desc\": \"no host\" } } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-scheme/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-scheme/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"k\": { \"host\": \"https://a.example\" } } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-name/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-name/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"Summaries\": { \"host\": \"a.example\" } } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-request/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-request/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"k\": \"a.example\" } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-twice/app.html",
+        "text": "<p>x</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/bad-twice/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"k\": { \"host\": \"a.example\" }, \"k\": { \"host\": \"a.example\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/bad-host"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid"
+              }
+            ]
+          },
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        },
+        "never": [
+          "\"keys\":"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/bad-none"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid"
+              }
+            ]
+          },
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        },
+        "never": [
+          "\"keys\":"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/bad-missing"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid"
+              }
+            ]
+          },
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        },
+        "never": [
+          "\"keys\":"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/bad-scheme"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid"
+              }
+            ]
+          },
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        },
+        "never": [
+          "\"keys\":"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/bad-name"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid"
+              }
+            ]
+          },
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        },
+        "never": [
+          "\"keys\":"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/bad-request"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid"
+              }
+            ]
+          },
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        },
+        "never": [
+          "\"keys\":"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/bad-twice"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "manifest_json_invalid"
+              }
+            ]
+          },
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        },
+        "never": [
+          "\"keys\":"
+        ]
+      }
+    }
+  ]
+}

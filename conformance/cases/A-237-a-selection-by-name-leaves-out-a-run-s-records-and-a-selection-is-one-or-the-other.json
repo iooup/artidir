@@ -1,0 +1,165 @@
+{
+  "id": "A-237",
+  "title": "A selection by name leaves out the records that name a run, and a selection is a run or a writer from a moment, not both",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "allowWrite": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "by": "lab",
+    "run": "night-7"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "by": "lab",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": []
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "run": "night-7"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {},
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "run": "night-7",
+        "by": "lab",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "night-7",
+        "until": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "by": "lab"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "Night 7"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "night-7",
+        "refs": []
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n"
+        }
+      }
+    }
+  ]
+}

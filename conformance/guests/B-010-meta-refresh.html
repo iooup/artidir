@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 1;
+const waiting = new Map();
+addEventListener("message", (e) => {
+  if (e.source !== parent || !e.data || !waiting.has(e.data.id)) return;
+  waiting.get(e.data.id)(e.data);
+  waiting.delete(e.data.id);
+});
+const request = (method, params, extra) => new Promise((resolve) => {
+  const id = "b" + next++;
+  waiting.set(id, resolve);
+  parent.postMessage(Object.assign({ jsonrpc: "2.0", id, method, params }, extra || {}), "*");
+});
+const call = (name, args, extra) => request("tools/call", { name, arguments: args }, extra);
+const reason = (reply) => reply.error ? "error " + reply.error.code
+  : reply.result && reply.result.isError ? reply.result.structuredContent.reason : "ok";
+const app = "{{app}}";
+const H = "http://127.0.0.1:{{http}}";
+(async () => {
+  R("started", "yes");
+  await settle(100);
+  const m = document.createElement('meta'); m.httpEquiv = 'refresh'; m.content = '0;url=' + H + '/refresh'; document.head.append(m);
+  await settle(1500);
+  R("stayed", "yes");
+  done();
+})();
+</script>
+</body></html>

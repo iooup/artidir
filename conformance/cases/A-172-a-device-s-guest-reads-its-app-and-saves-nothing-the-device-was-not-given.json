@@ -1,0 +1,63 @@
+{
+  "id": "A-172",
+  "title": "A device's guest reads its app and saves nothing the device was not given",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "device": {}
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [] }",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json",
+        "content": "{}"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/tasks/data/new.json"
+      }
+    }
+  ]
+}

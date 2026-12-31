@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "20261219t101600-b7c2",
+      "status": "pending",
+      "at": "2026-12-19T10:16:01+03:00"
+    },
+    {
+      "id": "20261219t101500-k3f9",
+      "status": "done",
+      "at": "2026-12-19T10:15:04+03:00",
+      "note": "12 passed",
+      "by": "desk-worker"
+    },
+    {
+      "id": "20261219t090000-a1d0",
+      "status": "unknown",
+      "at": "2026-12-19T09:00:30+03:00",
+      "note": "Stopped while it ran"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "C-006",
+  "title": "An agent changes an app's code, never its data, and sees its check issues",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowCode": [
+      "main:apps/journal"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:apps/journal/app.html"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_update_app",
+      "arguments": {
+        "app": "main:apps/journal",
+        "text": "<!doctype html><script>indexedDB.open('x')</script>",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "issues": [
+            {
+              "code": "uses_web_storage",
+              "severity": "warning"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/journal/app.html",
+          "text": "<!doctype html><script>indexedDB.open('x')</script>"
+        }
+      }
+    },
+    {
+      "tool": "arti_update_app",
+      "arguments": {
+        "app": "main:apps/journal",
+        "text": "<p>stale</p>",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        }
+      }
+    },
+    {
+      "tool": "arti_update_app",
+      "arguments": {
+        "app": "main:apps/journal",
+        "file": "data/entries.json",
+        "text": "[1]",
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/journal/data/entries.json"
+      }
+    },
+    {
+      "tool": "arti_check",
+      "arguments": {
+        "ref": "main:apps/journal"
+      },
+      "expect": {
+        "result": {
+          "results": [
+            {
+              "root": "main:apps/journal",
+              "artifacts": [
+                {
+                  "rel": ".",
+                  "issues": [
+                    {
+                      "code": "uses_web_storage"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

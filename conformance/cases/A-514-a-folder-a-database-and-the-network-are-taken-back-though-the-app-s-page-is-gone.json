@@ -1,0 +1,235 @@
+{
+  "id": "A-514",
+  "title": "A folder, a database, and the network are taken back though the app's page is gone, at once for a guest that is open, and the answer then carries no contract",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"network\": [\"a.example\"], \"folders\": {\"notes\": {\"desc\": \"Notes to tag\", \"write\": true}}, \"databases\": {\"ledger\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "lab/a.md",
+        "text": "a\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "lab/ledger.db",
+        "text": "SQLite format 3\u0000 and pages\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "notes": {
+        "folder": "main:lab",
+        "write": true
+      }
+    },
+    "databases": {
+      "ledger": "main:lab/ledger.db"
+    }
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            },
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted",
+                "write": "granted"
+              }
+            ],
+            "databases": [
+              {
+                "name": "ledger",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/desk/app.html"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "a.md"
+        }
+      },
+      "expect": {
+        "result": {
+          "content": "a\n"
+        }
+      }
+    },
+    {
+      "call": "consent.unbind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "notes"
+      },
+      "expect": {
+        "result": {},
+        "never": [
+          "\"contract\""
+        ]
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.unbindDatabase",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "ledger"
+      },
+      "expect": {
+        "result": {},
+        "never": [
+          "\"contract\""
+        ]
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.revoke",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {},
+        "never": [
+          "\"contract\""
+        ]
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "a.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "one.md",
+          "text": "x\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "lab/one.md"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_query",
+        "arguments": {
+          "app": "main:apps/desk",
+          "database": "ledger",
+          "sql": "select 1"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/app.html",
+          "text": "<p>desk</p>\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "required"
+            },
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "required",
+                "write": "required"
+              }
+            ],
+            "databases": [
+              {
+                "name": "ledger",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "main:lab"
+        ]
+      },
+      "as": "shell"
+    }
+  ]
+}

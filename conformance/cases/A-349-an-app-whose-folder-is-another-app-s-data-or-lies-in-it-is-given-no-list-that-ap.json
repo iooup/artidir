@@ -1,0 +1,113 @@
+{
+  "id": "A-349",
+  "title": "An app whose folder is another app's data/, or lies in it, is given no list: that app's page writes its page",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/outer/app.html",
+        "text": "<p>outer</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/outer/data/app.html",
+        "text": "<p>data</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/outer/data/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/outer/data/inner/app.html",
+        "text": "<p>inner</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/outer/data/inner/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/outer/data"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required",
+                "refused": "data"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/outer/data",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/outer/data/inner"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required",
+                "refused": "data"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/outer/data/inner",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    }
+  ]
+}

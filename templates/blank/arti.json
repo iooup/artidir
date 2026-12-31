@@ -1,0 +1,9 @@
+{
+  "arti": 2,
+  "name": "Blank",
+  "icon": "app",
+  "accent": "#5b5bd6",
+  "schemas": {
+    "state.json": "schemas/state.v1.json"
+  }
+}

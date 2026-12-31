@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "items": {
+    "phone": {
+      "ends": "2027-01-20",
+      "choice": "kept",
+      "confirmed": true,
+      "at": "2026-12-21"
+    },
+    "gym": {
+      "ends": "2027-01-27",
+      "confirmed": true,
+      "at": "2026-12-21"
+    }
+  }
+}

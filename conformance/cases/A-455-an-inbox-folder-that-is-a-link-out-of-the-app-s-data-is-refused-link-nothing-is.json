@@ -1,0 +1,128 @@
+{
+  "id": "A-455",
+  "title": "An inbox folder that is a link out of the app's data is refused link, nothing is written where it leads, and maySend is false",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words.\\nOne a line.\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<p>plain</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Plain\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/app.html",
+        "text": "<p>lost</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Lost\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/elsewhere/keep.txt",
+        "text": "keep\n"
+      }
+    },
+    {
+      "mkdir": {
+        "rel": "apps/desk/data"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/desk/data/inbox",
+        "target": "../elsewhere"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "link"
+          }
+        }
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:apps/desk/elsewhere"
+      },
+      "expect": {
+        "entriesInclude": [
+          "apps/desk/elsewhere/keep.txt"
+        ],
+        "never": [
+          "elsewhere/2"
+        ]
+      }
+    },
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/desk",
+              "inbox": {
+                "ref": "main:apps/desk/data/inbox",
+                "maySend": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

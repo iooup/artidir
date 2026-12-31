@@ -1,0 +1,167 @@
+{
+  "id": "A-155",
+  "title": "Unmounting a folder ends the bindings into it, so a folder mounted later under its id is bound to nothing",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#1-sources",
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "extra": "basic"
+  },
+  "machine": true,
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"network\": [\"api.example.com\"], \"folders\": {\"labs\": {}, \"notes\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "source.mount",
+      "params": {
+        "path": "$folder_extra"
+      },
+      "expect": {
+        "result": {
+          "source": {
+            "id": "extra"
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "notes",
+        "folder": "main:notes"
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "extra:apps"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "extra:apps"
+              },
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:notes"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "source.unmount",
+      "params": {
+        "id": "extra"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            },
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "required"
+              },
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:notes"
+              }
+            ]
+          }
+        },
+        "never": [
+          "extra:"
+        ]
+      }
+    },
+    {
+      "call": "source.mount",
+      "params": {
+        "path": "$folder_extra"
+      },
+      "expect": {
+        "result": {
+          "source": {
+            "id": "extra"
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "extra:"
+        ]
+      }
+    }
+  ]
+}

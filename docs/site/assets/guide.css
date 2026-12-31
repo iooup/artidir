@@ -1,0 +1,415 @@
+/* The guide's text: steps, code in windows, tables, callouts, drawings, and
+   sentences to copy. Its parts share names with the figures (figures.css),
+   so a page has one of the two, and a rule for a plain element stops at a
+   figure at work inside the text. */
+.doc{
+  --bg:#0f1114;--paper:#14171b;--sunk:#1f2329;--ink:#eceef1;--ink-2:#b8bdc6;--ink-3:#8f96a1;--line:#ffffff17;--line-2:#ffffff2e;
+  --accent:#8bb8fa;--accent-2:#b5d2fc;--accent-soft:#8bb8fa24;--on-accent:#0f1114;--mark:#8bb8fa;
+  --ok:#74cf9b;--ok-soft:#74cf9b26;--late:#ff9f43;--warn:#e9b15d;--warn-soft:#e9b15d1a;--note:#8bb8fa;--note-soft:#8bb8fa1a;
+  --code:#1f2329;--term:#0b0d10;--term-ink:#b8bdc6;--term-dim:#8f96a1;--term-cmd:#eceef1;--shadow:#0000;
+  --f-display:var(--body);--f-body:var(--body);--f-mono:var(--mono);--r:12px;--r-s:8px;
+  --hl-key:#c3a6f5;--hl-str:#d7b98a;--hl-num:#e9b15d;--hl-com:#8f96a1;--hl-tag:#8bb8fa;--hl-attr:#8bb8fa;
+  color:var(--ink);font-size:17px;
+}
+
+/* ---------- the guide's pages before the text, the page's own parts after it, and what this style draws its own way ---------- */
+.with-guide{display:grid;grid-template-columns:200px minmax(0,1fr) 184px;gap:0 34px;padding-block:clamp(20px,2.6vw,36px) 60px}
+.guide-n,.here{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;font-size:16px}
+.with-guide>.g-main{grid-area:1/2}
+.with-guide>.here{grid-area:1/3}
+.guide-n summary{display:none}
+.guide-n b{display:block;padding:9px 10px 1px;font-size:14px;font-weight:500;color:var(--tx3)}
+:is(.guide-n,.here) a{display:block;padding:5px 10px;border-radius:6px;line-height:1.6;text-decoration:none;color:var(--tx2)}
+:is(.guide-n,.here) a:hover{color:var(--acc)}
+.guide-n a{padding-block:2px}
+.guide-n .pg[aria-current]{color:var(--tx);font-weight:500;background:var(--card)}
+.here{border-inline-start:1px solid var(--line2);padding-inline-start:6px;font-size:15px}
+.here summary{padding:5px 10px;font-size:14px;color:var(--tx3);list-style:none;cursor:pointer}
+.here a{padding-block:4px;color:var(--tx3)}
+.here [aria-current]{color:var(--acc)}
+.g-main.doc{max-width:48rem;padding:0}
+.doc .g-head{gap:10px;padding-bottom:14px}
+.doc .g-head h1{max-width:none;padding:0;font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.35;color:var(--ink);background:none;-webkit-text-fill-color:currentColor}
+.doc .lead{max-width:none;font-size:18.5px;line-height:1.85}
+.doc h2{font-size:24px;font-weight:600}
+.doc>section{padding-block:32px 14px;scroll-margin-top:12px}
+.doc>section+section,.doc .g-head+section{border-top:1px solid var(--line)}
+.doc table{font-size:15.5px}.doc th{font-size:14px}.doc td.k{font-weight:500}
+.doc pre{font-size:13.5px;line-height:1.8}
+.doc figure.code{border-radius:12px;box-shadow:none}
+.doc figure.code:is(*,.term) figcaption{background:var(--sunk);min-height:40px;font-size:14px}
+.doc figure.code:not(.term) figcaption::before,.doc .dots i,.doc .dots i:nth-child(n){background:#ffffff26}
+.doc figure.code:not(.term) figcaption::before{box-shadow:1.17em 0 #ffffff26,2.34em 0 #ffffff26}
+.doc .copy{min-height:28px;padding:1px 12px;border-radius:6px;background:none;font-size:14px;color:var(--ink-2)}
+.doc .copy:hover{border-color:var(--accent);color:var(--accent)}
+.doc .callout{max-width:none}
+.doc .callout .lab{font-size:15px;font-weight:600}
+.doc ol.steps>li::before{border:1px solid var(--line-2);color:var(--ink-2);font-weight:500}
+.doc .w-win{background:#1b1b1d;color:#b6b7be}
+.doc .w-shell{background:#131315}
+.doc .w-set .w-main{background:#1d1d1f}
+.doc .fig.out{margin-block:8px}
+.doc kbd{display:inline-block;padding:0 7px;border:1px solid var(--line-2);border-radius:6px;background:var(--sunk);font:500 .86em/1.7 var(--mono);white-space:nowrap;unicode-bidi:isolate}
+/* the window's parts, by number */
+.doc .map{margin:0;display:grid;gap:14px}
+.map-w{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,44fr) minmax(0,28fr);height:372px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:#131315;font:12.5px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#b6b7be}
+.map-w>*,.map-s>*{position:relative}
+.map-s{display:flex;flex-direction:column;gap:6px;padding:8px;border-inline-end:1px solid #ffffff17;background:#1b1b1d}
+.map-s>div,.map-c,.map-i{border-radius:8px;transition:background .15s}
+.map-s>div{padding:7px 9px;background:#ffffff09}
+.map-w b{position:absolute;inset:6px 6px auto auto;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#2c3440;font:500 12.5px/1 var(--mono);color:#cfe0fb}
+.map-t{display:flex;gap:6px;align-items:center;min-height:33px}
+.map-t u{width:9px;height:9px;border-radius:50%;background:#ffffff2e}
+.map-s p{display:grid;grid-template-columns:repeat(4,minmax(0,22px));gap:7px;margin:9px 0 2px}
+.map-s p i{aspect-ratio:1;border-radius:6px;background:var(--c)}
+.map-w em{display:block;height:7px;margin-top:9px;border-radius:4px;background:#ffffff14}
+.map-w em:last-child{width:62%}
+.map-s .low{margin-top:auto}
+.map-c{margin:8px;padding:36px 14px}
+.map-c em{height:44px;margin-top:10px;border-radius:9px}
+.map-c em:last-child{width:auto}
+.map-i{margin:8px 8px 8px 0;padding:9px 11px;background:#ffffff09}
+.map ol{display:grid;grid-template-columns:1fr 1fr;gap:9px 26px;margin:0;padding:0;list-style:none;counter-reset:part}
+.map li{position:relative;margin:0;padding-inline-start:32px;font-size:.93rem;color:var(--ink-2)}
+.map li::before{counter-increment:part;content:counter(part);position:absolute;inset-inline-start:0;top:.22em;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--sunk);font:500 12.5px/1 var(--mono);color:var(--accent)}
+.map li b{font-weight:600;color:var(--ink)}
+.map:has([data-n="1"]:hover) [data-p="1"],.map:has([data-n="2"]:hover) [data-p="2"],.map:has([data-n="3"]:hover) [data-p="3"],.map:has([data-n="4"]:hover) [data-p="4"],.map:has([data-n="5"]:hover) [data-p="5"],.map:has([data-n="6"]:hover) [data-p="6"],.map:has([data-n="7"]:hover) [data-p="7"],.map:has([data-n="8"]:hover) [data-p="8"]{background:var(--accent-soft)}
+.map:has([data-n="1"]:hover) [data-p="1"]>b,.map:has([data-n="2"]:hover) [data-p="2"]>b,.map:has([data-n="3"]:hover) [data-p="3"]>b,.map:has([data-n="4"]:hover) [data-p="4"]>b,.map:has([data-n="5"]:hover) [data-p="5"]>b,.map:has([data-n="6"]:hover) [data-p="6"]>b,.map:has([data-n="7"]:hover) [data-p="7"]>b,.map:has([data-n="8"]:hover) [data-p="8"]>b{background:var(--accent);color:var(--on-accent)}
+@media(max-width:640px){.map ol{grid-template-columns:1fr}.map-w{height:340px}.map-w>.map-i{padding-top:32px}}
+/* the pages before and after this one */
+.doc .g-next{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+.doc .g-next a{display:grid;gap:2px;padding:12px 16px;border:1px solid var(--line-2);border-radius:12px;font-weight:500;text-decoration:none;color:var(--ink)}
+.doc .g-next a:hover{border-color:var(--accent);color:var(--accent)}
+.doc .g-next small{font-size:14px;font-weight:400;color:var(--ink-3)}
+.doc .g-next [rel="next"]{grid-column:2;text-align:end}
+/* where three do not fit, the parts fold above the text; on a phone the pages do too */
+@media(max-width:1180px){
+  .with-guide{grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto 1fr}
+  .guide-n{grid-area:1/1/3}
+  .with-guide>.g-main{grid-area:2/2}
+  .with-guide>.here{grid-area:1/2;position:static;max-height:none;margin-bottom:20px;padding:4px 14px;border:1px solid var(--line2);border-radius:12px;font-size:16px}
+  .here summary{display:flex;align-items:center;min-height:40px;padding:0;font-size:16px;font-weight:500;color:var(--tx)}
+  .here summary::after{content:"+";margin-inline-start:auto;font:20px/1 var(--mono);color:var(--tx3)}
+  .here details[open] summary::after{content:"−"}
+  .here a{padding-block:6px;color:var(--tx2)}
+}
+@media(max-width:900px){
+  .with-guide{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:12px}
+  .with-guide>:is(.guide-n,.here,.g-main){grid-area:auto}
+  .with-guide>.here{margin-bottom:8px}
+  .guide-n{position:static;max-height:none;padding:4px 14px;border:1px solid var(--line2);border-radius:12px}
+  .guide-n summary{display:flex;align-items:center;min-height:40px;cursor:pointer;font-weight:500}
+  .guide-n a{padding-block:6px}
+  .guide-n summary::after{content:"+";margin-inline-start:auto;font:20px/1 var(--mono);color:var(--tx3)}
+  .guide-n details[open] summary::after{content:"−"}
+}
+.doc :is(section,.steps>li,.acc-b,.p-say)>ul{list-style:disc}
+/* the question macOS asks for the app, drawn; and the buttons under a figure at work */
+.doc .ask-mac{display:grid;justify-items:center;gap:7px;width:min(272px,100%);margin:0 auto;padding:20px 16px 16px;border-radius:14px;background:#2c2c2e;box-shadow:0 0 0 .5px #ffffff40,0 20px 50px #000a;font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#ffffffd9;text-align:center}
+.doc .ask-mac img{border-radius:12px;margin-bottom:4px}
+.doc .ask-mac b{font-weight:700;font-size:13.5px}
+.doc .ask-mac code{padding:0;background:none;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#fff}
+.doc .ask-mac div{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;padding-top:8px}
+.doc .ask-mac div span{padding:6px 8px;border-radius:7px;background:#ffffff24;font-weight:500}
+.doc .ask-mac div span:first-child{background:#0a7aff;color:#fff}
+.doc .nav-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-top:14px}
+.doc .act{min-height:40px;padding:4px 16px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--paper);font-size:15px;color:var(--ink)}
+.doc .act:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.doc .act:disabled{opacity:.4;cursor:default}
+.doc .late-t{display:grid;gap:6px;padding-top:14px}
+.doc .late-t label{font-size:15px;color:var(--ink-2)}
+.doc .late-t input{width:100%;min-height:28px;margin:0;accent-color:var(--accent)}
+.doc .late-say{min-height:3.4em;color:var(--ink-2)}
+.doc .late-say b{font-weight:600;color:var(--ink)}
+.doc .late-t .nav-r{padding-top:2px}
+.doc .nav-r .said{font-size:15px;color:var(--ink-3)}
+.doc .steps>li>ul{color:var(--ink-2)}
+
+/* ---------- the parts ---------- */
+/* Drawings are markup too: windows as macOS draws them (a file's, a
+   terminal's, a folder's as a tree, the app's own), the phone app's screens,
+   the ways to build an app, and figures that show one panel at a time. */
+:where(.doc) *:not(:where([data-fig] *))::before,:where(.doc) *:not(:where([data-fig] *))::after{box-sizing:border-box}
+:where(.doc) a:not(:where([data-fig] *)){color:var(--accent)}
+:where(.doc) p:not(:where([data-fig] *)){margin:0}
+:where(.doc) ul:not(:where([data-fig] *)),:where(.doc) ol:not(:where([data-fig] *)){margin:0;padding-inline-start:1.4em}
+:where(.doc) li+li:not(:where([data-fig] *)){margin-top:.3em}
+:where(.doc) h1:not(:where([data-fig] *)),:where(.doc) h2:not(:where([data-fig] *)),:where(.doc) h3:not(:where([data-fig] *)){margin:0;text-wrap:balance}
+:where(.doc) h1:not(:where([data-fig] *)){font-family:var(--f-display);font-weight:500;font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.35}
+:where(.doc) h2:not(:where([data-fig] *)){font-family:var(--f-display);font-weight:600;font-size:clamp(1.45rem,2.6vw,1.85rem);line-height:1.45;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+:where(.doc) h3:not(:where([data-fig] *)){font-weight:700;font-size:1.12rem;line-height:1.5}
+:where(.doc) code:not(:where([data-fig] *)){font-family:var(--f-mono);font-size:.84em;background:var(--code);padding:1px 5px;border-radius:4px;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+:where(.doc) pre:not(:where([data-fig] *)){direction:ltr;text-align:left;background:var(--code);padding:14px 16px;border-radius:var(--r-s);overflow-x:auto;font-family:var(--f-mono);font-size:.8rem;line-height:1.7;margin:0;color:var(--ink);tab-size:2}
+:where(.doc) pre code:not(:where([data-fig] *)){background:none;padding:0;font-size:inherit;white-space:pre;overflow-wrap:normal}
+:where(.doc) .mono:not(:where([data-fig] *)){font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+:where(.doc) .spacer{flex:1}
+/* ---------- forms: the MCP configuration's choices ---------- */
+:where(.doc) .stack-s{display:flex;flex-direction:column;gap:10px}
+:where(.doc) .stack-s>*{min-width:0}
+:where(.doc) input[type="text"]:not(:where([data-fig] *)),:where(.doc) select:not(:where([data-fig] *)){font:inherit;font-size:.92rem;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;min-width:0}
+:where(.doc) input.mono:not(:where([data-fig] *)){direction:ltr;text-align:left}
+:where(.doc) label.tog:not(:where([data-fig] *)){display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:.92rem;line-height:1.6}
+:where(.doc) label.tog input:not(:where([data-fig] *)){margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+/* ---------- callouts ---------- */
+:where(.doc) .callout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:12px 16px;border-radius:var(--r-s);border:1px solid;max-width:76ch}
+:where(.doc) .callout .lab{font-weight:700;font-size:.82rem;padding-top:2px;white-space:nowrap}
+:where(.doc) .callout.caution{background:var(--warn-soft);border-color:var(--warn)}
+:where(.doc) .callout.caution .lab{color:var(--warn)}
+:where(.doc) .callout.note{background:var(--note-soft);border-color:var(--note)}
+:where(.doc) .callout.note .lab{color:var(--note)}
+/* ---------- tables ---------- */
+:where(.doc) .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper)}
+:where(.doc) table:not(:where([data-fig] *)){border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.7}
+:where(.doc) th:not(:where([data-fig] *)),:where(.doc) td:not(:where([data-fig] *)){padding:9px 12px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+:where(.doc) tr:last-child td:not(:where([data-fig] *)){border-bottom:0}
+:where(.doc) th:not(:where([data-fig] *)){font-size:.78rem;color:var(--ink-2);background:var(--sunk);font-weight:600;white-space:nowrap}
+:where(.doc) td.k:not(:where([data-fig] *)){white-space:nowrap;font-weight:600}
+/* a file or a terminal, in a window: the caption is its bar, read from the
+   left as a window's is, with the lights first. */
+:where(.doc) figure.code:not(:where([data-fig] *)){margin:0;max-width:100%;border:1px solid var(--line-2);border-radius:11px;overflow:hidden;background:var(--code);min-width:0;box-shadow:0 18px 40px -24px var(--shadow),0 2px 8px -4px var(--shadow)}
+:where(.doc) figure.code figcaption:not(:where([data-fig] *)){display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 8px 4px 13px;border-bottom:1px solid var(--line);background:var(--sunk);font-size:.8rem;color:var(--ink-2);direction:ltr}
+/* a file's caption has no lights in its markup, so the bar draws them */
+:where(.doc) figure.code:not(.term) figcaption:not(:where([data-fig] *))::before{content:"";flex:none;width:.75em;height:.75em;margin-right:2.34em;border-radius:50%;background:#ff5f57;box-shadow:1.17em 0 #febc2e,2.34em 0 #28c840}
+:where(.doc) figure.code figcaption .fn:not(:where([data-fig] *)){font-family:"IBM Plex Mono","IBM Plex Sans Arabic",ui-monospace,Menlo,monospace;word-spacing:-.3em;unicode-bidi:plaintext;color:var(--ink);font-weight:500;min-width:0;overflow-wrap:anywhere}
+:where(.doc) figure.code pre:not(:where([data-fig] *)){border-radius:0;max-height:560px}
+:where(.doc) .copy{font:inherit;font-size:.76rem;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2);border-radius:6px;padding:1px 9px;cursor:pointer;line-height:1.8}
+:where(.doc) .copy:hover{color:var(--ink);border-color:var(--ink-3)}
+:where(.doc) .copy.done{color:var(--ok);border-color:var(--ok)}
+:where(.doc) figure.code.term:not(:where([data-fig] *)){background:var(--term);border-color:#ffffff1f;box-shadow:0 22px 48px -22px rgba(6,6,26,.7),0 3px 10px -4px rgba(6,6,26,.45)}
+:where(.doc) figure.code.term figcaption:not(:where([data-fig] *)){background:#09091d;border-color:#ffffff14;color:var(--term-dim)}
+:where(.doc) figure.code.term figcaption .fn:not(:where([data-fig] *)){flex:1;text-align:center}
+:where(.doc) figure.code.term figcaption .spacer:not(:where([data-fig] *)){display:none}
+:where(.doc) figure.code.term figcaption .fn:not(:where([data-fig] *)){color:var(--term-ink)}
+:where(.doc) figure.code.term .copy:not(:where([data-fig] *)){color:var(--term-dim)}
+:where(.doc) figure.code.term pre:not(:where([data-fig] *)){background:var(--term);color:var(--term-ink)}
+:where(.doc) .term .cmd{color:var(--term-cmd)}
+:where(.doc) .term .pr{color:#5bcb92;user-select:none}
+:where(.doc) .term .out{color:var(--term-ink)}
+:where(.doc) .term .dim{color:var(--term-dim)}
+:where(.doc) .term .err{color:#ff8c82}
+:where(.doc) .term .okc{color:#5bcb92}
+:where(.doc) .dots{display:inline-flex;flex:none;gap:.42em;direction:ltr}
+:where(.doc) .dots i{width:.75em;height:.75em;border-radius:50%;background:#3b3b5e;display:block}
+:where(.doc) .dots i:nth-child(1){background:#ff5f57}
+:where(.doc) .dots i:nth-child(2){background:#febc2e}
+:where(.doc) .dots i:nth-child(3){background:#28c840}
+/* syntax */
+:where(.doc) .hl-k{color:var(--hl-key)}
+:where(.doc) .hl-s{color:var(--hl-str)}
+:where(.doc) .hl-n{color:var(--hl-num)}
+:where(.doc) .hl-c{color:var(--hl-com);font-style:italic}
+:where(.doc) .hl-t{color:var(--hl-tag)}
+:where(.doc) .hl-a{color:var(--hl-attr)}
+:where(.doc) .hl-p{color:var(--accent)}
+:where(.doc) .term .hl-s{color:#7fd6a6}
+/* ---------- accordion ---------- */
+:where(.doc) details.acc:not(:where([data-fig] *)){border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper)}
+:where(.doc) details.acc+details.acc:not(:where([data-fig] *)){margin-top:8px}
+:where(.doc) details.acc summary:not(:where([data-fig] *)){cursor:pointer;padding:11px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+:where(.doc) details.acc summary:not(:where([data-fig] *))::-webkit-details-marker{display:none}
+:where(.doc) details.acc summary:not(:where([data-fig] *))::after{content:"+";margin-inline-start:auto;font-family:var(--f-mono);font-weight:500;color:var(--ink-3);font-size:1.1rem;line-height:1}
+:where(.doc) details.acc[open] summary:not(:where([data-fig] *))::after{content:"−"}
+:where(.doc) details.acc[open] summary:not(:where([data-fig] *)){border-bottom:1px solid var(--line)}
+:where(.doc) details.acc .acc-b:not(:where([data-fig] *)){padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+/* ---------- steps ---------- */
+:where(.doc) ol.steps:not(:where([data-fig] *)){list-style:none;padding:0;margin:0;counter-reset:st;display:grid;gap:0}
+:where(.doc) ol.steps>li:not(:where([data-fig] *)){counter-increment:st;position:relative;padding-inline-start:46px;padding-bottom:22px;margin:0;min-width:0}
+:where(.doc) ol.steps>li:not(:where([data-fig] *))::before{content:counter(st);position:absolute;inset-inline-start:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--paper);border:2px solid var(--accent);color:var(--accent-2);font-family:var(--f-mono);font-size:.82rem;font-weight:600;display:grid;place-items:center}
+:where(.doc) ol.steps>li:not(:where([data-fig] *))::after{content:"";position:absolute;inset-inline-start:14px;top:32px;bottom:2px;border-inline-start:2px solid var(--line)}
+:where(.doc) ol.steps>li:last-child:not(:where([data-fig] *))::after{display:none}
+:where(.doc) ol.steps>li>b:not(:where([data-fig] *)){display:block;margin-bottom:2px}
+/* toast */
+:where(.doc) .toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:9px;font-size:.88rem;z-index:90;box-shadow:0 8px 24px var(--shadow)}
+html[dir="ltr"] .doc .toast{transform:translateX(-50%)}
+/* a group of the guide's pages: its label stands apart from the pages over it */
+.g-main{min-width:0;max-width:46rem;padding-block:38px 0}
+:where(.doc) .g-head{display:grid;gap:12px}
+/* a page's title runs from the text's color to the mark's */
+:where(.doc) .g-head h1{justify-self:start;padding-block:.08em;font-size:clamp(2.1rem,4.4vw,2.9rem);color:var(--ink);background:linear-gradient(to left,var(--ink) 25%,var(--mark));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media (forced-colors:active){
+  :where(.doc) .g-head h1{background:none;-webkit-text-fill-color:currentColor}
+}
+.g-main section:not(:where([data-fig] *)){display:flex;flex-direction:column;gap:14px;padding-block:28px 8px;scroll-margin-top:66px}
+.g-main h3[id]:not(:where([data-fig] *)){scroll-margin-top:78px}
+.g-main section>*:not(:where([data-fig] *)){min-width:0}
+.g-main section+section:not(:where([data-fig] *)){border-top:1px solid var(--line)}
+.g-main h2:not(:where([data-fig] *)){font-size:1.42rem}
+.g-main ol.steps>li{padding-bottom:16px}
+.g-main ol.steps>li:last-child{padding-bottom:0}
+.g-main ol.steps>li>p{color:var(--ink-2)}
+/* a command in a table breaks at its spaces, not inside a flag */
+.g-main td code:not(:where([data-fig] *)){overflow-wrap:break-word}
+/* a folder and its files as a tree, read from the left as paths are, each
+   with a note and, where it matters, a tag; the page draws it in markup */
+:where(.doc) .ftree{margin:0;border:1px solid var(--line-2);border-radius:11px;overflow:hidden;background:var(--paper);direction:ltr;box-shadow:0 18px 40px -24px var(--shadow),0 2px 8px -4px var(--shadow)}
+:where(.doc) .ftree ul{list-style:none;margin:0;padding:8px;display:grid;gap:2px}
+/* a window's bar where the figure has no caption: the lights, then what the window shows */
+:where(.doc) .w-bar{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 13px;border-bottom:1px solid var(--line);background:var(--sunk);font-size:.8rem;color:var(--ink-2);direction:ltr}
+:where(.doc) .w-bar b{display:inline-flex;align-items:center;gap:7px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-weight:600;color:var(--ink)}
+:where(.doc) .w-bar svg{width:16px;height:16px;color:var(--accent)}
+:where(.doc) .w-path{font-family:var(--f-mono);font-size:.92em;color:var(--ink-3)}
+:where(.doc) .ftree li{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:5px 10px;border:1px solid transparent;border-radius:var(--r-s);line-height:1.6}
+:where(.doc) .ftree .d1{padding-left:32px}
+:where(.doc) .ftree .d2{padding-left:54px}
+:where(.doc) .ftree .d3{padding-left:76px}
+:where(.doc) .ftree .d4{padding-left:98px}
+:where(.doc) .ftree .nm{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:.86rem;color:var(--ink);white-space:nowrap}
+:where(.doc) .ftree .nm svg{width:17px;height:17px;flex-shrink:0;color:var(--ink-3)}
+:where(.doc) .ftree .dir>.nm svg{color:var(--accent)}
+:where(.doc) .ftree li.on{background:var(--accent-soft);border-color:var(--accent)}
+:where(.doc) .ftree .side{margin-left:auto;display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;direction:rtl}
+html[dir="ltr"] .doc .ftree .side{direction:ltr}
+:where(.doc) .ftree .nt{font-size:.84rem;color:var(--ink-2)}
+:where(.doc) .ftree .tag{font-size:.74rem;font-weight:600;padding:0 8px;border-radius:5px;line-height:1.8;white-space:nowrap}
+:where(.doc) .ftree .tag.w{background:var(--ok-soft);color:var(--ok)}
+:where(.doc) .ftree .tag.opt{background:var(--warn-soft);color:var(--warn)}
+/* a sentence to give an agent; the script adds its copy button */
+:where(.doc) .say{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-s);padding:9px 14px;font-size:.93rem;min-height:3.4em}
+:where(.doc) .say q{quotes:"«" "»";min-width:0}
+html[dir="ltr"] .doc .say q{quotes:"“" "”"}
+:where(.doc) .say .copy{flex-shrink:0;margin-top:4px}
+/* a request with its name, and under it what comes of it */
+:where(.doc) .ask{display:grid;gap:6px;margin-top:6px}
+:where(.doc) .does{display:grid;gap:3px;margin:0;padding-inline-start:17px;font-size:.93rem;color:var(--ink-2)}
+:where(.doc) .does div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px}
+:where(.doc) .does dt{color:var(--tx3)}
+:where(.doc) .does dd{margin:0}
+:where(.doc) .ask .then{color:var(--ink-2);font-size:.93rem;padding-inline-start:17px}
+/* the MCP configuration a reader copies, with the choices that change it */
+:where(.doc) .g-gen{display:grid;gap:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:16px}
+:where(.doc) .g-gen>*{min-width:0}
+:where(.doc) .g-fld{display:grid;gap:3px;font-size:.84rem;font-weight:600;color:var(--ink-2)}
+:where(.doc) .g-fld select,:where(.doc) .g-fld input{width:100%;font-weight:400}
+/* a figure that shows one of its panels at a time. The panels are in the
+   markup and all show when no script runs; the script shows one, stacked
+   in one place so the page does not move, and the buttons or the range
+   that pick it. */
+:where(.doc) .sprite{position:absolute;width:0;height:0;overflow:hidden}
+:where(.doc) .sim{margin:0;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);overflow:hidden;min-width:0}
+:where(.doc) .sim-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--sunk);font-size:.84rem;color:var(--ink-2)}
+:where(.doc) .sim-bar>b{color:var(--ink)}
+:where(.doc) .sim-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-inline-start:auto}
+:where(.doc) .sim-ctl label{display:flex;align-items:center;gap:10px}
+:where(.doc) .sim-ctl input[type="range"]{width:min(240px,52vw);margin:0;accent-color:var(--accent)}
+:where(.doc) .sim-steps{list-style:none;margin:0;padding:0}
+:where(.doc) .sim-steps>li{margin:0;padding:14px 16px 16px;display:grid;align-content:start;gap:12px;min-width:0}
+:where(.doc) .sim-steps>li+li{border-top:1px solid var(--line)}
+:where(.doc) .sim[data-on] .sim-steps{display:grid}
+:where(.doc) .sim[data-on] .sim-steps>li{grid-area:1/1;border-top:0;animation:sim-in .2s ease-out}
+:where(.doc) .sim-steps>li.off{visibility:hidden;animation:none}
+@keyframes sim-in{from{opacity:0}}
+:where(.doc) .sim-cap{font-size:.93rem;color:var(--ink-2)}
+:where(.doc) .sim-cap b{color:var(--ink)}
+/* the comparison: a chip that says how a claim is held; what each way to
+   build an app is made of, as layers; the column that is artidir's in a
+   table of kinds; and, in a figure stepped by a count of apps, a server
+   for each app beside the apps of one core, each as squares over its
+   tally */
+:where(.doc) .chip{display:inline-block;padding:0 9px;border-radius:99px;background:var(--sunk);color:var(--ink-2);font-family:var(--f-body);font-size:.76rem;font-weight:600;line-height:1.8;white-space:nowrap}
+:where(.doc) .chip.ok{background:var(--ok-soft);color:var(--ok)}
+:where(.doc) .chip.trial{background:var(--warn-soft);color:var(--warn)}
+:where(.doc) th .chip:not(:where([data-fig] *)){background:var(--paper)}
+:where(.doc) .keys:not(:where([data-fig] *)){display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.86rem;color:var(--ink-2)}
+:where(.doc) .keys .chip{margin-inline-end:6px}
+:where(.doc) .ways{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+:where(.doc) .ways>div{display:grid;align-content:start;gap:8px;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r-s);background:var(--paper);min-width:0}
+:where(.doc) .ways .h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+:where(.doc) .ways ul{list-style:none;padding:0;display:grid;gap:5px}
+:where(.doc) .ways li{margin:0;padding:4px 10px;border:1px solid var(--line);border-radius:7px;background:var(--sunk);color:var(--ink-2);font-size:.86rem;line-height:1.6;text-align:center}
+:where(.doc) .ways li.core{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+:where(.doc) .ways p{font-size:.84rem;line-height:1.6;color:var(--ink-2)}
+:where(.doc) .tbl .me{background:var(--accent-soft);color:var(--ink)}
+/* a limit's number stays on a line with its unit */
+:where(.doc) [data-limit]{white-space:nowrap}
+/* on a narrow screen its heads and row names wrap, and no column falls under a measure that reads */
+@media (max-width:640px){
+  :where(.doc) .vs th,:where(.doc) .vs td.k{white-space:normal}
+  :where(.doc) .vs th+th,:where(.doc) .vs td+td{min-width:8em}
+}
+:where(.doc) .cv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
+:where(.doc) .cv>div{display:grid;align-content:start;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);font-size:.86rem;line-height:1.6;min-width:0}
+:where(.doc) .cv>div.me{border-color:var(--accent);background:var(--accent-soft)}
+:where(.doc) .cv .sq{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;min-height:40px}
+:where(.doc) .cv .sq i{width:18px;height:18px;border-radius:4px;background:var(--ink-3)}
+:where(.doc) .cv .me .sq i{background:none;border:1.5px solid var(--accent)}
+:where(.doc) .cv .sq .core{padding:0 8px;border-radius:4px;background:var(--accent);color:var(--on-accent);font-size:.72rem;font-weight:600;line-height:18px}
+:where(.doc) .cv dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;color:var(--ink-2)}
+:where(.doc) .cv dt,:where(.doc) .cv dd{margin:0;padding:3px 0;border-top:1px solid var(--line)}
+:where(.doc) .cv dd{padding-inline-start:10px;font-weight:600;color:var(--ink);text-align:end;white-space:nowrap}
+:where(.doc) .cv .me dt,:where(.doc) .cv .me dd{border-color:var(--line-2)}
+/* ---------- the app's window ----------
+   The window as the app draws it in dark mode:
+   the sidebar's glass with the apps as tiles, and the pane a narrow margin
+   in, with the toolbar as the head of what shows. It is sized in em from one
+   font size that follows the column, so it scales as one picture; on a
+   narrow screen it keeps the smallest size that still reads, and the figure
+   scrolls sideways instead. */
+:where(.doc) .w-fig{margin:0 0 8px;container-type:inline-size;direction:ltr}
+:where(.doc) .w-win{display:flex;flex-direction:column;overflow:hidden;border-radius:.85em;background:#0c0c22;color:#aeb0cd;box-shadow:0 0 0 1px #ffffff1f,0 1.5em 2.8em -1.5em rgba(6,6,26,.65),0 .3em 1em -.3em rgba(6,6,26,.45);font:400 min(12.5px,calc(100cqi / var(--w,56)))/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;text-align:left;white-space:nowrap}
+@media (max-width:560px){
+  :where(.doc) .w-fig{overflow-x:auto;padding:1px}
+  :where(.doc) .w-win{min-width:calc(var(--w,56) * 8.6px);font-size:8.6px;box-shadow:0 0 0 1px #ffffff1f}
+}
+:where(.doc) .w-ic{flex:none;width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+:where(.doc) .w-dim{color:#8285a8}
+:where(.doc) .w-shell{display:grid;grid-template-columns:var(--side,13.4em) minmax(0,1fr);background:#13132f}
+:where(.doc) .w-side{display:flex;flex-direction:column;gap:.95em;min-width:0;padding:.45em .7em .55em}
+:where(.doc) .w-top{display:flex;align-items:center;gap:.3em;height:2.6em}
+:where(.doc) .w-top .dots{margin-right:.5em}
+:where(.doc) .w-row{display:flex;align-items:center;gap:.55em;height:1.95em;padding:0 .45em;border-radius:.45em;overflow:hidden}
+:where(.doc) .w-row.on{background:#ffffff14;color:#eeeefb}
+:where(.doc) .w-row .w-ic{color:#8b8db0}
+:where(.doc) .w-row.on .w-ic{color:#96C6FA}
+:where(.doc) .w-main{display:flex;flex-direction:column;min-width:0;margin:.45em .45em .45em 0;overflow:hidden;border-radius:.85em;background:#0a0a20;box-shadow:0 0 0 1px #ffffff12}
+/* a pane of Settings, as the app draws its forms: the sections beside the
+   page shown, and on the page groups of rows, each with its switch */
+:where(.doc) .w-fig.s{max-width:660px}
+:where(.doc) .w-set .w-side{gap:.3em}
+:where(.doc) .w-set .w-main{margin:0;border-radius:0;background:#0c0c22;box-shadow:-1px 0 #ffffff12}
+:where(.doc) .w-form{display:flex;flex-direction:column;gap:.6em;padding:1.5em 1.5em 1.4em;white-space:normal}
+:where(.doc) .w-title{margin-bottom:.3em;font-size:1.6em;font-weight:700;color:#eeeefb}
+:where(.doc) .w-group{display:flex;flex-direction:column;border-radius:.7em;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff12}
+:where(.doc) .w-group>*{display:flex;align-items:center;gap:1.2em;min-height:2.5em;padding:.5em .9em}
+:where(.doc) .w-group>*+*{border-top:1px solid #ffffff12}
+:where(.doc) .w-group p{margin:0}
+:where(.doc) .w-group b{display:block;font-weight:400;color:#eeeefb}
+:where(.doc) .w-group small{display:block;margin-top:.1em;font-size:.86em;line-height:1.4;color:#8285a8}
+:where(.doc) .w-group>*>:last-child:not(:first-child){flex:none;margin-left:auto}
+:where(.doc) .w-sw{position:relative;display:block;width:2.25em;height:1.32em;border-radius:99em;background:#ffffff26}
+:where(.doc) .w-sw::after{content:"";position:absolute;top:.14em;left:.14em;width:1.04em;height:1.04em;border-radius:50%;background:#fff}
+:where(.doc) .w-sw.on{background:#5A99F8}
+:where(.doc) .w-sw.on::after{left:auto;right:.14em}
+:where(.doc) .w-field{min-width:4.8em;padding:.2em .6em;border-radius:.4em;background:#ffffff0f;box-shadow:inset 0 0 0 1px #ffffff1f;color:#eeeefb;text-align:right}
+:where(.doc) .w-acts{justify-content:flex-end;gap:.5em}
+:where(.doc) .w-btn{padding:.28em .8em;border-radius:.45em;background:#ffffff17;color:#eeeefb;white-space:nowrap}
+:where(.doc) .w-btn.red{color:#ff7a85}
+/* a command as the pane shows it, and a pairing code */
+:where(.doc) .w-mono{min-width:0;font-family:var(--f-mono);font-size:.92em;line-height:1.5;overflow-wrap:anywhere;color:#eeeefb}
+:where(.doc) .w-qr{display:block;width:11em;height:11em}
+.doc .steps .w-fig{margin-top:14px}
+:where(.doc) .w-group-h{margin-top:.2em;padding:0 .3em;font-weight:600;color:#eeeefb}
+:where(.doc) .w-group-f{margin:0;padding:0 .3em;font-size:.86em;line-height:1.4;color:#8285a8}
+/* rows of the page left out of the drawing */
+:where(.doc) .w-skip{align-self:center;padding:.1em 0;font-weight:700;letter-spacing:.35em;line-height:1;color:#8285a8}
+/* on a narrow screen the pane stands without the list of sections, at a
+   size that reads, so its switches show without scrolling */
+@media (max-width:560px){
+  :where(.doc) .w-set{min-width:0;font-size:10px;grid-template-columns:minmax(0,1fr)}
+  :where(.doc) .w-set .w-side{display:none}
+  :where(.doc) .w-set .w-form{padding:1.1em 1.1em 1.2em}
+  :where(.doc) .w-set .w-form::before{content:"";flex:none;width:.75em;height:.75em;margin-bottom:.6em;border-radius:50%;background:#ff5f57;box-shadow:1.17em 0 #febc2e,2.34em 0 #28c840}
+}
+/* ---------- the phone beside what it shows ----------
+   The iPhone app at work (phone.js) stands beside the words about it, and
+   under them on a narrow screen. */
+:where(.doc) .p-row{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px 36px;align-items:center}
+:where(.doc) .p-row>*{min-width:0}
+:where(.doc) .p-say{display:flex;flex-direction:column;gap:14px}
+@media (max-width:700px){
+  :where(.doc) .p-row{grid-template-columns:minmax(0,1fr)}
+  :where(.doc) .p-live{justify-self:center;width:min(270px,100%)}
+}
+/* ---------- narrow screens ---------- */
+@media (max-width:980px){
+  .g-main{padding-top:24px}
+}

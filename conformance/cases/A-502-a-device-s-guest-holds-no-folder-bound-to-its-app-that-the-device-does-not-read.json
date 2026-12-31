@@ -1,0 +1,71 @@
+{
+  "id": "A-502",
+  "title": "A device's guest holds no folder bound to its app that the device does not read",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts",
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "given": "basic"
+  },
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Tasks\", \"schemas\": {\"board.json\": \"schemas/board.v1.json\"}, \"folders\": {\"labs\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "folders": {
+      "labs": "given:notes"
+    },
+    "device": {
+      "name": "Test phone"
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "labs",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "given:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.unbind",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks",
+        "name": "labs"
+      },
+      "expect": {
+        "result": {}
+      }
+    }
+  ]
+}

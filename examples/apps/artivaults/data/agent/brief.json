@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "made_by": "example",
+  "updated": "2026-12-20T09:00:00Z",
+  "vaults": ["notes"],
+  "notes": [
+    { "note": "notes/weekend-trip.md", "line": "A weekend at the lake: what to pack, and what to settle before leaving." },
+    { "note": "notes/welcome.md", "line": "What this workspace holds, and a first week in it." }
+  ],
+  "topics": [
+    {
+      "title": "The weekend at the lake",
+      "name": "Weekend at the lake",
+      "vault": "notes",
+      "line": "What the trip still needs, and the order it goes in.",
+      "notes": ["notes/weekend-trip.md"]
+    }
+  ],
+  "quotes": [
+    { "text": "Write a note the moment a thought comes", "note": "notes/welcome.md" },
+    { "text": "Check-in from 3 pm; the key is in the box by the door.", "note": "notes/weekend-trip.md" },
+    { "text": "تأكيد حجز الكوخ", "note": "notes/weekend-trip.md" }
+  ]
+}

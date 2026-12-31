@@ -1,0 +1,160 @@
+{
+  "id": "A-366",
+  "title": "A window lists, reads, and accepts what an agent proposed: the write is the window's, history names the agent whose bytes they were, and no agent reaches the proposals",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#10-proposals",
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": "propose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "bind": {
+        "id": "result.proposal"
+      }
+    },
+    {
+      "call": "proposals.list",
+      "params": {},
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "proposals.list",
+      "as": "shell",
+      "params": {},
+      "expect": {
+        "result": {
+          "proposals": [
+            {
+              "agent": "scout",
+              "ref": "main:apps/tasks/data/board.json",
+              "op": "write",
+              "state": "waiting"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "call": "proposals.read",
+      "as": "shell",
+      "params": {
+        "id": "$id"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks/data/board.json",
+          "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+          "encoding": "utf8"
+        }
+      }
+    },
+    {
+      "call": "proposals.accept",
+      "as": "shell",
+      "params": {
+        "ids": [
+          "$id"
+        ]
+      },
+      "expect": {
+        "result": {
+          "proposals": [
+            {
+              "state": "accepted"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "shell",
+              "proposed": "scout"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "proposals.list",
+      "as": "shell",
+      "params": {},
+      "expect": {
+        "never": [
+          "main:apps/tasks/data/board.json"
+        ]
+      }
+    },
+    {
+      "call": "proposals.accept",
+      "as": "shell",
+      "params": {
+        "ids": [
+          "$id"
+        ]
+      },
+      "expect": {
+        "result": {
+          "proposals": [
+            {
+              "state": "gone"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

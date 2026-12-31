@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "run-42",
+      "since": "2026-12-19T10:14:00+03:00",
+      "title": "Run it",
+      "kind": "allow"
+    }
+  ]
+}

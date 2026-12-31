@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "q-3",
+      "digest": "d-18",
+      "since": "2026-12-19T10:12:00+03:00",
+      "title": "Which database should the app use?",
+      "kind": "choose",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQLite"
+        },
+        {
+          "id": "b",
+          "text": ""
+        }
+      ],
+      "multi": false
+    }
+  ]
+}

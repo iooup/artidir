@@ -1,0 +1,14 @@
+---
+source: hosts/cli/tests/take.rs
+---
+{
+  "error": {
+    "current": {
+      "content": "{\n  \"version\": 1,\n  \"items\": [\n    {\"id\":\"m-1\",\"status\":\"failed\",\"at\":\"2026-12-19T10:00:05Z\",\"by\":\"desk-worker\"},\n    {\"id\":\"m-2\",\"status\":\"done\",\"at\":\"2026-12-19T10:00:04Z\",\"note\":\"12 passed\",\"by\":\"desk-worker\"}\n  ]\n}\n",
+      "revision": "sha256:6330c17323f790d4f0cd5bdc4b46274ad3e074051acd3a9d5b0e190fa645b837"
+    },
+    "hint": "Only a pending receipt is settled. This id was never taken, or is settled already: a run that was declared stopped is settled unknown, and its work is not to be finished.",
+    "reason": "conflict"
+  },
+  "reportVersion": 1
+}

@@ -1,0 +1,18 @@
+{
+  "id": "A-105",
+  "title": "After watch.unsubscribe no invalidation arrives",
+  "level": "A",
+  "spec": ["spec/api.md#3-methods"],
+  "fixture": "basic",
+  "principal": { "kind": "shell" },
+  "steps": [
+    {
+      "call": "watch.subscribe",
+      "params": { "refs": ["main:notes/hello.md"] },
+      "bind": { "sub": "result.subscription" }
+    },
+    { "call": "watch.unsubscribe", "params": { "subscription": "$sub" }, "expect": { "result": {} } },
+    { "act": { "write": { "rel": "notes/hello.md", "text": "changed\n" } } },
+    { "await": { "notifications": [], "quietMs": 1000 } }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "A-460",
+  "title": "An agent cannot call inbox.send, and creates a file in an app's inbox under its own grants, as in any of the app's data",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#38-what-an-app-takes",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words.\\nOne a line.\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<p>plain</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Plain\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/app.html",
+        "text": "<p>lost</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Lost\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"json\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/desk",
+      "main:apps/drafts"
+    ],
+    "allowWrite": [
+      "main:apps/desk"
+    ]
+  },
+  "steps": [
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/inbox/from-agent.txt",
+        "content": "From the agent\n"
+      },
+      "expect": {
+        "revisionOf": "apps/desk/data/inbox/from-agent.txt"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/drafts/data/drafts/from-agent.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/drafts/data/drafts/from-agent.md"
+      }
+    }
+  ]
+}

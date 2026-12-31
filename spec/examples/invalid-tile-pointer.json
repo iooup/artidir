@@ -1,0 +1,8 @@
+{
+  "arti": 2,
+  "name": "Desk",
+  "tile": {
+    "file": "status.json",
+    "line": "line"
+  }
+}

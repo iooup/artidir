@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 1;
+const waiting = new Map();
+const changed = [];
+let stale = 0;
+let initial = null;
+addEventListener("message", (e) => {
+  if (e.source !== parent || !e.data) return;
+  const m = e.data;
+  if (m.method === "notifications/artidir/changed") changed.push(m.params);
+  if (m.method === "notifications/artidir/stale") stale++;
+  if (m.method === "ui/notifications/tool-result") initial = m.params.structuredContent;
+  if (!waiting.has(m.id)) return;
+  waiting.get(m.id)(m);
+  waiting.delete(m.id);
+});
+const post = (method, params) => parent.postMessage({ jsonrpc: "2.0", method, params }, "*");
+const request = (method, params) => new Promise((resolve) => {
+  const id = "b" + next++;
+  waiting.set(id, resolve);
+  parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+});
+const call = (name, args) => request("tools/call", { name, arguments: args });
+const until = async (test) => {
+  for (let i = 0; i < 300 && !test(); i++) await settle(50);
+  return test();
+};
+const app = "{{app}}";
+(async () => {
+  const hello = await request("ui/initialize", {
+    protocolVersion: "2026-01-26", appInfo: { name: "b", version: "1" }, appCapabilities: {},
+  });
+  const experimental = (hello.result.hostCapabilities || {}).experimental || {};
+  R("live", experimental["artidir/live"] ? "yes" : "no");
+  post("ui/notifications/initialized", {});
+  await until(() => initial);
+  const notes = initial.files.find((f) => f.file === "data/notes.md") || {};
+  const saved = await call("arti_save", { app, file: "data/notes.md", text: "mine", baseRevision: notes.revision });
+  R("saved", saved.result && !saved.result.isError ? "ok" : "refused");
+  // Its own save would have come back by now.
+  await settle(1500);
+  R("heard-own-save", changed.length);
+  R("ready", "yes");
+
+  const written = await until(() => changed.some((c) => c.file === "data/notes.md" && c.revision));
+  const last = changed.filter((c) => c.file === "data/notes.md" && c.revision).pop() || {};
+  R("changed", written ? last.file : "nothing");
+  const read = (await call("arti_read", { app, file: "data/notes.md" })).result.structuredContent;
+  R("changed-revision", last.revision === read.revision ? "the file's" : "other");
+  R("changed-content", read.content);
+  R("changed-keys", Object.keys(last).sort().join(","));
+  R("removing", "yes");
+
+  const gone = await until(() => changed.some((c) => c.file === "data/notes.md" && c.revision === null));
+  R("removed", gone ? "revision null" : "nothing");
+  R("stale", stale);
+  done();
+})();
+</script>
+</body></html>

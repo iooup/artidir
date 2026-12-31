@@ -1,0 +1,126 @@
+{
+  "id": "A-283",
+  "title": "A waiting file that leads out of its app is read as unreadable, by the page and by a window alike, and nothing of where it leads is given",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/format.md#36-lists-a-page-may-be-given",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "elsewhere/questions.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"far-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"A question kept elsewhere\", \"kind\": \"see\"}]}\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/alpha/data/waiting.json",
+        "target": "../../../elsewhere/questions.json"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/room"
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "waiting": {
+                "ref": "main:apps/alpha/data/waiting.json",
+                "state": "unreadable"
+              }
+            }
+          ]
+        },
+        "never": [
+          "A question kept elsewhere",
+          "far-1",
+          "elsewhere"
+        ]
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:apps/room"
+        }
+      },
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "waiting": {
+                "ref": "main:apps/alpha/data/waiting.json",
+                "state": "unreadable"
+              }
+            }
+          ]
+        },
+        "never": [
+          "A question kept elsewhere",
+          "far-1",
+          "elsewhere"
+        ]
+      }
+    }
+  ]
+}

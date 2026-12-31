@@ -1,0 +1,40 @@
+{
+  "id": "A-277",
+  "title": "A standalone page asks for no list: its guest is refused the list as one not given it",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "notes/page.html",
+        "text": "<p>page</p>\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "notes/page.html"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:notes/page.html"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+/* @artidir/client house style: one look a guest may adopt or ignore
+ * (spec/rendering.md §3). It uses only the tokens of tokens.css, follows
+ * the reader's appearance, and gives user text its own direction.
+ */
+@layer artidir-style {
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    font: var(--font-weight-normal) var(--font-text-md-size) / var(--font-text-md-line-height) var(--font-sans);
+  }
+  h1, h2, h3 { font-weight: var(--font-weight-semibold); margin-block: 0 0.5em; }
+  h1 { font-size: var(--font-heading-lg-size); line-height: var(--font-heading-lg-line-height); }
+  h2 { font-size: var(--font-heading-md-size); line-height: var(--font-heading-md-line-height); }
+  h3 { font-size: var(--font-heading-sm-size); line-height: var(--font-heading-sm-line-height); }
+  p, li, td, th, input, textarea { unicode-bidi: plaintext; }
+  code, pre, kbd { font-family: var(--font-mono); font-size: var(--font-text-sm-size); font-variant-ligatures: none; }
+  a { color: var(--color-text-info); }
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+    border: var(--border-width-regular) solid var(--color-border-primary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-secondary);
+    padding-block: 6px;
+    padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { background: var(--color-background-tertiary); }
+  button.primary { background: var(--color-background-inverse); color: var(--color-text-inverse); border-color: transparent; }
+  button:disabled, input:disabled { color: var(--color-text-disabled); background: var(--color-background-disabled); cursor: default; }
+  :focus-visible { outline: 2px solid var(--color-ring-primary); outline-offset: 2px; }
+  .card {
+    background: var(--color-background-secondary);
+    border: var(--border-width-regular) solid var(--color-border-secondary);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 12px;
+  }
+  .muted { color: var(--color-text-secondary); }
+  .danger { color: var(--color-text-danger); }
+}

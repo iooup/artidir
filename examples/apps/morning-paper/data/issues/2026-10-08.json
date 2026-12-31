@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "date": "2026-10-08",
+  "number": 12,
+  "title": "The Morning Paper",
+  "subtitle": "A sample issue: the city, the people, and every story in it are invented.",
+  "publishedAt": "2026-10-08T06:30:00+03:00",
+  "by": "Morning Editor",
+  "readMinutes": 3,
+  "pulse": [
+    {
+      "label": "Selma Bay",
+      "value": "24°",
+      "delta": "rain after 17:00",
+      "tone": "down"
+    },
+    {
+      "label": "Harbour tram",
+      "value": "Normal",
+      "delta": "all night Fri",
+      "tone": "up"
+    },
+    {
+      "label": "Library loans",
+      "value": "2 due tomorrow"
+    },
+    {
+      "label": "Book club",
+      "value": "Tonight 19:30"
+    }
+  ],
+  "lead": {
+    "id": "night-tram",
+    "section": "City",
+    "headline": "The harbour tram will run all night from Friday",
+    "deck": "A three-month trial filled more seats after midnight than the noon trams do, so the city keeps it.",
+    "body": [
+      "Trams will leave every half hour between midnight and five, on the whole line. The last stop is the airport, which no bus reaches at that hour.",
+      "Hospital staff asked for the trial and used it most. One seat in three after two in the morning was a nurse going home.",
+      "The fare stays the same. The city pays for the extra hours by running two fewer trams at noon, when they are half empty."
+    ],
+    "takeaway": "An early weekend flight no longer needs a taxi: the 04:30 tram arrives before the first check-in opens.",
+    "source": {
+      "label": "The Harbour Courier"
+    }
+  },
+  "sections": [
+    {
+      "id": "science",
+      "title": "Science",
+      "kicker": "Two results worth knowing",
+      "items": [
+        {
+          "id": "soil-sensors",
+          "headline": "Cheap soil sensors agree with the dear ones",
+          "summary": "Gardeners buried both side by side for a season. The readings differed by less than the two ends of one flower bed.",
+          "tag": "Garden",
+          "whyItMatters": "One cheap sensor in each bed tells you more than one good sensor in the shed.",
+          "source": {
+            "label": "Marrow Bay Institute"
+          }
+        },
+        {
+          "id": "reef",
+          "headline": "A reef grown in a tank takes hold in open water",
+          "summary": "Nine corals in ten were alive a year after divers moved them. The ones set close together did best.",
+          "tag": "Oceans",
+          "whyItMatters": "It gives the harbour a way to repair its own breakwater.",
+          "source": {
+            "label": "Marrow Bay Institute"
+          }
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "title": "Books",
+      "kicker": "For tonight",
+      "items": [
+        {
+          "id": "shopping-lists",
+          "headline": "A novel told in shopping lists wins the Lantern Prize",
+          "summary": "A family’s twenty years, read from what they bought. The judges called it the saddest use of the word “candles” they had met.",
+          "tag": "Prize",
+          "whyItMatters": "It is next on the club’s list, and the library has three copies.",
+          "source": {
+            "label": "The Lantern Review"
+          }
+        },
+        {
+          "id": "evening-library",
+          "headline": "مكتبة الحي تفتح أبوابها مساءً",
+          "summary": "تستقبل المكتبة القرّاء حتى العاشرة ليلًا من الأحد إلى الأربعاء، وفيها ركن هادئ للأطفال.",
+          "tag": "المكتبة",
+          "whyItMatters": "تستطيع إعادة الكتابين غدًا بعد العمل.",
+          "source": {
+            "label": "بريد الميناء"
+          }
+        }
+      ]
+    }
+  ],
+  "sourcesRead": [
+    {
+      "name": "The Harbour Courier",
+      "ok": true
+    },
+    {
+      "name": "Marrow Bay Institute",
+      "ok": true
+    },
+    {
+      "name": "The Lantern Review",
+      "ok": true
+    },
+    {
+      "name": "Weather desk",
+      "ok": false,
+      "note": "yesterday’s forecast"
+    }
+  ]
+}

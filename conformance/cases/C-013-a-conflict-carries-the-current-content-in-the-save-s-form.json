@@ -1,0 +1,124 @@
+{
+  "id": "C-013",
+  "title": "A conflict carries the current content in the form the save used",
+  "level": "C",
+  "spec": [
+    "spec/api.md#5-errors",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/data/pic.bin",
+        "bytes": "AAEC/w=="
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "bind": {
+        "board": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "next",
+              "title": "Next"
+            }
+          ]
+        },
+        "baseRevision": "$board"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": []
+        },
+        "baseRevision": "$board"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict",
+          "data": {
+            "current": {
+              "content": {
+                "version": 1,
+                "columns": [
+                  {
+                    "id": "next",
+                    "title": "Next"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/pic.bin"
+      },
+      "bind": {
+        "pic": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/pic.bin",
+        "base64": "CQgH/g==",
+        "baseRevision": "$pic"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/pic.bin",
+        "base64": "AAAA",
+        "baseRevision": "$pic"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict",
+          "data": {
+            "current": {
+              "content": "CQgH/g=="
+            }
+          }
+        }
+      }
+    }
+  ]
+}

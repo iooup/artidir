@@ -1,0 +1,10 @@
+---
+source: hosts/cli/tests/cli.rs
+---
+{
+  "error": {
+    "reason": "not_found",
+    "ref": "main:apps/w/data/none.json"
+  },
+  "reportVersion": 1
+}

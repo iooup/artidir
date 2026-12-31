@@ -1,0 +1,101 @@
+{
+  "id": "C-044",
+  "title": "An agent given an app inside an app saves its data, and never the page an app around it names as its entry",
+  "level": "C",
+  "spec": [
+    "spec/capabilities.md#1-model",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/hub/arti.json",
+        "text": "{\"arti\": 2, \"entry\": \"inner/data/page.html\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/hub/inner/app.html",
+        "text": "<p>inner</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/hub/inner/data/page.html",
+        "text": "<p>hub</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/hub/inner/data/notes.json",
+        "text": "{}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/hub/inner"
+    ],
+    "allowWrite": [
+      "main:apps/hub/inner"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/hub/inner",
+        "file": "data/page.html"
+      },
+      "bind": {
+        "page": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/hub/inner",
+        "file": "data/page.html",
+        "text": "<p>mine</p>\n",
+        "baseRevision": "$page"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        },
+        "fileUnchanged": "apps/hub/inner/data/page.html"
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/hub/inner",
+        "file": "data/notes.json"
+      },
+      "bind": {
+        "notes": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/hub/inner",
+        "file": "data/notes.json",
+        "data": {
+          "n": 1
+        },
+        "baseRevision": "$notes"
+      },
+      "expect": {
+        "result": {
+          "file": "data/notes.json"
+        }
+      }
+    }
+  ]
+}

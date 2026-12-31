@@ -1,0 +1,94 @@
+{
+  "id": "A-049",
+  "title": "Changing code needs its grant and never reaches data or another app",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowCode": [
+      "main:apps/journal"
+    ],
+    "apps": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "bind": {
+        "drev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_update_app",
+        "arguments": {
+          "app": "main:apps/journal",
+          "file": "data/entries.json",
+          "text": "[1]\n",
+          "baseRevision": "$drev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/journal/data/entries.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/journal",
+          "file": "data/entries.json",
+          "data": [
+            1
+          ],
+          "baseRevision": "$drev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/journal/data/entries.json"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/app.html"
+      },
+      "bind": {
+        "trev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_update_app",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "text": "<!doctype html>\n",
+          "baseRevision": "$trev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/tasks/app.html"
+      }
+    }
+  ]
+}

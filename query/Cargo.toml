@@ -1,0 +1,26 @@
+[package]
+name = "artidir-query"
+description = "artidir-query: runs one read-only statement on one SQLite database, and ends"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "artidir-query"
+path = "src/main.rs"
+
+# Nothing of the core, the `artidir` binary, or a host, but the limits and
+# the code they share in artidir-base: `cargo xtask check` holds it (decision
+# 56, decision 61). Each other dependency is a row of docs/dependencies.md.
+[dependencies]
+artidir-base.workspace = true
+rusqlite = { workspace = true, features = ["hooks", "limits"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true

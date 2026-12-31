@@ -1,0 +1,12 @@
+{
+  "arti": 2,
+  "name": "Disk",
+  "desc": "Which folders take the space on this Mac, measured when you ask",
+  "icon": "archive",
+  "accent": "#3b7a57",
+  "outbox": { "folder": "outbox", "receipts": "receipts.json" },
+  "waiting": { "file": "waiting.json" },
+  "schemas": {
+    "sizes.json": "schemas/sizes.v1.json"
+  }
+}

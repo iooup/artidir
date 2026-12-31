@@ -1,0 +1,41 @@
+{
+  "id": "A-014",
+  "title": "Hidden files are not listed; a folder with an ignored manifest still lists its files",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#3-secure-resolution",
+    "spec/format.md#7-validation"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:notes"
+      },
+      "expect": {
+        "entriesInclude": [
+          "notes/hello.md"
+        ],
+        "entriesExclude": [
+          "notes/.hidden.md"
+        ]
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:apps/broken"
+      },
+      "expect": {
+        "entriesInclude": [
+          "apps/broken/readme.md",
+          "apps/broken/arti.json"
+        ]
+      }
+    }
+  ]
+}

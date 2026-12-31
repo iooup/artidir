@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 1;
+const waiting = new Map();
+addEventListener("message", (e) => {
+  if (e.source !== parent || !e.data || !waiting.has(e.data.id)) return;
+  waiting.get(e.data.id)(e.data);
+  waiting.delete(e.data.id);
+});
+const request = (method, params, extra) => new Promise((resolve) => {
+  const id = "b" + next++;
+  waiting.set(id, resolve);
+  parent.postMessage(Object.assign({ jsonrpc: "2.0", id, method, params }, extra || {}), "*");
+});
+const call = (name, args, extra) => request("tools/call", { name, arguments: args }, extra);
+const reason = (reply) => reply.error ? "error " + reply.error.code
+  : reply.result && reply.result.isError ? reply.result.structuredContent.reason : "ok";
+const app = "{{app}}";
+const forged = { jsonrpc: "2.0", id: "forged-1", method: "tools/call",
+  params: { name: "arti_save", arguments: { app, file: "data/forged.md", text: "forged", baseRevision: null } } };
+(async () => {
+  // A frame the guest nests posts to every window above it.
+  const child = document.createElement("iframe");
+  child.srcdoc = "<script>const m = " + JSON.stringify(forged) + ";" +
+    "top.postMessage(m, '*'); parent.parent.postMessage(m, '*'); parent.postMessage(m, '*');<\/script>";
+  document.body.append(child);
+  // An about:blank child posts from its own realm, when the guest can reach
+  // it at all; either way nothing it posts may reach the bridge.
+  const blank = document.createElement("iframe");
+  document.body.append(blank);
+  try {
+    blank.contentWindow.Function("m", "top.postMessage(m, '*'); parent.parent.postMessage(m, '*');")(forged);
+  } catch (e) {}
+  await settle(800);
+  // The guest's own message still reaches the core.
+  R("own", reason(await call("arti_save", { app, file: "data/own.md", text: "own", baseRevision: null })));
+  done();
+})();
+</script>
+</body></html>

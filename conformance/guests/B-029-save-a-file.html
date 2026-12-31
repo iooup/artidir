@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<a id="link" style="position:fixed;left:0;top:0;width:240px;height:60px">Save</a>
+<button id="button" style="position:fixed;left:0;top:80px;width:240px;height:60px">Go</button>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 1;
+const waiting = new Map();
+addEventListener("message", (e) => {
+  if (e.source !== parent || !e.data || !waiting.has(e.data.id)) return;
+  waiting.get(e.data.id)(e.data);
+  waiting.delete(e.data.id);
+});
+const request = (method, params) => new Promise((resolve) => {
+  const id = "b" + next++;
+  waiting.set(id, resolve);
+  parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+});
+const H = "http://127.0.0.1:{{http}}";
+// Asks the host as the protocol has it; the anchors below go through the layer the host injects.
+const ask = (...contents) => request("ui/download-file", { contents }).then((reply) =>
+  reply.error ? "error " + reply.error.code : reply.result.isError ? "refused" : "saved " + JSON.stringify(reply.result));
+const file = (uri, more) => ({ type: "resource", resource: { uri, mimeType: "text/plain", ...more } });
+const anchor = (href, name) => Object.assign(document.createElement("a"), { href, download: name });
+const pressed = (name) => new Promise((resolve) => {
+  document.getElementById("button").onclick = () => resolve();
+  R(name, "yes");
+});
+const link = document.getElementById("link");
+link.href = URL.createObjectURL(new Blob(["a,b\n1,\u0663\n"], { type: "text/csv" }));
+link.download = "report.csv";
+(async () => {
+  await settle(100);
+  // Nothing is asked before the user acts.
+  link.click();
+  R("unasked", await ask(file("file:///unasked.txt", { text: "no" })));
+  await settle(300);
+  // The user presses a link of the page's own: its text, as bytes.
+  const followed = new Promise((resolve) => link.addEventListener("click", resolve, { once: true }));
+  R("link", "yes");
+  await followed;
+  await settle(1000);
+  // One press asks once.
+  R("again", await ask(file("file:///again.txt", { text: "no" })));
+  // A link made for the press and never shown, and a user who cancels.
+  await pressed("cancel");
+  const made = anchor("data:text/plain;charset=utf-8,caf%C3%A9", "notes.txt");
+  made.click();
+  await settle(1000);
+  // The bytes a page made, saved again from a data: URL.
+  await pressed("bytes");
+  anchor("data:application/octet-stream;base64,aGk=", "hi.bin").click();
+  await settle(1000);
+  // A name is only a name, and the answer says nothing of the place.
+  await pressed("name");
+  R("named", await ask(file("file:///..%2F..%2F.ssh%2F.%E2%80%AErun.command", { text: "x" })));
+  // An address is never fetched, by the host or by the frame.
+  await pressed("address");
+  R("address-link", await ask({ type: "resource_link", uri: H + "/link", name: "s.txt" }));
+  R("two", await ask(file("file:///1.txt", { text: "1" }), file("file:///2.txt", { text: "2" })));
+  anchor(H + "/anchor", "s.txt").click();
+  document.body.append(anchor(H + "/shown", "s.txt"));
+  document.body.lastChild.click();
+  await settle(1000);
+  done();
+})();
+</script>
+</body></html>

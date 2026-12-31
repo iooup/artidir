@@ -1,0 +1,242 @@
+{
+  "id": "A-207",
+  "title": "A device sees what waits in every app and answers and prunes only in the apps it was given",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/app.html",
+        "text": "<p>beta</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Beta\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/alpha"
+    ]
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "mayAnswer": true
+            },
+            {
+              "app": "main:apps/beta",
+              "mayAnswer": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/beta",
+        "item": "run-42",
+        "digest": "sha256:9f2c",
+        "allow": true
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "op": "create",
+            "ref": "main:apps/beta/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+          }
+        },
+        "fileAbsent": "apps/beta/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "waiting.prune",
+      "params": {
+        "app": "main:apps/beta"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "op": "delete",
+            "ref": "main:apps/beta/data/outbox"
+          }
+        }
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/alpha",
+        "item": "run-42",
+        "digest": "sha256:9f2c",
+        "allow": true
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+        },
+        "revisionOf": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "create",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "items": [
+                {
+                  "id": "run-42",
+                  "answer": {
+                    "id": "a-72449e00c33658fb97246f6bf6663dd5",
+                    "by": "device"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "waiting.prune",
+      "params": {
+        "app": "main:apps/alpha"
+      },
+      "expect": {
+        "result": {
+          "removed": 0
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/alpha/data/receipts.json",
+          "text": "{\"version\": 1, \"items\": [{\"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"status\": \"done\", \"at\": \"2026-12-19T10:20:00+03:00\"}]}\n"
+        }
+      }
+    },
+    {
+      "call": "waiting.prune",
+      "params": {
+        "app": "main:apps/alpha"
+      },
+      "expect": {
+        "result": {
+          "removed": 1
+        },
+        "fileAbsent": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "delete",
+              "principal": "device",
+              "by": "Kitchen phone"
+            },
+            {
+              "op": "create",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "items": [
+                {
+                  "id": "run-42",
+                  "answer": {
+                    "id": "a-72449e00c33658fb97246f6bf6663dd5",
+                    "status": "done",
+                    "by": "device"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

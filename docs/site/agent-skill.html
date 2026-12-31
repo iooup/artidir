@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المهارة: ما يعلّم وكيلك أن يبني في artidir</title>
+<meta name="description" content="المهارة تعليمات يقرؤها وكيلك البرمجي: كيف تثبّتها، ومهامها السبع مع طلب جاهز لكل واحدة، وما تنتظر فيه موافقتك، وكيف تعرف أنها الحالية.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/device.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/workspace.js"></script>
+<script defer src="assets/ground.js"></script>
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/space.js"></script>
+<script defer src="assets/mac.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-agent-skill">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html" aria-current="page">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#install">ثبّت المهارة</a><a href="#tasks">المهام السبع</a><a href="#asks">ما تنتظر فيه موافقتك</a><a href="#current">تأكد أنها الحالية</a><a href="#without">وكيل بلا مهارة</a><a href="#inside">ما في المهارة</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>المهارة</h1>
+  <p class="lead">تعليمات يقرؤها وكيلك البرمجي، فيعرف كيف يصنع تطبيقًا في artidir، ويغيّره، ويصلحه، ويبني وكيلًا يملؤه. تثبّتها مرة واحدة.</p>
+</header>
+<section id="install">
+  <h2>ثبّت المهارة</h2>
+  <ol class="steps">
+    <li><b>افتح <span dir="ltr">Settings › Agents</span></b>
+      <p>في نافذة artidir، والاختصار <kbd dir="ltr">⌘,</kbd> يفتح الإعدادات.</p></li>
+    <li><b>اضغط <span dir="ltr">Install Agent Skill…</span></b>
+      <p>يريك ما سيفعله في كل مكان قبل أن يفعله، ولا يطلب كلمة مرور.</p></li>
+    <li><b>ابدأ جلسة جديدة مع وكيلك</b>
+      <p>ثم اذكر artidir في طلبك، فيحمّل الوكيل المهارة وحده.</p></li>
+  </ol>
+  <p>يضع artidir رابطًا اسمه <code>artidir</code> في مكانين يقرأ منهما الوكلاء مهاراتهم: <code>~/.claude/skills</code> لـ <bdi>Claude Code</bdi>، و<code>~/.agents/skills</code> للوكلاء الذين يتبعون اصطلاح <bdi>Agent Skills</bdi>.</p>
+  <p>يؤدي كل رابط إلى المهارة التي داخل <span dir="ltr">artidir.app</span>، فتُحدَّث معه. وإن كان هناك شيء بالاسم نفسه ليس من artidir، تركه كما هو.</p>
+</section>
+<section id="tasks">
+  <h2>المهام السبع</h2>
+  <p>يختار الوكيل المهمة من طلبك، ويقول لك في آخر عمله أيها اتبع. هذا طلب جاهز لكل مهمة، وغيرها في <a href="ask.html">طلبات جاهزة</a>.</p>
+  <div class="ask">
+    <h3>اصنع تطبيقًا <code>create-app</code></h3>
+    <p class="say"><q>اصنع في artidir متتبعًا لسقي النباتات: اسم كل نبتة، ومتى سقيتها آخر مرة.</q></p>
+    <dl class="does">
+      <div><dt>تصلح لـ</dt><dd>أداة جديدة، أو دفتر يزيد مع الوقت</dd></div>
+      <div><dt>تفعل</dt><dd>تبدأ من أقرب قالب، وتفحص التطبيق، وتفتحه، وتقرأ أخطاءه. وتسألك من يملؤه</dd></div>
+      <div><dt>تكتب</dt><dd>مجلدًا جديدًا في <code>apps/</code></dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>أدخل صفحة صُنعت في مكان آخر <code>import-page</code></h3>
+    <p class="say"><q>اجعل الملف habits.html الذي في التنزيلات تطبيقًا في artidir، كما هو.</q></p>
+    <dl class="does">
+      <div><dt>تصلح لـ</dt><dd>صفحة حفظتها من محادثة، أو صدّرتها من أداة أخرى</dd></div>
+      <div><dt>تفعل</dt><dd>تأخذ الصفحة كما هي، وتضع داخلها ما تحمّله من الإنترنت بعد أن توافق</dd></div>
+      <div><dt>تكتب</dt><dd>مجلدًا جديدًا في <code>apps/</code>. ويبقى ملفك الأصلي في مكانه</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>احفظ ملفًا واحدًا <code>save-artifact</code></h3>
+    <p class="say"><q>ارسم مخطط تسجيل الدخول في هذا المشروع، واحفظه في artidir.</q></p>
+    <dl class="does">
+      <div><dt>تصلح لـ</dt><dd>صفحة، أو رسم، أو صورة، أو فيديو يقوم بنفسه، من أي مشروع أو بلا مشروع</dd></div>
+      <div><dt>تفعل</dt><dd>تضع داخل الصفحة كل ما تحتاجه، وتنسخ الملف باسم جديد، ثم تفتحه لك</dd></div>
+      <div><dt>تكتب</dt><dd>ملفًا جديدًا في <code>artifacts/</code>، في مجلد باسم المشروع. ولا تكتب فوق ملف موجود</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>غيّر تطبيقًا <code>change-app</code></h3>
+    <p class="say"><q>في قائمة القراءة في artidir، اعرض عدد الكتب فوق كل عمود.</q></p>
+    <dl class="does">
+      <div><dt>تصلح لـ</dt><dd>ميزة، أو حقل، أو عرض، أو أيقونة</dd></div>
+      <div><dt>تفعل</dt><dd>تقرأ قواعد الملفات وبياناتها أولًا، فتبقى بياناتك القديمة تعمل</dd></div>
+      <div><dt>تكتب</dt><dd>صفحة التطبيق، وملف <code>arti.json</code>، وقواعد الملفات. ويبقى <code>data/</code> كما هو</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>أصلح تطبيقًا <code>fix-app</code></h3>
+    <p class="say"><q>قائمة القراءة في artidir لا تحفظ الكتاب الجديد. ابحث عن السبب وأصلحه.</q></p>
+    <dl class="does">
+      <div><dt>تصلح لـ</dt><dd>تطبيق يفتح فارغًا، أو زر لا يعمل، أو حفظ ضاع</dd></div>
+      <div><dt>تفعل</dt><dd>تقرأ الأخطاء المسجّلة ونتيجة <code>check</code>، ثم تصلح الشيفرة</dd></div>
+      <div><dt>تكتب</dt><dd>شيفرة التطبيق. ويبقى <code>data/</code> كما هو</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>ابنِ وكيلًا يملأ تطبيقًا <code>create-agent</code></h3>
+    <p class="say"><q>كل صباح، اكتب في artidir ملخصًا لملاحظاتي من أمس: صفحة لكل يوم، في دفتر.</q></p>
+    <dl class="does">
+      <div><dt>تصلح لـ</dt><dd>سكربت أو وكيل يكتب بيانات تطبيق، في موعد أو حين تطلبه</dd></div>
+      <div><dt>تفعل</dt><dd>تكتب تعليماته وبطاقته، وتشغّله مرة، ثم تعرض عليك الموعد</dd></div>
+      <div><dt>تكتب</dt><dd>مجلدًا في <code>agents/</code>، بلا مفتاح API ولا كلمة مرور في ملفاته</dd></div>
+    </dl>
+  </div>
+  <div class="ask">
+    <h3>أصلح وكيلًا <code>fix-agent</code></h3>
+    <p class="say"><q>أوقف وكيل Weekly review في artidir إلى أن أطلب تشغيله من جديد.</q></p>
+    <dl class="does">
+      <div><dt>تصلح لـ</dt><dd>وكيل تأخّر أو أخطأ، أو تغيير موعده، أو إيقافه. وللعطل تنسخ الطلب من النافذة: <a href="agents.html#repair">أصلح وكيلًا تأخّر أو أخطأ</a></dd></div>
+      <div><dt>تفعل</dt><dd>ما في الطلب وحده، في ذلك الوكيل وحده</dd></div>
+      <div><dt>تكتب</dt><dd>مجلد الوكيل، والملفات التي يملؤها. وتغيّر الموعد بعد موافقتك</dd></div>
+    </dl>
+  </div>
+</section>
+<section id="asks">
+  <h2>ما تنتظر فيه موافقتك</h2>
+  <ul>
+    <li><b>جلب شيء من الإنترنت.</b> حين تحمّل صفحة قديمة مكتبة، يسمّي الوكيل العناوين أولًا.</li>
+    <li><b>تثبيت موعد، أو تغييره، أو إيقافه.</b> يريك الوكيل السطور نفسها قبل أن يشغّلها.</li>
+    <li><b>وصول تطبيق إلى موقع جديد.</b> يكتبه الوكيل في <code>arti.json</code>، ثم تسألك النافذة: <a href="permissions.html">الأذونات</a>.</li>
+  </ul>
+  <p>هذه تعليمات يتبعها الوكيل، ولا تمنعه من شيء. ما يستطيعه تحدّه إعداداته هو: <a href="agents.html#coding">صِل وكيلًا برمجيًا</a>.</p>
+</section>
+<section id="current">
+  <h2>تأكد أنها الحالية</h2>
+  <p>شغّل هذا الأمر، وهو يقرأ ولا يكتب:</p>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">افحص الجهاز</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir doctor</code></pre></figure>
+  <p>وفي نتيجته سطر لكل مكان:</p>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">المهارة في النتيجة</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>agent skill:
+  agents  ~/.agents/skills  artidir's, current
+  claude  ~/.claude/skills  artidir's, current</code></pre></figure>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>ما يقوله السطر</th><th>معناه</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>artidir's, current</code></td><td>المهارة مثبّتة، ومن نسخة artidir التي عندك</td></tr>
+      <tr><td><code>artidir's, from another version</code></td><td>من نسخة أخرى. ثبّتها من جديد من <b dir="ltr">Settings › Agents</b></td></tr>
+      <tr><td><code>not installed</code></td><td>لا مهارة في هذا المكان</td></tr>
+      <tr><td><code>not artidir's</code></td><td>في المكان شيء اسمه <code>artidir</code> ليس من artidir، فيبقى كما هو. ولتضع المهارة مكانه، انقله ثم ثبّتها</td></tr>
+    </tbody>
+  </table></div>
+  <p>وإن نقلت artidir إلى مجلد آخر، أخبرتك النافذة وعرضت التثبيت من جديد.</p>
+</section>
+<section id="without">
+  <h2>وكيل بلا مهارة</h2>
+  <p>كل وكيل يستطيع أن يقرأ تعليمات كتابة التطبيق نفسها، وهي جزء من artidir:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الوكيل</th><th>من أين يقرؤها، وما ينفّذه</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">محادثة، عبر MCP</td><td>من الأداة <code>arti_contract</code>.<br>يصنع تطبيقًا إن شغّلت <span dir="ltr">Create apps</span>، ويغيّره ويصلحه إن شغّلت <span dir="ltr">Change code</span>. أما بطاقة الوكيل فيعطيك نصها، وتضعها أنت: <a href="agents.html#chat">صِل وكيل محادثة</a></td></tr>
+      <tr><td class="k">برمجي لا يقرأ المهارات</td><td>من الأمر <code>artidir contract</code>.<br>يصنع ويغيّر ويصلح، إن طلبت منه أن يقرأها أولًا</td></tr>
+    </tbody>
+  </table></div>
+  <p class="say"><q>شغّل artidir contract واقرأ ما يطبعه، ثم اصنع لي في artidir قائمة قراءة.</q></p>
+</section>
+<section id="inside">
+  <h2>ما في المهارة</h2>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الملف</th><th>ما فيه</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>SKILL.md</code></td><td>متى تُستعمل، وأي مهمة لأي طلب. <a href="../../.agents/skills/artidir/SKILL.md">اقرأها كاملة</a></td></tr>
+      <tr><td><code>create-app.md</code> وستة مثله</td><td>لكل مهمة ملف: ما تلتزم به، وخطواتها، وما يقوله الوكيل في آخرها</td></tr>
+      <tr><td><code>references/</code></td><td>دوال الصفحة، وملف <code>arti.json</code>، والقوالب</td></tr>
+      <tr><td><code>agent-templates/</code></td><td>قوالب الوكلاء: <a href="schedule.html">وكيل يكتب في موعد</a></td></tr>
+      <tr><td><code>examples/</code></td><td>أمثلة كاملة، بملفاتها</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

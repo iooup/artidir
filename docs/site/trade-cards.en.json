@@ -1,0 +1,18 @@
+{
+ "keep": [],
+ "pairs": [
+  ["بطاقة لكل صفقة: رسمها، وملاحظتك، ونتيجتها. جرّبه في الصفحة على بيانات تجريبية، وانظر الملف الذي يتغيّر.", "A card for each trade: its chart, your note, and the result. Try it on the page with sample data, and see the file that changes."],
+  ["يكتبه: أنت من التطبيق، أو أي برنامج", "Written by: you, from the app, or any program"],
+  ["يكتبه: أنت", "Written by: you"],
+  ["أنت أو برنامج", "You or a program"],
+  ["أضاف الوكيل يومًا من كشف الوسيط، فظهرت بطاقته.", "The agent added a day from the broker’s statement, and its card appeared."],
+  ["صفقات اليوم: الأسعار، والملاحظة، واسم اللقطة.", "The day’s trades: the prices, the note, and the screenshot’s name."],
+  ["الأدوات وقيمة نقطتها، وأسماء ما تكرره من خطط وأخطاء.", "The instruments and what their point is worth, and the names of the setups and mistakes you repeat."],
+  ["لقطات الشاشة التي تحفظها هنا. يعرضها التطبيق ولا يغيّرها.", "The screenshots you save here. The app shows them and never changes them."],
+  ["أضف كشف الوسيط", "Add the broker’s statement"],
+  ["أضف ملخص الأسبوع", "Add a week’s summary"],
+  ["في تطبيق <b dir=\"ltr\">Trade Cards</b> في artidir، أضف سطرًا بعد كل أسبوع: كم صفقة فيه، وكم التزمت فيه بخطتي. ولا تغيّر صفقاتي.", "In the <b dir=\"ltr\">Trade Cards</b> app in artidir, add a line after each week: how many trades it had, and how many followed my plan. Do not change my trades."],
+  ["حوّل تطبيق <b dir=\"ltr\">Trade Cards</b> في artidir إلى العربية: كل كلمة في صفحته، وتواريخه وأعداده، واجعل الصفحة تُقرأ من اليمين. ولا تلمس ما في <bdi>data/</bdi>.", "Put the <b dir=\"ltr\">Trade Cards</b> app in artidir into my language: every word of its page, its dates and numbers, and the side the page reads from. Leave everything in <bdi>data/</bdi> alone."],
+  ["أعد تطبيق <b dir=\"ltr\">Trade Cards</b> إلى artidir: نزّل <span dir=\"ltr\">https://artidir.com/apps/trade-cards.zip</span>، وضع المجلد الذي فيه داخل <bdi>apps/</bdi> في مساحة العمل. إن كان هناك مجلد باسمه فلا تلمسه واسألني. ثم شغّل <bdi>artidir check --strict</bdi> عليه وافتحه لي.", "Bring the <b dir=\"ltr\">Trade Cards</b> app back to artidir: download <span dir=\"ltr\">https://artidir.com/apps/trade-cards.zip</span>, and put the folder in it inside <bdi>apps/</bdi> in the workspace. If a folder of that name is there, leave it alone and ask me. Then run <bdi>artidir check --strict</bdi> on it and open it for me."]
+ ]
+}

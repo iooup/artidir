@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "currency": "SAR",
+  "categories": [
+    { "id": "home", "name": "Home and bills", "limit": 4500 },
+    { "id": "groceries", "name": "Groceries", "limit": 2600 },
+    { "id": "dining", "name": "Dining out", "limit": 900 },
+    { "id": "transport", "name": "Transport", "limit": 850 },
+    { "id": "kids", "name": "School and kids", "limit": 1500 },
+    { "id": "health", "name": "Health", "limit": 400 },
+    { "id": "fun", "name": "Outings", "limit": 600 },
+    { "id": "giving", "name": "صدقة وهدايا", "limit": 500 }
+  ],
+  "rules": [
+    { "match": "مخبز", "category": "groceries" },
+    { "match": "Hypermarket", "category": "groceries" },
+    { "match": "Fuel", "category": "transport" },
+    { "match": "صيدلية", "category": "health" },
+    { "match": "Electricity", "category": "home" },
+    { "match": "Cafe", "category": "dining" },
+    { "match": "مطعم", "category": "dining" }
+  ]
+}

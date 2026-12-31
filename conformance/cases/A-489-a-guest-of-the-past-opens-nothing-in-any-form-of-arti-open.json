@@ -1,0 +1,97 @@
+{
+  "id": "A-489",
+  "title": "A guest of the past opens nothing, in any form of `arti_open`",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Tasks\", \"schemas\": {\"board.json\": \"schemas/board.v1.json\"}, \"folders\": {\"labs\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at",
+    "folders": {
+      "labs": "main:notes"
+    }
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "ref": "main:notes/hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "labs",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        }
+      }
+    }
+  ]
+}

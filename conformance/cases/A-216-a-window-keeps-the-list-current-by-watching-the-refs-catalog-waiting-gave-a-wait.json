@@ -1,0 +1,115 @@
+{
+  "id": "A-216",
+  "title": "A window keeps the list current by watching the Refs catalog.waiting gave, a waiting file not yet there among them",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/events.md#4-consumers"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/gamma/app.html",
+        "text": "<p>gamma</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/gamma/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Gamma\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "mkdir": {
+        "rel": "apps/gamma/data"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/gamma",
+              "items": [],
+              "waiting": {
+                "ref": "main:apps/gamma/data/waiting.json"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "refs": [
+          "main:apps/gamma/data/waiting.json",
+          "main:apps/gamma/data/receipts.json"
+        ]
+      },
+      "bind": {
+        "sub": "result.subscription"
+      },
+      "expect": {
+        "result": {
+          "generation": 0
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/gamma/data/waiting.json",
+          "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+        }
+      }
+    },
+    {
+      "await": {
+        "notifications": [
+          {
+            "method": "watch.invalidated",
+            "params": {
+              "subscription": "$sub",
+              "generation": 1,
+              "refs": [
+                "main:apps/gamma/data/waiting.json"
+              ],
+              "reason": "external"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/gamma",
+              "items": [
+                {
+                  "id": "run-42"
+                }
+              ],
+              "waiting": {
+                "state": "valid",
+                "revision": "sha256:ddf4c2488028c7ab6bd7a10a5747e0a9eb306753e86320bf6b52d06fe1bd6a4f"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

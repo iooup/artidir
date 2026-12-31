@@ -1,0 +1,305 @@
+{
+  "id": "A-154",
+  "title": "Binding refuses what is not a request, a folder, or an app; unbinding ends it; network consent stays apart",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"network\": [\"api.example.com\"], \"folders\": {\"labs\": {}}}\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "labs-link",
+        "target": "apps"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "nope",
+        "folder": "main:apps"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:absent"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found"
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "nowhere:apps"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:notes",
+        "name": "labs",
+        "folder": "main:apps"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "required"
+              }
+            ],
+            "network": {
+              "consent": "required"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:labs-link"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:apps"
+              }
+            ],
+            "network": {
+              "consent": "required"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:apps"
+              }
+            ],
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:notes"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:notes"
+              }
+            ],
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.revoke",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:notes"
+              }
+            ],
+            "network": {
+              "consent": "required"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.unbind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "required"
+              }
+            ],
+            "network": {
+              "consent": "granted"
+            }
+          }
+        },
+        "never": [
+          "main:notes"
+        ]
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:apps"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/arti.json",
+          "text": "{\"arti\": 2, \"folders\": {\"other\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "other",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "granted"
+        ]
+      }
+    }
+  ]
+}

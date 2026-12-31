@@ -1,0 +1,62 @@
+{
+  "id": "A-481",
+  "title": "A file made since the moment is not there in the past, and nothing is guessed",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json",
+        "content": "{}"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks/data/new.json"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/new.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found"
+        },
+        "never": [
+          "gone"
+        ]
+      }
+    }
+  ]
+}

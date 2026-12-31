@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "Tasks",
+  "desc": "What to do, and what is done",
+  "icon": "check",
+  "inbox": {
+    "folder": "inbox",
+    "ext": "txt",
+    "desc": "Something to do"
+  }
+}

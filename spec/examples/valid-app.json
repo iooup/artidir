@@ -1,0 +1,12 @@
+{
+  "arti": 2,
+  "name": "Tasks",
+  "desc": "A board of tasks with a checklist per card.",
+  "icon": "kanban",
+  "accent": "#3f4fd8",
+  "entry": "app.html",
+  "schemas": {
+    "board.json": "schemas/board.v1.json",
+    "archive/*.json": "schemas/card.v1.json"
+  }
+}

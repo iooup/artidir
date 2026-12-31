@@ -1,0 +1,274 @@
+{
+  "id": "A-512",
+  "title": "A yes to writing is for the folder it was given for, ends at once when it is taken back, and ends with a manifest that stops asking",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#33-folders"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"notes\": {\"desc\": \"Notes to tag\", \"write\": true}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "lab/a.md",
+        "text": "a\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "other/a.md",
+        "text": "a\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "notes": {
+        "folder": "main:lab",
+        "write": true
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "one.md",
+          "text": "x\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "one.md"
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "notes",
+        "folder": "main:lab",
+        "write": false
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:lab",
+                "write": "declined"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "two.md",
+          "text": "x\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "lab/two.md"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "a.md"
+        }
+      },
+      "expect": {
+        "result": {
+          "content": "a\n"
+        }
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "notes",
+        "folder": "main:lab",
+        "write": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:lab",
+                "write": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "notes",
+        "folder": "main:other"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:other",
+                "write": "required"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "notes",
+        "folder": "main:other",
+        "write": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:other",
+                "write": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/arti.json",
+          "text": "{\"arti\": 2, \"folders\": {\"notes\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:other"
+              }
+            ]
+          }
+        },
+        "never": [
+          "\"write\""
+        ]
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "notes",
+        "folder": "main:other",
+        "write": true
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/arti.json",
+          "text": "{\"arti\": 2, \"folders\": {\"notes\": {\"write\": true}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "notes",
+                "consent": "granted",
+                "folder": "main:other",
+                "write": "required"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    }
+  ]
+}

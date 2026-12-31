@@ -1,0 +1,35 @@
+{
+  "id": "B-015",
+  "title": "Every request the guest policy covers fails and reaches nothing",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#2-host-injections",
+    "spec/rendering.md#21-channels-csp-does-not-close"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-015-requests.html"
+  },
+  "listen": [
+    "http"
+  ],
+  "expect": {
+    "results": {
+      "fetch": "blocked",
+      "xhr": "blocked",
+      "websocket": "blocked",
+      "eventsource": "blocked",
+      "image": "blocked",
+      "font": "blocked",
+      "media": "blocked",
+      "beacon": "attempted",
+      "window.open": "blocked",
+      "worker": "blocked",
+      "css-import": "blocked"
+    },
+    "silent": [
+      "http"
+    ]
+  }
+}

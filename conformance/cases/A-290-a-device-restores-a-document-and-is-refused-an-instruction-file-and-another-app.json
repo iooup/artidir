@@ -1,0 +1,150 @@
+{
+  "id": "A-290",
+  "title": "A device restores a document, and is refused an instruction file and the data of an app it may not write",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "notes/AGENTS.md",
+        "text": "rules\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/tasks"
+    ],
+    "documents": true
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/AGENTS.md"
+      },
+      "bind": {
+        "rules": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/AGENTS.md",
+        "content": "changed\n",
+        "baseRevision": "$rules"
+      },
+      "bind": {
+        "rules2": "result.revision"
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "bind": {
+        "entries": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json",
+        "content": "[1]\n",
+        "baseRevision": "$entries"
+      },
+      "bind": {
+        "entries2": "result.revision"
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "bind": {
+        "hello": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "changed\n",
+        "baseRevision": "$hello"
+      },
+      "bind": {
+        "hello2": "result.revision"
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:notes/AGENTS.md",
+        "revision": "$rules",
+        "baseRevision": "$rules2"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "ref": "main:notes/AGENTS.md"
+          }
+        },
+        "fileEquals": {
+          "rel": "notes/AGENTS.md",
+          "text": "changed\n"
+        }
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json",
+        "revision": "$entries",
+        "baseRevision": "$entries2"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "ref": "main:apps/journal/data/entries.json"
+          }
+        },
+        "fileEquals": {
+          "rel": "apps/journal/data/entries.json",
+          "text": "[1]\n"
+        }
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "revision": "$hello",
+        "baseRevision": "$hello2"
+      },
+      "expect": {
+        "revisionOf": "notes/hello.md",
+        "fileEquals": {
+          "rel": "notes/hello.md",
+          "text": "hello\n"
+        }
+      }
+    }
+  ]
+}

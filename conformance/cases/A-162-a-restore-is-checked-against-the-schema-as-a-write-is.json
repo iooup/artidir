@@ -1,0 +1,86 @@
+{
+  "id": "A-162",
+  "title": "A restore is checked against the mapped schema as a write is",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#51-replace",
+    "spec/refs-and-storage.md#8-history",
+    "spec/format.md#8-data-schemas"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "old": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }",
+        "baseRevision": "$old"
+      },
+      "bind": {
+        "new": "result.revision"
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/tasks/schemas/board.v1.json",
+          "text": "{ \"$schema\": \"https://json-schema.org/draft/2020-12/schema\", \"type\": \"object\", \"required\": [\"version\", \"columns\"], \"properties\": { \"version\": { \"const\": 1 }, \"columns\": { \"type\": \"array\", \"minItems\": 1 } } }\n"
+        }
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "revision": "$old",
+        "baseRevision": "$new"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/columns"
+          }
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/tasks/schemas/board.v1.json",
+          "text": "{ \"$schema\": \"https://json-schema.org/draft/2020-12/schema\", \"type\": \"object\", \"required\": [\"version\", \"columns\"], \"properties\": { \"version\": { \"const\": 1 }, \"columns\": { \"type\": \"array\" } } }\n"
+        }
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "revision": "$old",
+        "baseRevision": "$new"
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [] }\n"
+        }
+      }
+    }
+  ]
+}

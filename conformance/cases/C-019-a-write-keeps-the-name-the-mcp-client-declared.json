@@ -1,0 +1,72 @@
+{
+  "id": "C-019",
+  "title": "A write keeps the name the MCP client declared",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ],
+    "by": "claude-code"
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "next",
+              "title": "Next"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "file": "data/board.json"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "mcp",
+              "by": "claude-code"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

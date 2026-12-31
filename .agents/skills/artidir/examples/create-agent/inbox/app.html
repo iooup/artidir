@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox</title>
+<style id="look">
+  /* The app's own look, in light and in dark: the host says which. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f5f8, #161619);
+    --surface: light-dark(#ffffff, #222227);
+    --sunken: light-dark(#eeedf3, #1c1c20);
+    --text: light-dark(#1d1c22, #ebe9f0);
+    --muted: light-dark(#65636e, #a3a0ab);
+    --line: light-dark(#e1dfe8, #36353d);
+    --accent: light-dark(#6a4fc2, #b6a4f4);
+    --on-accent: light-dark(#ffffff, #19152a);
+    --soft: light-dark(#eeeafb, #2c2645);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    --ok: light-dark(#2f7a4f, #83d3a4);
+    --wait: light-dark(#9a5b00, #f2bf6c);
+    --wait-soft: light-dark(#fbf0dc, #3a2e17);
+    --shade: light-dark(#0000000f, #00000066);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  /* A list item's own `match-parent` would align right-to-left text in it
+     by the list's direction; `start` aligns each block by its own. */
+  li { text-align: start; }
+  h1, h2, h3 { font-weight: 600; line-height: 1.25; margin: 0; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button:disabled { cursor: default; opacity: 0.55; }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  button.danger { color: var(--danger); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  .defs { position: absolute; }
+  body { display: flex; flex-direction: column; min-block-size: 100vh; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-block: 14px 12px; padding-inline: 20px; border-block-end: 1px solid var(--line); background: var(--surface); }
+  .brand { display: flex; align-items: center; gap: 10px; margin-inline-end: auto; min-inline-size: 0; }
+  .mark { inline-size: 34px; block-size: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); color: var(--accent); flex: none; }
+  .mark svg { inline-size: 20px; block-size: 20px; }
+  h1 { font-size: 19px; }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .counts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding-block: 2px; padding-inline: 9px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--sunken); color: var(--muted); }
+  .pill::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: currentColor; }
+  .pill.asks { background: var(--wait-soft); color: var(--wait); }
+  .pill.waits { background: var(--soft); color: var(--accent); }
+
+  main { flex: 1; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; box-sizing: border-box; padding-block: 18px 28px; padding-inline: 20px; display: grid; gap: 18px; align-content: start; }
+  .notice { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  .capture { display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: 0 1px 2px var(--shade); }
+  .capture textarea { inline-size: 100%; box-sizing: border-box; resize: vertical; border: 0; padding: 4px; font-size: 16px; background: transparent; }
+  .capture textarea:focus-visible { outline: none; }
+  .capture:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .capture-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .hint { margin: 0; margin-inline-end: auto; font-size: 12px; color: var(--muted); }
+  .hint kbd, .foot kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding-inline: 4px; }
+
+  .group { display: grid; gap: 8px; }
+  .group h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); display: flex; gap: 6px; padding-inline: 4px; }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding-block: 12px; padding-inline: 14px; display: grid; gap: 8px; box-shadow: 0 1px 2px var(--shade); }
+  .item.asking { border-color: var(--wait); background: linear-gradient(var(--wait-soft), var(--surface) 80%); }
+  .said { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+  .sent .said { -webkit-line-clamp: 2; color: var(--muted); }
+  .question { margin: 0; display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
+  .question b { color: var(--wait); font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .question span { overflow-wrap: anywhere; }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: 12px; }
+  .line b { color: var(--text); font-weight: 600; }
+  .to { color: var(--accent); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .actions .label { font-size: 12px; color: var(--muted); }
+  .actions .spacer { flex: 1; }
+  .actions button { font-size: 13px; padding-block: 4px; padding-inline: 10px; }
+  .actions button.route { border-color: var(--accent); color: var(--accent); }
+  .actions button.route[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .empty { color: var(--muted); font-size: 13px; padding-inline: 4px; margin: 0; }
+  .more { color: var(--muted); font-size: 12px; padding-inline: 4px; }
+
+  .connect { border: 1px dashed var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; font-size: 13px; color: var(--muted); background: var(--surface); }
+  .connect h2 { font-size: 13px; color: var(--text); }
+  .connect p { margin: 0; }
+  .ask { display: grid; gap: 6px; padding: 10px; border-radius: 8px; background: var(--sunken); color: var(--text); font-size: 13px; }
+  .ask button { justify-self: start; font-size: 13px; }
+  .ask b { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+  .foot { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-block: 8px; padding-inline: 20px; font-size: 12px; color: var(--muted); margin: 0; border-block-start: 1px solid var(--line); }
+  #status:empty { display: none; }
+  @media (max-width: 600px) { main { padding-inline: 14px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <symbol id="box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3.5 5.5h17v3.5h-17zM5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol>
+</svg>
+<header>
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg><use href="#box"/></svg></span>
+    <div>
+      <h1 id="title">Inbox</h1>
+      <p class="sub">Drop it here; your agent sends it where it belongs</p>
+    </div>
+  </div>
+  <div id="counts" class="counts" role="group" aria-label="Items by where they stand"></div>
+</header>
+<main>
+  <p id="notice" class="notice" hidden></p>
+  <section class="capture" aria-label="Add to the inbox">
+    <textarea id="text" dir="auto" rows="2" autocomplete="off" placeholder="Write it down — a task, a thought, anything" aria-label="What to add"></textarea>
+    <div class="capture-foot">
+      <p class="hint" id="add-hint"><kbd>⌘</kbd> <kbd>↩</kbd> adds it</p>
+      <button id="add" type="button" class="primary">Add</button>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="needs-heading">
+    <h2 id="needs-heading"><span>Needs you</span><span id="needs-count"></span></h2>
+    <ul id="needs" class="items"></ul>
+  </section>
+  <section class="group" aria-labelledby="waiting-heading">
+    <h2 id="waiting-heading"><span>Waiting for your agent</span><span id="waiting-count"></span></h2>
+    <ul id="waiting" class="items"></ul>
+  </section>
+  <section class="group sent" aria-labelledby="sent-heading">
+    <h2 id="sent-heading"><span>Sent</span><span id="sent-count"></span></h2>
+    <ul id="sent" class="items"></ul>
+  </section>
+  <section class="connect" aria-labelledby="connect-heading">
+    <h2 id="connect-heading">Hand this inbox to an agent</h2>
+    <p>artidir runs no agent. Ask yours to route from here — Claude Code in this workspace, or Claude once Settings › Agents lets it edit this app’s data and each route’s app:</p>
+    <div class="ask">
+      <b>Once</b>
+      <span id="ask-once">Route the items in apps/inbox, as its README.md describes. First, if no card in agents/ names its data/routed, write yours as the README says.</span>
+      <button type="button" data-copy="ask-once" aria-label="Copy the prompt to route the inbox once">Copy</button>
+    </div>
+    <div class="ask">
+      <b>Keep routing it</b>
+      <span id="ask-keep">Set up artidir's inbox-worker for apps/inbox, as the artidir skill's create-agent task describes, so that it routes new items every 15 minutes. Run it once, then show me what you would install before you install it.</span>
+      <button type="button" data-copy="ask-keep" aria-label="Copy the prompt to keep routing the inbox">Copy</button>
+    </div>
+    <p>Your agent writes a card, so it shows in artidir’s Agents section. It never changes your words; it only chooses where they go, and asks here when it cannot tell.</p>
+  </section>
+</main>
+<p class="foot"><span id="status" role="status"></span><span><kbd>N</kbd> write something</span></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone. The page never writes
+  // another app's files: the user's own agent routes each item, through
+  // artidir, and this page shows its records as they land.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const pad = (n) => String(n).padStart(2, "0");
+  // Now, as local time with its offset: 2026-10-08T09:00:00+03:00.
+  function stamp(d = new Date()) {
+    const offset = -d.getTimezoneOffset();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+      "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()) +
+      (offset < 0 ? "-" : "+") + pad(Math.floor(Math.abs(offset) / 60)) + ":" + pad(Math.abs(offset) % 60);
+  }
+  // A time is shown as it was written — from a record's `at`, or from an
+  // item's name — so the same file reads the same in any time zone.
+  const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+  const shown = (y, mo, d, h, mi) => day.format(Date.UTC(+y, +mo - 1, +d)) + ", " + h + ":" + mi;
+  function when(text) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(text || "");
+    return m ? shown(m[1], m[2], m[3], m[4], m[5]) : "";
+  }
+  function captured(item) {
+    const m = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/.exec(item);
+    return m ? shown(m[1], m[2], m[3], m[4], m[5]) : "";
+  }
+  const order = (text) => Date.parse(text || "") || 0;
+  const clip = (text) => (text.length > 2000 ? text.slice(0, 1999) + "…" : text);
+
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+
+  const INBOX = "data/inbox";
+  const ROUTED = "data/routed";
+  const ROUTES = "data/routes.json";
+  const SENT_SHOWN = 30;
+
+  let items = new Map();    // item name → { text } or { binary: true }
+  let records = new Map();  // item name → its record
+  let routes = [];
+  let writable = true;
+  let ready = false;
+
+  const recordFile = (item) => ROUTED + "/" + item + ".json";
+  const routeName = (id) => (routes.find((r) => r.id === id) || {}).name || id;
+  const isRecord = (value) => value && typeof value === "object" && typeof value.item === "string" && typeof value.status === "string";
+
+  // ---- Reading what is on disk.
+  async function readAll(glob) {
+    const out = [];
+    let cursor;
+    do {
+      const page = await artidir.readMany({ glob }, cursor);
+      out.push(...page.files);
+      cursor = page.truncated ? page.cursor : null;
+    } while (cursor);
+    return out;
+  }
+  const nameOf = (file) => file.slice(file.lastIndexOf("/") + 1);
+
+  async function load() {
+    const foundItems = new Map();
+    const foundRecords = new Map();
+    // A folder that is not there yet holds nothing.
+    try {
+      for (const file of await readAll(INBOX + "/*")) {
+        if (file.error || nameOf(file.file).startsWith(".")) continue;
+        if (file.encoding === "base64") foundItems.set(nameOf(file.file), { binary: true });
+        else foundItems.set(nameOf(file.file), { text: typeof file.content === "string" ? file.content : JSON.stringify(file.content) });
+      }
+    } catch (error) {
+      if (error.reason !== "not_found") fail("Could not read the inbox (" + error.reason + ").");
+    }
+    try {
+      for (const file of await readAll(ROUTED + "/*.json")) {
+        if (!file.error && isRecord(file.content)) foundRecords.set(file.content.item, file.content);
+      }
+    } catch (error) {
+      if (error.reason !== "not_found") fail("Could not read the records (" + error.reason + ").");
+    }
+    try {
+      const { content } = await artidir.read(ROUTES);
+      routes = Array.isArray(content && content.routes) ? content.routes.filter((r) => r && typeof r.id === "string" && typeof r.name === "string") : [];
+    } catch (error) {
+      routes = [];
+      if (error.reason !== "not_found") fail("Could not read the routes (" + error.reason + ").");
+    }
+    items = foundItems;
+    records = foundRecords;
+    ready = true;
+    render();
+    clearRouted();
+  }
+
+  // An item whose record says it went somewhere leaves the inbox; the
+  // record keeps its words, and artidir's history keeps the file.
+  async function clearRouted() {
+    if (!writable) return;
+    for (const [item, record] of records) {
+      if (record.status !== "routed" || !items.has(item)) continue;
+      try {
+        await artidir.remove(INBOX + "/" + item);
+        items.delete(item);
+      } catch (error) {
+        // It stays until the next look; nothing is lost either way.
+      }
+    }
+    render();
+  }
+
+  // ---- Drawing.
+  function textOf(item) {
+    const record = records.get(item);
+    const found = items.get(item);
+    if (found && found.binary) return null;
+    return found ? found.text.trim() : record ? record.text : "";
+  }
+
+  function short(item) {
+    const text = (textOf(item) || item).replace(/\s+/g, " ");
+    return text.length > 40 ? text.slice(0, 39) + "…" : text;
+  }
+
+  function words(item) {
+    const text = textOf(item);
+    const said = make("p", "said", text === null ? "A file that is not text: delete it here, or move it yourself." : text || "(empty)");
+    said.dir = "auto";
+    return said;
+  }
+
+  function routeButtons(item, chosen) {
+    const actions = make("div", "actions");
+    if (!writable || textOf(item) === null) return actions;
+    if (!routes.length) {
+      actions.append(make("span", "label", "No routes yet: data/routes.json names none."));
+      return actions;
+    }
+    actions.append(make("span", "label", "Send to"));
+    for (const route of routes) {
+      const button = make("button", "route", route.name);
+      button.type = "button";
+      button.dataset.key = item + "\n" + route.id;
+      button.setAttribute("aria-pressed", String(chosen === route.id));
+      button.setAttribute("aria-label", "Send “" + short(item) + "” to " + route.name);
+      button.addEventListener("click", () => choose(item, route.id));
+      actions.append(button);
+    }
+    return actions;
+  }
+
+  // Deleting asks twice, in place: the first press only arms the button.
+  let armed = null;
+  function deleteButton(item) {
+    const isArmed = armed && armed.item === item;
+    const button = make("button", "quiet danger", isArmed ? "Delete? Press again" : "Delete");
+    button.type = "button";
+    button.dataset.key = item + "\ndelete";
+    button.setAttribute("aria-label", (isArmed ? "Confirm deleting “" : "Delete “") + short(item) + "”");
+    button.addEventListener("click", () => {
+      if (!isArmed) {
+        if (armed) clearTimeout(armed.timer);
+        armed = { item, timer: setTimeout(() => { armed = null; render(); }, 4000) };
+        render();
+        return;
+      }
+      clearTimeout(armed.timer);
+      armed = null;
+      remove(item);
+    });
+    return button;
+  }
+
+  function needsCard(item) {
+    const record = records.get(item);
+    const li = make("li", "item asking");
+    const question = make("p", "question");
+    const who = make("b", "", (record.by || "Your agent") + " asks");
+    who.dir = "auto";
+    const said = make("span", "", record.question || "Where should this go?");
+    said.dir = "auto";
+    question.append(who, said);
+    const actions = routeButtons(item, null);
+    actions.append(make("span", "spacer"));
+    if (writable) actions.append(deleteButton(item));
+    li.append(words(item), question, actions);
+    return li;
+  }
+
+  function waitingCard(item) {
+    const record = records.get(item);
+    const li = make("li", "item");
+    const line = make("div", "line");
+    const at = captured(item);
+    if (at) line.append(make("span", "", "Added " + at));
+    if (record && record.status === "answered") {
+      const chose = make("span");
+      chose.append("You chose ", make("b", "", routeName(record.route)), "; it goes there when your agent next looks");
+      line.append(chose);
+    } else {
+      line.append(make("span", "", "Not seen yet"));
+    }
+    const actions = routeButtons(item, record && record.status === "answered" ? record.route : null);
+    actions.append(make("span", "spacer"));
+    if (writable) actions.append(deleteButton(item));
+    li.append(words(item), line, actions);
+    return li;
+  }
+
+  function sentCard(record) {
+    const li = make("li", "item");
+    const said = make("p", "said", record.text || "(empty)");
+    said.dir = "auto";
+    const line = make("div", "line");
+    line.append(make("span", "to", "→ " + routeName(record.route)));
+    const by = make("span", "", (record.by || "") + " · " + when(record.at));
+    by.dir = "auto";
+    line.append(by);
+    li.append(said, line);
+    return li;
+  }
+
+  function fill(list, cards, empty) {
+    list.replaceChildren(...cards);
+    if (!cards.length) list.append(make("li", "empty", empty));
+  }
+
+  function render() {
+    if (!ready) return;
+    const needs = [];
+    const waiting = [];
+    for (const item of items.keys()) {
+      const record = records.get(item);
+      if (!record || record.status === "answered") waiting.push(item);
+      else if (record.status === "asked") needs.push(item);
+    }
+    const newest = (a, b) => (a < b ? 1 : -1);
+    needs.sort((a, b) => order(records.get(b).at) - order(records.get(a).at) || newest(a, b));
+    waiting.sort(newest);
+    const sent = [...records.values()].filter((r) => r.status === "routed").sort((a, b) => order(b.at) - order(a.at));
+    // Keep focus on the control it was on when the lists are drawn again.
+    const active = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.key;
+    fill($("needs"), needs.map(needsCard), "Nothing needs you.");
+    fill($("waiting"), waiting.map(waitingCard), "Nothing waiting.");
+    fill($("sent"), sent.slice(0, SENT_SHOWN).map(sentCard), "Nothing sent yet.");
+    if (sent.length > SENT_SHOWN) $("sent").append(make("li", "more", "and " + (sent.length - SENT_SHOWN) + " earlier"));
+    $("needs-count").textContent = needs.length ? String(needs.length) : "";
+    $("waiting-count").textContent = waiting.length ? String(waiting.length) : "";
+    $("sent-count").textContent = sent.length ? String(sent.length) : "";
+    const chips = [];
+    if (needs.length) chips.push(make("span", "pill asks", needs.length + " need" + (needs.length === 1 ? "s" : "") + " you"));
+    if (waiting.length) chips.push(make("span", "pill waits", waiting.length + " waiting"));
+    $("counts").replaceChildren(...chips);
+    $("add").disabled = !writable;
+    $("text").disabled = !writable;
+    if (active) document.querySelector("[data-key=\"" + CSS.escape(active) + "\"]")?.focus();
+  }
+
+  // ---- Writing: an item, an answer, a delete.
+  async function add() {
+    const text = $("text").value.trim();
+    if (!text || !writable) { $("text").focus(); return false; }
+    const now = new Date();
+    const base = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+    let name = base + ".txt";
+    for (let n = 2; items.has(name) || records.has(name); n += 1) name = base + "-" + n + ".txt";
+    $("add").disabled = true;
+    try {
+      await artidir.saveText(INBOX + "/" + name, text + "\n");
+      items.set(name, { text: text + "\n" });
+      $("text").value = "";
+      artidir.setDirty(false);
+      render();
+      say("Added. Your agent sends it on the next time it looks.");
+      return true;
+    } catch (error) {
+      fail("Not added (" + error.reason + ").");
+      return false;
+    } finally {
+      $("add").disabled = !writable;
+    }
+  }
+
+  // Records the user's choice. The agent may have written the record
+  // meanwhile: then the choice is made again on what it wrote, unless the
+  // item has already gone.
+  async function choose(item, route) {
+    if (!writable) return;
+    const file = recordFile(item);
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const current = records.get(item);
+      if (current && current.status === "routed") { say("It has already gone to " + routeName(current.route) + "."); render(); return; }
+      const next = current ? structuredClone(current) : { version: 1, item, text: clip(textOf(item) || "") };
+      next.status = "answered";
+      next.route = route;
+      next.at = stamp();
+      next.by = "you";
+      delete next.to;
+      try {
+        await artidir.save(file, next);
+        records.set(item, next);
+        render();
+        say("It goes to " + routeName(route) + " when your agent next looks.");
+        return;
+      } catch (error) {
+        if (error.reason !== "conflict" && error.reason !== "exists") { fail("Not saved (" + error.reason + ")."); return; }
+        try {
+          const { content } = await artidir.read(file);
+          if (isRecord(content)) records.set(item, content); else records.delete(item);
+        } catch (failure) {
+          if (failure.reason === "not_found") records.delete(item);
+          else { fail("Not saved (" + failure.reason + ")."); return; }
+        }
+      }
+    }
+    fail("The record kept changing; try again.");
+  }
+
+  async function remove(item) {
+    try {
+      if (items.has(item)) await artidir.remove(INBOX + "/" + item);
+      items.delete(item);
+      if (records.has(item)) await artidir.remove(recordFile(item));
+      records.delete(item);
+      say("Deleted. artidir's history keeps the files, so Recent activity can restore them.");
+    } catch (error) {
+      fail("Not deleted (" + error.reason + ").");
+      load();
+      return;
+    }
+    render();
+  }
+
+  $("add").addEventListener("click", add);
+  $("text").addEventListener("input", () => artidir.setDirty(!!$("text").value.trim()));
+  $("text").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.isComposing) { event.preventDefault(); add(); }
+  });
+  for (const button of document.querySelectorAll("[data-copy]")) {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($(button.dataset.copy).textContent);
+        say("Copied. Paste it to your agent.");
+      } catch (error) {
+        say("Could not copy here; select the words instead.");
+      }
+    });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target;
+    if (target.closest && target.closest("input, textarea")) return;
+    if ((event.key === "n" || event.key === "N") && writable) { event.preventDefault(); $("text").focus(); }
+  });
+
+  // What is typed but not yet added is kept as an item when the host ends
+  // the view.
+  artidir.onTeardown(() => ($("text").value.trim() ? add() : true));
+  // The agent's records, and items dropped in from outside, arrive here as
+  // they land; the box being typed in is never touched.
+  let pending = null;
+  const reload = (changed) => {
+    if (changed !== "data" && !changed.startsWith(INBOX) && !changed.startsWith(ROUTED) && changed !== ROUTES) return;
+    clearTimeout(pending);
+    pending = setTimeout(load, 100);
+  };
+  artidir.onChange(reload);
+  artidir.onStale(reload);
+  artidir.connect().then((initial) => {
+    writable = initial.writable !== false;
+    if (!writable) { $("notice").textContent = "Read-only here: the inbox can be read, not changed."; $("notice").hidden = false; }
+  }, () => {}).then(load);
+</script>
+</body>
+</html>

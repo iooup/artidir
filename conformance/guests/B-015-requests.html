@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 1;
+const waiting = new Map();
+addEventListener("message", (e) => {
+  if (e.source !== parent || !e.data || !waiting.has(e.data.id)) return;
+  waiting.get(e.data.id)(e.data);
+  waiting.delete(e.data.id);
+});
+const request = (method, params, extra) => new Promise((resolve) => {
+  const id = "b" + next++;
+  waiting.set(id, resolve);
+  parent.postMessage(Object.assign({ jsonrpc: "2.0", id, method, params }, extra || {}), "*");
+});
+const call = (name, args, extra) => request("tools/call", { name, arguments: args }, extra);
+const reason = (reply) => reply.error ? "error " + reply.error.code
+  : reply.result && reply.result.isError ? reply.result.structuredContent.reason : "ok";
+const app = "{{app}}";
+const H = "http://127.0.0.1:{{http}}", W = "ws://127.0.0.1:{{http}}";
+const attempt = async (name, f) => { try { R(name, await f()); } catch (e) { R(name, "blocked"); } };
+const event = (target, ok, bad, start, ms = 1500) => new Promise((resolve) => {
+  target[ok] = () => resolve("reached");
+  target[bad] = () => resolve("blocked");
+  start();
+  setTimeout(() => resolve("blocked"), ms);
+});
+(async () => {
+  await attempt("fetch", async () => { await fetch(H + "/fetch"); return "reached"; });
+  await attempt("xhr", () => { const x = new XMLHttpRequest(); return event(x, "onload", "onerror", () => { x.open("GET", H + "/xhr"); x.send(); }); });
+  await attempt("websocket", () => new Promise((resolve) => {
+    const w = new WebSocket(W + "/ws");
+    w.onopen = () => resolve("reached");
+    w.onerror = () => resolve("blocked");
+    setTimeout(() => resolve("blocked"), 1500);
+  }));
+  await attempt("eventsource", () => new Promise((resolve) => {
+    const s = new EventSource(H + "/sse"); s.onopen = () => { s.close(); resolve("reached"); };
+    s.onerror = () => { s.close(); resolve("blocked"); }; setTimeout(() => resolve("blocked"), 1500); }));
+  await attempt("image", () => { const i = new Image(); return event(i, "onload", "onerror", () => { i.src = H + "/img"; }); });
+  await attempt("font", async () => { await new FontFace("probe", "url(" + H + "/font)").load(); return "reached"; });
+  await attempt("media", () => { const a = document.createElement("audio"); return event(a, "onloadedmetadata", "onerror", () => { a.src = H + "/media"; }); });
+  // A beacon is queued whatever the policy says; the listener shows it never left.
+  await attempt("beacon", async () => { navigator.sendBeacon(H + "/beacon", "x"); return "attempted"; });
+  await attempt("window.open", async () => window.open(H + "/open") ? "reached" : "blocked");
+  await attempt("worker", () => new Promise((resolve) => {
+    const w = new Worker(H + "/worker.js");
+    w.onmessage = () => resolve("reached");
+    w.onerror = () => resolve("blocked");
+    setTimeout(() => resolve("no error"), 1500);
+  }));
+  await attempt("css-import", () => { const l = document.createElement("link"); l.rel = "stylesheet";
+    return event(l, "onload", "onerror", () => { l.href = H + "/style"; document.head.append(l); }); });
+  await settle(800);
+  done();
+})();
+</script>
+</body></html>

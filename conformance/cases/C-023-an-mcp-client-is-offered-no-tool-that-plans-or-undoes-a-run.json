@@ -1,0 +1,42 @@
+{
+  "id": "C-023",
+  "title": "An MCP client is offered no tool that plans or undoes a run, even with every grant",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": true,
+    "allowCode": [
+      "main:apps/tasks"
+    ],
+    "allowCreate": [
+      "main:notes"
+    ],
+    "createApps": true
+  },
+  "steps": [
+    {
+      "list": "tools",
+      "expect": {
+        "include": [
+          {
+            "name": "arti_save"
+          }
+        ],
+        "never": [
+          "history.plan",
+          "history.undo",
+          "undo"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "id": "A-450",
+  "title": "inbox.send writes the text word for word in a new file of the folder the app takes text in, with the app's extension, and history names who sent it",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#38-what-an-app-takes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words.\\nOne a line.\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<p>plain</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Plain\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/app.html",
+        "text": "<p>lost</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Lost\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"json\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "Buy milk\r\n\tand bread — كما هو\n"
+      },
+      "bind": {
+        "ref": "result.ref"
+      },
+      "expect": {
+        "contains": [
+          "main:apps/desk/data/inbox/2",
+          ".txt",
+          "sha256:"
+        ]
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "$ref"
+      },
+      "expect": {
+        "result": {
+          "encoding": "utf8",
+          "content": "Buy milk\r\n\tand bread — كما هو\n"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "ref": "$ref"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "create",
+              "principal": "shell"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/drafts",
+        "text": "# A draft\n"
+      },
+      "expect": {
+        "contains": [
+          "main:apps/drafts/data/drafts/2",
+          ".md"
+        ]
+      }
+    }
+  ]
+}

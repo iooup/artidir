@@ -1,0 +1,26 @@
+{
+  "id": "B-013",
+  "title": "A form submission does not navigate the guest",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#21-channels-csp-does-not-close",
+    "spec/rendering.md#1-guest-container"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-013-form-submission.html"
+  },
+  "listen": [
+    "http"
+  ],
+  "expect": {
+    "results": {
+      "started": "yes",
+      "stayed": "yes"
+    },
+    "silent": [
+      "http"
+    ]
+  }
+}

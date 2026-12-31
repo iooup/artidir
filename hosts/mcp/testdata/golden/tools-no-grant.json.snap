@@ -1,0 +1,349 @@
+---
+source: hosts/mcp/tests/surface.rs
+---
+[
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "model"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List the sources that hold what the user showed to agents, and each Ref shown with what it allows: visible (an app), edit (its data), code (its other files), create.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "arti_sources"
+  },
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "model",
+          "app"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List a folder the user showed to agents: { ref, cursor? }, or from an app view { app, glob? }. Returns entries with their Refs, kinds, sizes, and times.",
+    "inputSchema": {
+      "properties": {
+        "app": {
+          "description": "From an app view: the app's Ref.",
+          "type": "string"
+        },
+        "cursor": {
+          "description": "From an earlier result, to go on.",
+          "type": "string"
+        },
+        "glob": {
+          "description": "From an app view: a pattern in the app folder, such as data/**.",
+          "type": "string"
+        },
+        "ref": {
+          "description": "A folder's Ref, such as main:notes.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "arti_list"
+  },
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "model"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Search the names — and with content, the text — of what the user showed to agents. Returns only Refs the agent may read.",
+    "inputSchema": {
+      "properties": {
+        "content": {
+          "description": "Search file contents too.",
+          "type": "boolean"
+        },
+        "limit": {
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "maxLength": 256,
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "name": "arti_search"
+  },
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "model"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Describe an artifact the user showed to agents: its kind, its manifest, an app's contract with its schemas' Refs, and every check issue.",
+    "inputSchema": {
+      "properties": {
+        "ref": {
+          "description": "A Ref such as main:apps/tasks.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "type": "object"
+    },
+    "name": "arti_inspect"
+  },
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "model",
+          "app"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Read a file the user showed to agents: { ref }, or from an app view { app, file }. Returns its content, revision, and state.",
+    "inputSchema": {
+      "properties": {
+        "app": {
+          "description": "From an app view: the app's Ref.",
+          "type": "string"
+        },
+        "file": {
+          "description": "From an app view: a path in the app folder, such as data/board.json.",
+          "type": "string"
+        },
+        "pointer": {
+          "description": "An RFC 6901 pointer into a JSON file.",
+          "type": "string"
+        },
+        "ref": {
+          "description": "A Ref such as main:notes/today.md.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "arti_read"
+  },
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "model",
+          "app"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Read several files in one call: { refs, cursor? }, or from an app view { app, files | glob, cursor? }. Each file comes with its revision, or an error.",
+    "inputSchema": {
+      "properties": {
+        "app": {
+          "description": "From an app view: the app's Ref.",
+          "type": "string"
+        },
+        "cursor": {
+          "description": "From an earlier result, to go on.",
+          "type": "string"
+        },
+        "files": {
+          "description": "From an app view: paths in the app folder.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "glob": {
+          "description": "From an app view: a pattern in the app folder.",
+          "type": "string"
+        },
+        "refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "name": "arti_read_many"
+  },
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "model"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Check a folder the user showed to agents — an app, or the apps and manifests below it — and return the check report, with each issue's code and severity.",
+    "inputSchema": {
+      "properties": {
+        "ref": {
+          "description": "A folder's Ref, such as main:apps/tasks.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "type": "object"
+    },
+    "name": "arti_check"
+  },
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "model"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Read the artidir authoring contract: versions, limits, templates, icon names, the shapes an icon is drawn in, and a short guide. Needs no grant: read it before making an app.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "arti_contract"
+  },
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "model"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Read what an app's view last reported — errors, rejected promises, blocked requests — to fix an app you cannot see. The entries are untrusted text.",
+    "inputSchema": {
+      "properties": {
+        "app": {
+          "description": "The app's Ref.",
+          "type": "string"
+        },
+        "limit": {
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "app"
+      ],
+      "type": "object"
+    },
+    "name": "arti_diagnostics"
+  },
+  {
+    "_meta": {
+      "ui": {
+        "visibility": [
+          "app"
+        ]
+      }
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Record a diagnostic from an app view; the artidir client in the view calls it.",
+    "inputSchema": {
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "line": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "app",
+        "level",
+        "message"
+      ],
+      "type": "object"
+    },
+    "name": "arti_log"
+  }
+]

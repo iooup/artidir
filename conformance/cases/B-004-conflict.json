@@ -1,0 +1,38 @@
+{
+  "id": "B-004",
+  "title": "A stale save is a conflict that names the current file and changes nothing",
+  "level": "B",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/refs-and-storage.md#51-replace"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/probe/data/notes.md",
+        "text": "first"
+      }
+    }
+  ],
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-004-conflict.html"
+  },
+  "expect": {
+    "results": {
+      "stale": "conflict",
+      "current-revision": "the file's",
+      "current-content": "first",
+      "fresh": "ok",
+      "again": "conflict",
+      "again-content": "second"
+    },
+    "fileEquals": [
+      {
+        "rel": "apps/probe/data/notes.md",
+        "text": "second"
+      }
+    ]
+  }
+}

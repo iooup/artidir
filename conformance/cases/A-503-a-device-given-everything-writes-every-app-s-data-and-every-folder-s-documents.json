@@ -1,0 +1,145 @@
+{
+  "id": "A-503",
+  "title": "A device given everything writes every app's data and every folder's documents, and nothing a device never holds",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/refs-and-storage.md#6-preferences-and-machine-state"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "given": "basic"
+  },
+  "principal": {
+    "kind": "device",
+    "name": "Window",
+    "everything": true
+  },
+  "steps": [
+    {
+      "call": "core.hello",
+      "params": {},
+      "expect": {
+        "result": {
+          "device": {
+            "name": "Window",
+            "documents": true,
+            "documentSources": [
+              "given"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json",
+        "content": "{}"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/new.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:notes/new.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/AGENTS.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "notes/AGENTS.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:todo.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "todo.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/other.html",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/tasks/other.html"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:apps/tasks/data/new.json",
+        "content": "{}"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "prefs.get",
+      "params": {},
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "devices.get",
+      "params": {},
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

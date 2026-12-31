@@ -1,0 +1,64 @@
+{
+  "id": "A-139",
+  "title": "A card shows nothing of a fill its reader may not read, and no state",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#2-check"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/mixed/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Mixed\", \"agent\": {\"fills\": [\"main:notes/hello.md\", \"main:apps/tasks/data/board.json\"], \"expect\": \"P1D\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "private/agent/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Private\", \"agent\": {\"fills\": [\"main:notes/hello.md\"]}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "read": [
+      "main:agents",
+      "main:notes"
+    ]
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/mixed",
+              "fills": [
+                {
+                  "ref": "main:notes/hello.md",
+                  "readable": true,
+                  "file": "main:notes/hello.md"
+                },
+                {
+                  "ref": "main:apps/tasks/data/board.json",
+                  "readable": false
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "\"state\"",
+          "\"file\":\"main:apps/tasks/data/board.json\"",
+          "main:apps/tasks\"",
+          "main:private",
+          "Private"
+        ]
+      }
+    }
+  ]
+}

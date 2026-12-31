@@ -1,0 +1,1817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Paper</title>
+<style id="look">
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f3ec, #141312);
+    --surface: light-dark(#ffffff, #1d1b19);
+    --sunken: light-dark(#ede8dc, #181614);
+    --text: light-dark(#1a1715, #ede9e1);
+    --muted: light-dark(#645c54, #a59d94);
+    --line: light-dark(#dfd8ca, #322e2a);
+    --rule: light-dark(#241f1c, #59524a);
+    --accent: light-dark(#b84032, #e4786b);
+    --on-accent: light-dark(#ffffff, #1d0c09);
+    --soft: light-dark(#f8e7e4, #341e1b);
+    --ok: light-dark(#246b45, #77c99a);
+    --ok-soft: light-dark(#e5f3ea, #1a3024);
+    --wait: light-dark(#9a5d00, #f0bf67);
+    --wait-soft: light-dark(#fbf1dc, #362a14);
+    --danger: light-dark(#b03025, #f4978b);
+    --shade: light-dark(#0000000d, #00000059);
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font: 15px/1.58 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  li { text-align: start; }
+  h1, h2, h3, h4 { margin: 0; font-weight: 650; line-height: 1.24; }
+  button, input, textarea, select {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 11px;
+  }
+  button { cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease; }
+  button:hover:not(:disabled) { border-color: var(--muted); }
+  button:disabled { cursor: default; opacity: 0.48; }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+  button.primary:hover:not(:disabled) { filter: brightness(1.06); }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  button.quiet:hover:not(:disabled) { background: var(--sunken); color: var(--text); border-color: transparent; }
+  button.chip-btn { border-radius: 999px; font-size: 13px; padding-block: 4px; padding-inline: 10px; }
+  button.chip-btn.active { background: var(--soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button.danger { color: var(--danger); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  body { display: flex; flex-direction: column; min-block-size: 100vh; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); }
+
+  /* Top control strip */
+  .topbar {
+    position: sticky; inset-block-start: 0; z-index: 4;
+    background: var(--surface); border-block-end: 1px solid var(--line);
+    padding-block: 10px; padding-inline: 20px;
+  }
+  .topbar-in {
+    max-inline-size: 64rem; margin-inline: auto;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  }
+  .nav-group {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: var(--sunken); border: 1px solid var(--line);
+    border-radius: 9px; padding: 2px;
+  }
+  .nav-group button {
+    border: 0; background: transparent; padding-block: 4px; padding-inline: 9px;
+    font-size: 14px; line-height: 1.2;
+  }
+  .nav-group button:hover:not(:disabled) { background: var(--surface); }
+  .nav-group select {
+    border: 0; background: transparent; padding-block: 4px; padding-inline: 8px;
+    font-size: 13px; font-weight: 600; min-inline-size: 10.5rem;
+  }
+  .topbar-spacer { flex: 1; min-inline-size: 8px; }
+  .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pill-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 600; padding-block: 2px; padding-inline: 8px;
+    border-radius: 999px; background: var(--sunken); color: var(--muted);
+  }
+  .pill-badge.new { background: var(--wait-soft); color: var(--wait); }
+  .pill-badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill-badge.accent { background: var(--soft); color: var(--accent); }
+
+  /* Contextual banners */
+  .banners { max-inline-size: 64rem; inline-size: calc(100% - 40px); margin-inline: auto; display: grid; gap: 10px; margin-block-start: 14px; }
+  .banner {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    padding-block: 9px; padding-inline: 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); font-size: 13px;
+  }
+  .banner.offer { border-color: var(--accent); background: var(--soft); }
+  .banner.warn { border-color: var(--wait); background: var(--wait-soft); }
+  .banner .msg { flex: 1; min-inline-size: 12rem; }
+  .banner strong { font-weight: 650; }
+
+  /* Main broadsheet */
+  main { flex: 1; padding-block: 18px 44px; padding-inline: 20px; }
+  .paper { max-inline-size: 64rem; margin-inline: auto; display: grid; gap: 22px; }
+
+  /* Masthead */
+  .masthead {
+    padding-block: 12px 18px;
+    border-block-start: 3px solid var(--rule);
+    border-block-end: 1px solid var(--rule);
+    display: grid; gap: 10px;
+  }
+  .mast-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+    font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted);
+  }
+  .mast-meta .sep { opacity: 0.45; }
+  .mast-title-row {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 18px;
+  }
+  #title {
+    font-family: var(--serif); font-size: clamp(30px, 5vw, 44px);
+    font-weight: 700; letter-spacing: -0.02em; line-height: 1.08;
+  }
+  .mast-sub { margin: 0; font-size: 16px; color: var(--muted); max-inline-size: 46rem; }
+
+  /* Pulse strip */
+  .pulse {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: 10px;
+  }
+  .pulse-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding-block: 11px; padding-inline: 14px; display: grid; gap: 3px;
+    box-shadow: 0 1px 2px var(--shade);
+  }
+  .pulse-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .pulse-row { display: flex; align-items: baseline; gap: 8px; }
+  .pulse-val { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+  .pulse-delta { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .pulse-delta.up { color: var(--ok); }
+  .pulse-delta.down { color: var(--danger); }
+
+  /* Waiting card (agent questions) */
+  .waiting-wrap { display: grid; gap: 12px; }
+  .wait-card {
+    background: var(--surface); border: 1px solid var(--wait); border-radius: 12px;
+    padding-block: 14px; padding-inline: 16px; display: grid; gap: 10px;
+    box-shadow: 0 2px 6px var(--shade);
+  }
+  .wait-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .wait-kicker {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--wait); background: var(--wait-soft); padding-block: 2px; padding-inline: 8px; border-radius: 999px;
+  }
+  .wait-title { font-family: var(--serif); font-size: 18px; font-weight: 700; }
+  .wait-detail { margin: 0; font-size: 14px; color: var(--muted); }
+  .wait-options { display: grid; gap: 6px; }
+  .wait-opt {
+    display: flex; align-items: flex-start; gap: 9px; text-align: start;
+    padding-block: 8px; padding-inline: 11px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); font-size: 14px;
+  }
+  .wait-opt:hover { border-color: var(--accent); }
+  .wait-opt input { margin-block-start: 3px; flex-shrink: 0; }
+  .wait-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .wait-input { inline-size: 100%; min-block-size: 4.5rem; resize: vertical; }
+
+  /* Lead story */
+  .lead-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding-block: 22px; padding-inline: clamp(18px, 3vw, 28px);
+    display: grid; gap: 14px; box-shadow: 0 2px 8px var(--shade);
+  }
+  .kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .kicker {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .lead-headline {
+    font-family: var(--serif); font-size: clamp(23px, 3.2vw, 31px);
+    font-weight: 700; line-height: 1.18; letter-spacing: -0.015em;
+  }
+  .lead-deck { margin: 0; font-size: 16px; color: var(--muted); line-height: 1.5; }
+  .lead-body { display: grid; gap: 11px; font-size: 15.5px; line-height: 1.68; }
+  .lead-body p { margin: 0; }
+  .takeaway {
+    background: var(--sunken); border: 1px solid var(--line); border-radius: 8px;
+    padding-block: 10px; padding-inline: 14px;
+    font-size: 14px;
+  }
+  .takeaway strong { color: var(--accent); font-weight: 650; }
+
+  /* Sections grid */
+  .sections { display: grid; gap: 24px; }
+  .sec-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px;
+    padding-block-end: 8px; border-block-end: 2px solid var(--line); margin-block-end: 14px;
+  }
+  .sec-head h2 { font-family: var(--serif); font-size: 21px; }
+  .sec-kicker { font-size: 13px; color: var(--muted); }
+  .story-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: 14px; align-items: start;
+  }
+  .story {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding-block: 16px; padding-inline: 18px; display: grid; gap: 10px;
+    box-shadow: 0 1px 3px var(--shade); min-inline-size: 0;
+  }
+  .story.offered, .lead-card.offered { border-color: var(--accent); box-shadow: 0 0 0 2px var(--soft); }
+  .story-top { display: flex; align-items: center; gap: 8px; }
+  .tag-pill {
+    font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase;
+    padding-block: 2px; padding-inline: 8px; border-radius: 999px;
+    background: var(--sunken); color: var(--muted);
+  }
+  .story h3 { font-family: var(--serif); font-size: 18px; line-height: 1.28; }
+  .story-summary { margin: 0; font-size: 14.5px; line-height: 1.58; }
+  .why {
+    margin: 0; font-size: 13px; color: var(--muted);
+    padding-block-start: 8px; border-block-start: 1px dashed var(--line);
+  }
+  .why strong { color: var(--text); font-weight: 600; }
+
+  /* Action row */
+  .story-foot {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding-block-start: 6px;
+  }
+  .source-btn {
+    margin-inline-end: auto; font-size: 12px; color: var(--muted);
+    background: transparent; border: 0; padding-block: 3px; padding-inline: 0;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .source-btn:hover { color: var(--accent); border-color: transparent; }
+  .source-label { margin-inline-end: auto; font-size: 12px; color: var(--muted); }
+
+  /* Inline deep-dive composer & attached briefs */
+  .ask-box {
+    background: var(--sunken); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; display: grid; gap: 8px;
+  }
+  .ask-box label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .ask-box input { inline-size: 100%; font-size: 14px; }
+  .ask-box .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+  .brief-box {
+    background: var(--sunken); border: 1px solid var(--line); border-radius: 10px;
+    padding-block: 12px; padding-inline: 14px; display: grid; gap: 8px;
+  }
+  .brief-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .brief-title { font-weight: 650; font-size: 14.5px; }
+  .brief-q { margin: 0; font-size: 12.5px; color: var(--muted); font-style: italic; }
+  .brief-sum { margin: 0; font-size: 14px; line-height: 1.55; }
+  .brief-pts { margin: 0; padding-inline-start: 18px; display: grid; gap: 5px; font-size: 13.5px; }
+  .brief-srcs { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; }
+
+  .req-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding-block: 3px; padding-inline: 9px; border-radius: 8px;
+    background: var(--wait-soft); color: var(--wait); font-weight: 600;
+  }
+  .req-pill.done { background: var(--ok-soft); color: var(--ok); }
+  .req-pill.failed { background: var(--soft); color: var(--danger); }
+
+  /* Edition footer */
+  .colophon {
+    border-block-start: 1px solid var(--line); padding-block-start: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 13px; color: var(--muted);
+  }
+  .sources-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .src-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px;
+    padding-block: 2px; padding-inline: 8px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface);
+  }
+  .dot { inline-size: 7px; block-size: 7px; border-radius: 999px; background: var(--ok); }
+  .dot.bad { background: var(--danger); }
+
+  /* Drawers (Clippings / Editorial Desk) */
+  .scrim {
+    position: fixed; inset: 0; background: light-dark(#00000024, #00000070); z-index: 9;
+  }
+  .drawer {
+    position: fixed; inset-block: 0; inset-inline-end: 0; z-index: 10;
+    inline-size: min(29rem, 100%); background: var(--surface);
+    border-inline-start: 1px solid var(--line);
+    box-shadow: 0 0 36px light-dark(#00000020, #00000080);
+    display: flex; flex-direction: column;
+  }
+  .drawer-head {
+    display: flex; align-items: center; gap: 8px;
+    padding-block: 14px; padding-inline: 18px; border-block-end: 1px solid var(--line);
+  }
+  .drawer-head h2 { flex: 1; font-family: var(--serif); font-size: 20px; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 18px; display: grid; gap: 16px; align-content: start; }
+  .drawer-foot {
+    padding-block: 12px; padding-inline: 18px; border-block-start: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end;
+    background: var(--surface);
+  }
+  .field { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
+  .field label, .field .flabel { font-weight: 600; color: var(--text); }
+  .field input, .field select, .field textarea { inline-size: 100%; font-size: 14px; color: var(--text); }
+  .field textarea { min-block-size: 4.5rem; resize: vertical; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .topic-list { display: grid; gap: 8px; }
+  .topic-item {
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+    background: var(--bg); display: grid; gap: 6px;
+  }
+  .topic-top { display: flex; align-items: center; gap: 8px; }
+  .topic-top strong { flex: 1; font-size: 14px; }
+  .topic-focus { font-size: 12.5px; color: var(--muted); margin: 0; }
+  .muted-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mtag {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px;
+    background: var(--sunken); border: 1px solid var(--line); border-radius: 999px;
+    padding-block: 2px; padding-inline: 9px;
+  }
+  .mtag button { border: 0; background: transparent; padding: 0; font-size: 14px; line-height: 1; color: var(--muted); }
+
+  .clip-card {
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    background: var(--bg); display: grid; gap: 8px;
+  }
+  .clip-card h3 { font-family: var(--serif); font-size: 16px; }
+  .clip-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .clip-card p { margin: 0; font-size: 13.5px; }
+  .clip-card textarea { inline-size: 100%; min-block-size: 3.4rem; font-size: 13px; resize: vertical; }
+  .clip-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+
+  .tabs { display: flex; gap: 4px; background: var(--sunken); padding: 3px; border-radius: 9px; }
+  .tabs button { flex: 1; border: 0; background: transparent; font-size: 13px; font-weight: 600; padding-block: 5px; }
+  .tabs button[aria-selected="true"] { background: var(--surface); box-shadow: 0 1px 2px var(--shade); }
+
+  .empty { text-align: center; padding-block: 36px; padding-inline: 16px; color: var(--muted); font-size: 14px; }
+
+  #status-bar {
+    position: fixed; inset-block-end: 14px; inset-inline-end: 18px; z-index: 12;
+    max-inline-size: min(26rem, calc(100% - 36px));
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding-block: 8px; padding-inline: 13px; font-size: 13px;
+    box-shadow: 0 4px 16px var(--shade);
+  }
+
+  @media (max-width: 640px) {
+    .topbar { padding-inline: 12px; }
+    main { padding-inline: 12px; padding-block: 14px 36px; }
+    .banners { inline-size: calc(100% - 24px); }
+    .story-grid { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+    .nav-group select { min-inline-size: 8.5rem; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="nav-group" role="group" aria-label="Issue navigation">
+      <button id="prev-issue" type="button" aria-label="Older issue">&#8592;</button>
+      <select id="issue-select" aria-label="Select issue"></select>
+      <button id="next-issue" type="button" aria-label="Newer issue">&#8594;</button>
+    </div>
+    <span id="read-badge" class="pill-badge" hidden></span>
+    <span class="topbar-spacer"></span>
+    <div class="topbar-actions">
+      <button id="toggle-read" type="button" class="chip-btn">Mark read</button>
+      <button id="open-clips" type="button" class="chip-btn">Clippings</button>
+      <button id="open-desk" type="button" class="chip-btn">Editorial Desk</button>
+    </div>
+  </div>
+</header>
+
+<div class="banners">
+  <div id="propose-banner" class="banner warn" hidden>
+    <span class="msg">Changes in this view wait as proposals for you to accept in artidir.</span>
+  </div>
+  <div id="offer-banner" class="banner offer" hidden>
+    <span id="offer-text" class="msg"></span>
+    <button id="clear-offer" type="button" class="chip-btn">Clear</button>
+  </div>
+  <div id="conflict-banner" class="banner warn" hidden>
+    <span id="conflict-msg" class="msg">A file changed on disk while you were editing.</span>
+    <button id="conflict-theirs" type="button" class="chip-btn">Show theirs</button>
+    <button id="conflict-mine" type="button" class="chip-btn primary">Keep mine</button>
+  </div>
+</div>
+
+<main>
+  <article class="paper" id="paper">
+    <header class="masthead">
+      <div class="mast-meta" id="mast-meta"></div>
+      <div class="mast-title-row">
+        <h1 id="title" dir="auto">Morning Paper</h1>
+        <span id="mast-by" class="pill-badge"></span>
+      </div>
+      <p id="mast-sub" class="mast-sub" dir="auto"></p>
+    </header>
+
+    <section id="pulse" class="pulse" aria-label="Morning pulse" hidden></section>
+    <section id="waiting-area" class="waiting-wrap" aria-label="Agent questions" hidden></section>
+    <section id="lead-area" aria-label="Lead story"></section>
+    <section id="sections-area" class="sections" aria-label="Edition sections"></section>
+
+    <footer id="colophon" class="colophon" hidden>
+      <div id="sources-list" class="sources-list"></div>
+      <button id="export-md" type="button" class="chip-btn" hidden>Save Markdown</button>
+    </footer>
+  </article>
+</main>
+
+<div id="scrim" class="scrim" hidden></div>
+
+<!-- Clippings & Requests Drawer -->
+<aside id="clips-drawer" class="drawer" aria-label="Clippings and deep-dive requests" hidden>
+  <div class="drawer-head">
+    <h2>Saved &amp; Requests</h2>
+    <button id="close-clips" type="button" class="quiet" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="drawer-body">
+    <div class="tabs" role="tablist">
+      <button id="tab-clips" type="button" role="tab" aria-selected="true">Clippings</button>
+      <button id="tab-reqs" type="button" role="tab" aria-selected="false">Deep Dives</button>
+    </div>
+    <div id="clips-pane" class="topic-list"></div>
+    <div id="reqs-pane" class="topic-list" hidden></div>
+  </div>
+</aside>
+
+<!-- Editorial Desk Drawer -->
+<aside id="desk-drawer" class="drawer" aria-label="Editorial Desk settings" hidden>
+  <div class="drawer-head">
+    <h2>Editorial Desk</h2>
+    <button id="close-desk" type="button" class="quiet" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="drawer-body">
+    <p class="why" style="border:0; padding:0">Steer tomorrow's edition. Your agent reads <code>data/settings.json</code> before writing and never overwrites your choices.</p>
+    <div class="field">
+      <label for="s-title">Edition title</label>
+      <input id="s-title" type="text" maxlength="100" dir="auto">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="s-time">Target delivery time</label>
+        <input id="s-time" type="time">
+      </div>
+      <div class="field">
+        <label for="s-tone">Editorial tone</label>
+        <select id="s-tone">
+          <option value="concise">Concise (bullets)</option>
+          <option value="analytical">Analytical (trade-offs)</option>
+          <option value="executive">Executive (bottom line)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="s-max">Max stories per section</label>
+      <input id="s-max" type="number" min="1" max="10">
+    </div>
+    <div class="field">
+      <span class="flabel">Topics covered</span>
+      <div id="s-topics" class="topic-list"></div>
+      <div style="display:grid; gap:6px; margin-block-start:6px">
+        <input id="new-topic-name" type="text" placeholder="New topic name (e.g. Energy & Grid)" maxlength="80" dir="auto">
+        <div style="display:flex; gap:6px">
+          <input id="new-topic-focus" type="text" placeholder="Focus keywords or sources" maxlength="200" dir="auto" style="flex:1">
+          <button id="add-topic" type="button">Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <span class="flabel">Muted terms</span>
+      <div id="s-muted" class="muted-tags"></div>
+      <div style="display:flex; gap:6px; margin-block-start:4px">
+        <input id="new-mute" type="text" placeholder="Add term to filter out" maxlength="60" dir="auto" style="flex:1">
+        <button id="add-mute" type="button">Mute</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="s-sources">Guidance for agents</label>
+      <textarea id="s-sources" maxlength="600" dir="auto"></textarea>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button id="desk-reset" type="button" class="quiet">Revert</button>
+    <button id="desk-save" type="button" class="primary">Save preferences</button>
+  </div>
+</aside>
+
+<div id="status-bar" role="status" hidden></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const FILES = {
+    status: "data/status.json",
+    settings: "data/settings.json",
+    saved: "data/saved.json",
+    requests: "data/requests.json"
+  };
+
+  let session = null;
+  let outbox = null;
+  let statusData = null;
+  let settingsData = null;
+  let savedData = { version: 1, readIssues: [], clips: [] };
+  let requestsData = { version: 1, items: [] };
+  let issues = [];        // sorted newest first
+  let currentDate = null; // YYYY-MM-DD
+  let briefsByItem = new Map(); // itemId -> brief[]
+  let receiptsById = new Map(); // outbox id -> newest receipt
+  let waitingItems = [];
+  let answeredWaiting = new Set();
+  let openAskItemId = null;
+  let offeredKey = null;
+
+  let deskDraft = null;
+  let deskDirty = false;
+  let clipNotesDirty = false;
+  let staleTarget = null; // "settings" | "saved"
+  let statusTimer = null;
+
+  function say(text, persist) {
+    const bar = $("status-bar");
+    if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+    if (!text) { bar.hidden = true; bar.textContent = ""; return; }
+    bar.textContent = text;
+    bar.hidden = false;
+    if (!persist) statusTimer = setTimeout(() => { bar.hidden = true; }, 3800);
+  }
+
+  function fail(text) {
+    say(text, true);
+    console.error(text);
+  }
+
+  function syncDirty() {
+    artidir.setDirty(Boolean(deskDirty || clipNotesDirty));
+  }
+
+  function formatDate(ymd) {
+    if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || "";
+    const parts = ymd.split("-").map(Number);
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    return d.toLocaleDateString("en-US", {
+      weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC"
+    });
+  }
+
+  function shortDate(ymd) {
+    if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || "";
+    const parts = ymd.split("-").map(Number);
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  }
+
+  function timeHM(iso) {
+    if (!iso || typeof iso !== "string") return "";
+    const m = iso.match(/T(\d{2}:\d{2})/);
+    return m ? m[1] : "";
+  }
+
+  function isProposing() {
+    return Boolean(session && session.proposes === true);
+  }
+
+  function defaultSettings() {
+    return {
+      version: 1,
+      editionTitle: "The Morning Paper",
+      deliveryTime: "06:30",
+      tone: "analytical",
+      maxItemsPerSection: 4,
+      topics: [],
+      mutedTerms: [],
+      sourcesNote: ""
+    };
+  }
+
+  function currentIssue() {
+    return issues.find((i) => i.date === currentDate) || issues[0] || null;
+  }
+
+  function isIssueRead(date) {
+    if (!date) return true;
+    if (savedData && Array.isArray(savedData.readIssues) && savedData.readIssues.includes(date)) return true;
+    if (statusData && Array.isArray(statusData.unread)) return !statusData.unread.includes(date);
+    return false;
+  }
+
+  function findClip(issueDate, itemId) {
+    return (savedData.clips || []).find((c) => c.issueDate === issueDate && c.itemId === itemId) || null;
+  }
+
+  function requestsFor(issueDate, itemId) {
+    return (requestsData.items || []).filter((r) => r.issueDate === issueDate && r.itemId === itemId);
+  }
+
+  function briefsFor(issueDate, itemId) {
+    return (briefsByItem.get(itemId) || []).filter((b) => b.issueDate === issueDate);
+  }
+
+  function setOffer(key, label, payload) {
+    if (!artidir.supports("artidir/offer")) return;
+    if (!key || offeredKey === key) {
+      offeredKey = null;
+      artidir.offer();
+      $("offer-banner").hidden = true;
+    } else {
+      offeredKey = key;
+      artidir.offer(payload);
+      $("offer-text").textContent = "Ready to send: \"" + label + "\" — click Send in artidir's toolbar to drop it into another app.";
+      $("offer-banner").hidden = false;
+    }
+    renderIssueBody();
+  }
+
+  async function openExternal(url) {
+    if (!url) return;
+    try {
+      await artidir.openLink(url);
+    } catch (error) {
+      if (error && error.message && error.message.includes("denied")) return;
+      say("Could not open link.");
+    }
+  }
+
+  async function readJsonOr(file, fallback) {
+    try {
+      const res = await artidir.read(file);
+      return res.content;
+    } catch (error) {
+      if (error && error.reason === "not_found") return fallback;
+      fail("Could not read " + file + " (" + (error.reason || "error") + ").");
+      return fallback;
+    }
+  }
+
+  async function loadIssues() {
+    const res = await artidir.readMany({ glob: "data/issues/*.json" });
+    const list = [];
+    for (const f of res.files || []) {
+      if (!f.error && f.content && typeof f.content.date === "string") {
+        list.push(f.content);
+      }
+    }
+    list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    issues = list;
+    if (!currentDate || !issues.some((i) => i.date === currentDate)) {
+      currentDate = (statusData && statusData.latest && issues.some((i) => i.date === statusData.latest))
+        ? statusData.latest
+        : (issues[0] ? issues[0].date : null);
+    }
+  }
+
+  async function loadBriefs() {
+    const res = await artidir.readMany({ glob: "data/briefs/*.json" });
+    const map = new Map();
+    for (const f of res.files || []) {
+      if (!f.error && f.content && f.content.itemId) {
+        const arr = map.get(f.content.itemId) || [];
+        arr.push(f.content);
+        map.set(f.content.itemId, arr);
+      }
+    }
+    for (const arr of map.values()) {
+      arr.sort((a, b) => String(b.writtenAt || "").localeCompare(String(a.writtenAt || "")));
+    }
+    briefsByItem = map;
+  }
+
+  async function loadAll() {
+    const [st, sets, sv, reqs] = await Promise.all([
+      readJsonOr(FILES.status, null),
+      readJsonOr(FILES.settings, defaultSettings()),
+      readJsonOr(FILES.saved, { version: 1, readIssues: [], clips: [] }),
+      readJsonOr(FILES.requests, { version: 1, items: [] }),
+      loadIssues(),
+      loadBriefs()
+    ]);
+    statusData = st;
+    settingsData = sets || defaultSettings();
+    savedData = sv || { version: 1, readIssues: [], clips: [] };
+    requestsData = reqs || { version: 1, items: [] };
+    renderAll();
+  }
+
+  async function saveWithMerge(file, buildNext, onSuccess) {
+    try {
+      await artidir.save(file, buildNext());
+      if (onSuccess) onSuccess();
+      if (isProposing()) say("Saved as a proposal — accept it in artidir.");
+      return true;
+    } catch (error) {
+      if (error && error.reason === "conflict") {
+        try {
+          const fresh = (await artidir.read(file)).content;
+          const merged = buildNext(fresh);
+          await artidir.save(file, merged);
+          if (onSuccess) onSuccess(merged);
+          return true;
+        } catch (retryErr) {
+          fail("Not saved (" + (retryErr.reason || "conflict") + ").");
+          return false;
+        }
+      }
+      fail("Not saved (" + (error.reason || "error") + ").");
+      return false;
+    }
+  }
+
+  async function toggleReadState() {
+    const issue = currentIssue();
+    if (!issue) return;
+    const currentlyRead = isIssueRead(issue.date);
+    const nextRead = !currentlyRead;
+
+    // 1. Update saved.json
+    const okSaved = await saveWithMerge(
+      FILES.saved,
+      (fresh) => {
+        const base = fresh ? structuredClone(fresh) : structuredClone(savedData);
+        const set = new Set(base.readIssues || []);
+        if (nextRead) set.add(issue.date);
+        else set.delete(issue.date);
+        base.readIssues = Array.from(set).sort();
+        savedData = base;
+        return base;
+      }
+    );
+    if (!okSaved) return;
+
+    // 2. Update status.json (tile line + living icon beacon)
+    const allDates = issues.map((i) => i.date);
+    const readSet = new Set(savedData.readIssues || []);
+    const unread = allDates.filter((d) => !readSet.has(d));
+    const latestIssue = issues[0] || issue;
+    const unreadCount = unread.length;
+    const tileLine = unreadCount > 0
+      ? "Issue " + latestIssue.number + " \u00b7 " + (unreadCount === 1 ? "unread" : unreadCount + " unread")
+      : "Issue " + latestIssue.number + " \u00b7 read";
+    const tileValues = unreadCount > 0 ? [{ value: 1, new: true }] : [0.65];
+
+    await saveWithMerge(
+      FILES.status,
+      (fresh) => {
+        const base = fresh ? structuredClone(fresh) : (statusData ? structuredClone(statusData) : {
+          version: 1,
+          latest: latestIssue.date,
+          issueNumber: latestIssue.number,
+          unread: [],
+          line: tileLine,
+          count: unreadCount,
+          values: tileValues,
+          asOf: latestIssue.publishedAt,
+          by: latestIssue.by
+        });
+        base.unread = unread;
+        base.count = unreadCount;
+        base.line = tileLine;
+        base.values = tileValues;
+        statusData = base;
+        return base;
+      }
+    );
+
+    renderTopbar();
+    say(nextRead ? "Marked Issue " + issue.number + " as read." : "Marked Issue " + issue.number + " unread.");
+  }
+
+  async function toggleClip(issueDate, item) {
+    const existing = findClip(issueDate, item.id);
+    const ok = await saveWithMerge(
+      FILES.saved,
+      (fresh) => {
+        const base = fresh ? structuredClone(fresh) : structuredClone(savedData);
+        base.clips = Array.isArray(base.clips) ? base.clips : [];
+        if (existing) {
+          base.clips = base.clips.filter((c) => !(c.issueDate === issueDate && c.itemId === item.id));
+        } else {
+          base.clips.unshift({
+            id: "clip-" + Date.now().toString(36),
+            issueDate,
+            itemId: item.id,
+            headline: item.headline,
+            summary: item.summary || item.deck || "",
+            note: "",
+            savedAt: new Date().toISOString()
+          });
+        }
+        savedData = base;
+        return base;
+      }
+    );
+    if (ok) {
+      renderTopbar();
+      renderIssueBody();
+      if (!$("clips-drawer").hidden) renderClipsDrawer();
+      say(existing ? "Removed clipping." : "Saved to clippings.");
+    }
+  }
+
+  async function requestDeepDive(issue, sectionTitle, item, questionText) {
+    if (!outbox) { say("Outbox is unavailable."); return; }
+    const question = (questionText || "").trim();
+    try {
+      const id = await outbox.ask("deep-dive", {
+        issueDate: issue.date,
+        issueNumber: issue.number,
+        section: sectionTitle,
+        itemId: item.id,
+        headline: item.headline,
+        question: question || "Write a short analytical deep dive with concrete trade-offs and primary sources."
+      });
+      await saveWithMerge(
+        FILES.requests,
+        (fresh) => {
+          const base = fresh ? structuredClone(fresh) : structuredClone(requestsData);
+          base.items = Array.isArray(base.items) ? base.items : [];
+          base.items.unshift({
+            id,
+            issueDate: issue.date,
+            itemId: item.id,
+            headline: item.headline,
+            question: question || "Write a short analytical deep dive.",
+            at: new Date().toISOString()
+          });
+          base.items = base.items.slice(0, 200);
+          requestsData = base;
+          return base;
+        }
+      );
+      openAskItemId = null;
+      renderTopbar();
+      renderIssueBody();
+      if (!$("clips-drawer").hidden) renderClipsDrawer();
+      say(isProposing() ? "Deep-dive request waits as a proposal in artidir." : "Deep-dive queued in outbox (" + id + ").");
+    } catch (error) {
+      fail("Could not queue deep dive (" + (error.reason || "error") + ").");
+    }
+  }
+
+  async function answerWaiting(item, value) {
+    if (!outbox) return;
+    try {
+      const res = await outbox.answer(item, value);
+      if (res === false) {
+        answeredWaiting.add(item.id + "\0" + item.digest);
+        say("Already answered.");
+      } else {
+        answeredWaiting.add(item.id + "\0" + item.digest);
+        say(isProposing() ? "Answer waits as a proposal in artidir." : "Answer sent to agent.");
+      }
+      renderWaiting();
+    } catch (error) {
+      if (error && error.reason === "forbidden" && error.detail === "window") {
+        say("Answer this question in the artidir desktop or phone app.", true);
+      } else {
+        fail("Could not send answer (" + (error.reason || "error") + ").");
+      }
+    }
+  }
+
+  function renderTopbar() {
+    const sel = $("issue-select");
+    sel.replaceChildren();
+    issues.forEach((iss) => {
+      const opt = document.createElement("option");
+      opt.value = iss.date;
+      const mark = isIssueRead(iss.date) ? "" : " \u2022";
+      opt.textContent = "#" + iss.number + " \u00b7 " + shortDate(iss.date) + mark;
+      sel.appendChild(opt);
+    });
+    if (currentDate) sel.value = currentDate;
+
+    const idx = issues.findIndex((i) => i.date === currentDate);
+    $("prev-issue").disabled = idx < 0 || idx >= issues.length - 1;
+    $("next-issue").disabled = idx <= 0;
+
+    const iss = currentIssue();
+    const badge = $("read-badge");
+    const toggleBtn = $("toggle-read");
+    if (iss) {
+      const read = isIssueRead(iss.date);
+      badge.hidden = false;
+      badge.className = "pill-badge " + (read ? "ok" : "new");
+      badge.textContent = read ? "Read" : "Unread";
+      toggleBtn.hidden = false;
+      toggleBtn.textContent = read ? "Mark unread" : "Mark read";
+    } else {
+      badge.hidden = true;
+      toggleBtn.hidden = true;
+    }
+
+    const clipCount = (savedData.clips || []).length;
+    const reqCount = (requestsData.items || []).length;
+    $("open-clips").textContent = clipCount > 0 ? "Clippings (" + clipCount + ")" : (reqCount > 0 ? "Saved (" + reqCount + ")" : "Clippings");
+    $("open-clips").classList.toggle("active", !$("clips-drawer").hidden);
+    $("open-desk").classList.toggle("active", !$("desk-drawer").hidden);
+  }
+
+  function renderWaiting() {
+    const area = $("waiting-area");
+    area.replaceChildren();
+    if (!waitingItems.length) {
+      area.hidden = true;
+      return;
+    }
+    area.hidden = false;
+
+    for (const item of waitingItems) {
+      const card = make("div", "wait-card");
+      const head = make("div", "wait-head");
+      head.appendChild(make("span", "wait-kicker", "Agent asks"));
+      if (item.since) head.appendChild(make("span", "pill-badge mono", timeHM(item.since) || item.since));
+      card.appendChild(head);
+
+      const title = make("h3", "wait-title", item.title);
+      title.dir = "auto";
+      card.appendChild(title);
+
+      if (item.detail) {
+        const det = make("p", "wait-detail", item.detail);
+        det.dir = "auto";
+        card.appendChild(det);
+      }
+
+      const key = item.id + "\0" + item.digest;
+      if (answeredWaiting.has(key)) {
+        card.appendChild(make("span", "pill-badge ok", "Answered — waiting for agent to pick it up"));
+        area.appendChild(card);
+        continue;
+      }
+
+      if (item.unreadable) {
+        card.appendChild(make("span", "pill-badge", "Options could not be read — ask the agent to rewrite this item."));
+        area.appendChild(card);
+        continue;
+      }
+
+      if (item.kind === "allow") {
+        const acts = make("div", "wait-actions");
+        const yes = make("button", "primary", "Allow");
+        yes.type = "button";
+        yes.addEventListener("click", () => answerWaiting(item, { allow: true }));
+        const no = make("button", "", "Decline");
+        no.type = "button";
+        no.addEventListener("click", () => answerWaiting(item, { allow: false }));
+        acts.append(yes, no);
+        card.appendChild(acts);
+      } else if (item.kind === "choose" && Array.isArray(item.options)) {
+        const form = make("div", "wait-options");
+        const chosen = new Set();
+        const inputType = item.multi ? "checkbox" : "radio";
+        const groupName = "wait-" + item.id;
+        item.options.forEach((opt, i) => {
+          const lab = make("label", "wait-opt");
+          const inp = document.createElement("input");
+          inp.type = inputType;
+          inp.name = groupName;
+          inp.value = opt.id;
+          if (!item.multi && i === 0) { inp.checked = true; chosen.add(opt.id); }
+          inp.addEventListener("change", () => {
+            if (item.multi) {
+              if (inp.checked) chosen.add(opt.id); else chosen.delete(opt.id);
+            } else {
+              chosen.clear();
+              if (inp.checked) chosen.add(opt.id);
+            }
+            sendBtn.disabled = chosen.size === 0;
+          });
+          const span = make("span", "", opt.text);
+          span.dir = "auto";
+          lab.append(inp, span);
+          form.appendChild(lab);
+        });
+        const acts = make("div", "wait-actions");
+        const sendBtn = make("button", "primary", "Send answer");
+        sendBtn.type = "button";
+        sendBtn.disabled = chosen.size === 0;
+        sendBtn.addEventListener("click", () => answerWaiting(item, { choice: Array.from(chosen) }));
+        acts.appendChild(sendBtn);
+        card.append(form, acts);
+      } else if (item.kind === "text") {
+        const ta = make("textarea", "wait-input");
+        ta.placeholder = "Type your reply for the agent...";
+        ta.dir = "auto";
+        const acts = make("div", "wait-actions");
+        const sendBtn = make("button", "primary", "Send reply");
+        sendBtn.type = "button";
+        sendBtn.addEventListener("click", () => {
+          const val = ta.value.trim();
+          if (!val) return;
+          answerWaiting(item, { text: val });
+        });
+        acts.appendChild(sendBtn);
+        card.append(ta, acts);
+      } else if (item.kind === "see") {
+        card.appendChild(make("span", "pill-badge", "Notice only"));
+      }
+
+      area.appendChild(card);
+    }
+  }
+
+  function renderStatusChipForRequest(req) {
+    const rec = receiptsById.get(req.id);
+    const st = rec ? rec.status : "queued";
+    const labels = {
+      queued: "Queued for agent",
+      pending: "Agent researching\u2026",
+      done: "Brief ready",
+      failed: "Deep dive failed",
+      refused: "Request refused",
+      expired: "Request expired",
+      unknown: "Outcome unknown"
+    };
+    const cls = st === "done" ? "req-pill done" : (st === "failed" || st === "refused" ? "req-pill failed" : "req-pill");
+    const pill = make("span", cls, labels[st] || st);
+    if (rec && rec.note) pill.title = rec.note;
+    return pill;
+  }
+
+  // A label of the page's own before agent text: its own dir keeps it out of
+  // the paragraph's dir="auto", which then follows the text.
+  function label(tag, text) {
+    const el = make(tag, "", text);
+    el.dir = "ltr";
+    return el;
+  }
+
+  function renderBriefsBlock(issueDate, itemId) {
+    const frag = document.createDocumentFragment();
+    const reqs = requestsFor(issueDate, itemId);
+    const briefs = briefsFor(issueDate, itemId);
+    const briefIds = new Set(briefs.map((b) => b.id));
+
+    for (const req of reqs) {
+      if (!briefIds.has(req.id)) {
+        const row = make("div", "");
+        row.appendChild(renderStatusChipForRequest(req));
+        frag.appendChild(row);
+      }
+    }
+
+    for (const brief of briefs) {
+      const box = make("div", "brief-box");
+      const head = make("div", "brief-head");
+      head.appendChild(make("span", "pill-badge ok", "Deep dive"));
+      const bt = make("span", "brief-title", brief.title);
+      bt.dir = "auto";
+      head.appendChild(bt);
+      head.appendChild(make("span", "pill-badge mono", brief.by + (timeHM(brief.writtenAt) ? " \u00b7 " + timeHM(brief.writtenAt) : "")));
+      box.appendChild(head);
+
+      if (brief.question) {
+        const q = make("p", "brief-q");
+        q.dir = "auto";
+        q.append(label("span", "Asked:"), " " + brief.question);
+        box.appendChild(q);
+      }
+      const sum = make("p", "brief-sum", brief.summary);
+      sum.dir = "auto";
+      box.appendChild(sum);
+
+      if (Array.isArray(brief.points) && brief.points.length) {
+        const ul = make("ul", "brief-pts");
+        for (const pt of brief.points) {
+          const li = make("li", "", pt);
+          li.dir = "auto";
+          ul.appendChild(li);
+        }
+        box.appendChild(ul);
+      }
+      if (Array.isArray(brief.sources) && brief.sources.length) {
+        const srcs = make("div", "brief-srcs");
+        for (const s of brief.sources) {
+          if (s.url) {
+            const btn = make("button", "source-btn", s.label);
+            btn.type = "button";
+            btn.style.marginInlineEnd = "0";
+            btn.addEventListener("click", () => openExternal(s.url));
+            srcs.appendChild(btn);
+          } else {
+            srcs.appendChild(make("span", "source-label", s.label));
+          }
+        }
+        box.appendChild(srcs);
+      }
+      frag.appendChild(box);
+    }
+    return frag;
+  }
+
+  function renderAskComposer(issue, sectionTitle, item) {
+    const wrap = make("div", "ask-box");
+    const lab = make("label", "", "Focus for your agent (optional):");
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.maxLength = 400;
+    inp.dir = "auto";
+    inp.placeholder = "e.g. Compare costs, risks, or primary links behind this story";
+    const row = make("div", "row");
+    const cancel = make("button", "quiet", "Cancel");
+    cancel.type = "button";
+    cancel.addEventListener("click", () => { openAskItemId = null; renderIssueBody(); });
+    const go = make("button", "primary", "Ask agent");
+    go.type = "button";
+    const submit = () => requestDeepDive(issue, sectionTitle, item, inp.value);
+    go.addEventListener("click", submit);
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); submit(); }
+      if (e.key === "Escape") { openAskItemId = null; renderIssueBody(); }
+    });
+    row.append(cancel, go);
+    wrap.append(lab, inp, row);
+    setTimeout(() => inp.focus(), 0);
+    return wrap;
+  }
+
+  function makeStoryActions(issue, sectionTitle, item) {
+    const foot = make("div", "story-foot");
+    if (item.source && item.source.label) {
+      if (item.source.url) {
+        const sbtn = make("button", "source-btn", item.source.label);
+        sbtn.type = "button";
+        sbtn.dir = "auto";
+        sbtn.addEventListener("click", () => openExternal(item.source.url));
+        foot.appendChild(sbtn);
+      } else {
+        const sl = make("span", "source-label", item.source.label);
+        sl.dir = "auto";
+        foot.appendChild(sl);
+      }
+    } else {
+      foot.appendChild(make("span", "source-label", ""));
+    }
+
+    if (outbox) {
+      const dig = make("button", "chip-btn", "Dig deeper");
+      dig.type = "button";
+      dig.classList.toggle("active", openAskItemId === item.id);
+      dig.addEventListener("click", () => {
+        openAskItemId = openAskItemId === item.id ? null : item.id;
+        renderIssueBody();
+      });
+      foot.appendChild(dig);
+    }
+
+    const clipped = Boolean(findClip(issue.date, item.id));
+    const clipBtn = make("button", "chip-btn", clipped ? "Clipped" : "Clip");
+    clipBtn.type = "button";
+    clipBtn.classList.toggle("active", clipped);
+    clipBtn.addEventListener("click", () => toggleClip(issue.date, item));
+    foot.appendChild(clipBtn);
+
+    if (artidir.supports("artidir/offer")) {
+      const offerKey = issue.date + ":" + item.id;
+      const sendBtn = make("button", "chip-btn", offeredKey === offerKey ? "Offered" : "Send");
+      sendBtn.type = "button";
+      sendBtn.classList.toggle("active", offeredKey === offerKey);
+      sendBtn.addEventListener("click", () => {
+        const text = item.headline + "\n" + (item.takeaway || item.whyItMatters || item.summary || item.deck || "") + "\n— Morning Paper #" + issue.number + " (" + issue.date + ")";
+        setOffer(offerKey, item.headline, text);
+      });
+      foot.appendChild(sendBtn);
+    }
+    return foot;
+  }
+
+  function renderIssueBody() {
+    const issue = currentIssue();
+    const meta = $("mast-meta");
+    const pulse = $("pulse");
+    const leadArea = $("lead-area");
+    const secArea = $("sections-area");
+    const colophon = $("colophon");
+
+    meta.replaceChildren();
+    pulse.replaceChildren();
+    leadArea.replaceChildren();
+    secArea.replaceChildren();
+
+    if (!issue) {
+      $("mast-sub").textContent = "No editions in data/issues/ yet. Point an agent at this app's README to publish your first morning edition.";
+      $("mast-by").hidden = true;
+      pulse.hidden = true;
+      colophon.hidden = true;
+      leadArea.appendChild(make("div", "empty", "Waiting for Issue #1."));
+      return;
+    }
+
+    const titleText = (settingsData && settingsData.editionTitle) || issue.title || "Morning Paper";
+    $("title").textContent = titleText;
+    document.title = titleText;
+
+    meta.append(
+      make("span", "mono", "Issue No. " + issue.number),
+      make("span", "sep", "\u00b7"),
+      make("span", "", formatDate(issue.date)),
+      make("span", "sep", "\u00b7"),
+      make("span", "", issue.readMinutes + " min read")
+    );
+    $("mast-by").hidden = false;
+    $("mast-by").textContent = "by " + issue.by + (timeHM(issue.publishedAt) ? " \u00b7 " + timeHM(issue.publishedAt) : "");
+    $("mast-sub").textContent = issue.subtitle || "";
+
+    // Pulse
+    if (Array.isArray(issue.pulse) && issue.pulse.length) {
+      pulse.hidden = false;
+      for (const p of issue.pulse) {
+        const card = make("div", "pulse-card");
+        card.appendChild(make("span", "pulse-label", p.label));
+        const row = make("div", "pulse-row");
+        const val = make("span", "pulse-val num", p.value);
+        val.dir = "auto";
+        row.appendChild(val);
+        if (p.delta) row.appendChild(make("span", "pulse-delta " + (p.tone || "flat"), p.delta));
+        card.appendChild(row);
+        pulse.appendChild(card);
+      }
+    } else {
+      pulse.hidden = true;
+    }
+
+    // Lead story
+    if (issue.lead) {
+      const lead = issue.lead;
+      const card = make("div", "lead-card");
+      if (offeredKey === issue.date + ":" + lead.id) card.classList.add("offered");
+
+      const kr = make("div", "kicker-row");
+      kr.appendChild(make("span", "kicker", "Lead Story \u00b7 " + lead.section));
+      card.appendChild(kr);
+
+      const h2 = make("h2", "lead-headline", lead.headline);
+      h2.dir = "auto";
+      card.appendChild(h2);
+
+      if (lead.deck) {
+        const deck = make("p", "lead-deck", lead.deck);
+        deck.dir = "auto";
+        card.appendChild(deck);
+      }
+
+      const bodyWrap = make("div", "lead-body");
+      for (const para of lead.body || []) {
+        const p = make("p", "", para);
+        p.dir = "auto";
+        bodyWrap.appendChild(p);
+      }
+      card.appendChild(bodyWrap);
+
+      if (lead.takeaway) {
+        const tk = make("div", "takeaway");
+        tk.dir = "auto";
+        tk.append(label("strong", "Takeaway:"), " " + lead.takeaway);
+        card.appendChild(tk);
+      }
+
+      card.appendChild(makeStoryActions(issue, lead.section, {
+        id: lead.id,
+        headline: lead.headline,
+        summary: lead.deck,
+        takeaway: lead.takeaway,
+        source: lead.source
+      }));
+
+      if (openAskItemId === lead.id) {
+        card.appendChild(renderAskComposer(issue, lead.section, lead));
+      }
+      card.appendChild(renderBriefsBlock(issue.date, lead.id));
+      leadArea.appendChild(card);
+    }
+
+    // Sections
+    for (const sec of issue.sections || []) {
+      const secEl = make("section", "");
+      const sh = make("div", "sec-head");
+      const h2 = make("h2", "", sec.title);
+      h2.dir = "auto";
+      sh.appendChild(h2);
+      if (sec.kicker) {
+        const sk = make("span", "sec-kicker", sec.kicker);
+        sk.dir = "auto";
+        sh.appendChild(sk);
+      }
+      secEl.appendChild(sh);
+
+      const grid = make("div", "story-grid");
+      for (const item of sec.items || []) {
+        const card = make("article", "story");
+        if (offeredKey === issue.date + ":" + item.id) card.classList.add("offered");
+
+        if (item.tag) {
+          const top = make("div", "story-top");
+          top.appendChild(make("span", "tag-pill", item.tag));
+          card.appendChild(top);
+        }
+
+        const h3 = make("h3", "", item.headline);
+        h3.dir = "auto";
+        card.appendChild(h3);
+
+        const sum = make("p", "story-summary", item.summary);
+        sum.dir = "auto";
+        card.appendChild(sum);
+
+        if (item.whyItMatters) {
+          const why = make("p", "why");
+          why.dir = "auto";
+          why.append(label("strong", "Why it matters:"), " " + item.whyItMatters);
+          card.appendChild(why);
+        }
+
+        card.appendChild(makeStoryActions(issue, sec.title, item));
+        if (openAskItemId === item.id) {
+          card.appendChild(renderAskComposer(issue, sec.title, item));
+        }
+        card.appendChild(renderBriefsBlock(issue.date, item.id));
+        grid.appendChild(card);
+      }
+      secEl.appendChild(grid);
+      secArea.appendChild(secEl);
+    }
+
+    // Colophon
+    colophon.hidden = false;
+    const sList = $("sources-list");
+    sList.replaceChildren();
+    if (Array.isArray(issue.sourcesRead) && issue.sourcesRead.length) {
+      sList.appendChild(make("span", "", "Sources read:"));
+      for (const sr of issue.sourcesRead) {
+        const chip = make("span", "src-chip");
+        chip.append(make("span", sr.ok ? "dot" : "dot bad"), document.createTextNode(sr.name + (sr.note ? " (" + sr.note + ")" : "")));
+        sList.appendChild(chip);
+      }
+    } else {
+      sList.appendChild(make("span", "", "Archived in data/issues/" + issue.date + ".json"));
+    }
+    $("export-md").hidden = !artidir.supports("artidir/download");
+  }
+
+  function renderAll() {
+    renderTopbar();
+    renderWaiting();
+    renderIssueBody();
+    if (!$("clips-drawer").hidden) renderClipsDrawer();
+  }
+
+  // ---- Clippings & Deep-Dive Requests Drawer ----
+  let clipsTab = "clips";
+  function openDrawer(which) {
+    $("clips-drawer").hidden = which !== "clips";
+    $("desk-drawer").hidden = which !== "desk";
+    $("scrim").hidden = !which;
+    renderTopbar();
+    if (which === "clips") renderClipsDrawer();
+    if (which === "desk") openDeskForm();
+  }
+
+  function renderClipsDrawer() {
+    $("tab-clips").setAttribute("aria-selected", String(clipsTab === "clips"));
+    $("tab-reqs").setAttribute("aria-selected", String(clipsTab === "reqs"));
+    $("clips-pane").hidden = clipsTab !== "clips";
+    $("reqs-pane").hidden = clipsTab !== "reqs";
+
+    const cp = $("clips-pane");
+    cp.replaceChildren();
+    const clips = savedData.clips || [];
+    if (!clips.length) {
+      cp.appendChild(make("div", "empty", "No clippings yet. Click Clip on any story to save it with a personal note."));
+    } else {
+      for (const clip of clips) {
+        const card = make("div", "clip-card");
+        const meta = make("div", "clip-meta");
+        const jump = make("button", "quiet", shortDate(clip.issueDate));
+        jump.type = "button";
+        jump.style.padding = "0";
+        jump.addEventListener("click", () => {
+          currentDate = clip.issueDate;
+          openDrawer(null);
+          renderAll();
+        });
+        meta.append(jump, make("span", "mono", timeHM(clip.savedAt)));
+        card.appendChild(meta);
+
+        const h3 = make("h3", "", clip.headline);
+        h3.dir = "auto";
+        card.appendChild(h3);
+
+        if (clip.summary) {
+          const p = make("p", "", clip.summary);
+          p.dir = "auto";
+          card.appendChild(p);
+        }
+
+        const ta = document.createElement("textarea");
+        ta.value = clip.note || "";
+        ta.placeholder = "Add a margin note...";
+        ta.dir = "auto";
+        let saveNoteBtn;
+        ta.addEventListener("input", () => {
+          clipNotesDirty = true;
+          syncDirty();
+          saveNoteBtn.hidden = false;
+        });
+        card.appendChild(ta);
+
+        const acts = make("div", "clip-acts");
+        saveNoteBtn = make("button", "primary chip-btn", "Save note");
+        saveNoteBtn.type = "button";
+        saveNoteBtn.hidden = true;
+        saveNoteBtn.addEventListener("click", async () => {
+          const noteVal = ta.value.trim();
+          const ok = await saveWithMerge(FILES.saved, (fresh) => {
+            const base = fresh ? structuredClone(fresh) : structuredClone(savedData);
+            const target = (base.clips || []).find((c) => c.id === clip.id);
+            if (target) target.note = noteVal;
+            savedData = base;
+            return base;
+          });
+          if (ok) {
+            clipNotesDirty = false;
+            syncDirty();
+            saveNoteBtn.hidden = true;
+            say("Note saved.");
+          }
+        });
+
+        if (artidir.supports("artidir/offer")) {
+          const offerBtn = make("button", "chip-btn", "Send");
+          offerBtn.type = "button";
+          offerBtn.addEventListener("click", () => {
+            const text = clip.headline + (ta.value.trim() ? "\nNote: " + ta.value.trim() : "\n" + clip.summary);
+            setOffer("clip:" + clip.id, clip.headline, text);
+          });
+          acts.appendChild(offerBtn);
+        }
+
+        const rm = make("button", "chip-btn danger", "Remove");
+        rm.type = "button";
+        rm.addEventListener("click", async () => {
+          const ok = await saveWithMerge(FILES.saved, (fresh) => {
+            const base = fresh ? structuredClone(fresh) : structuredClone(savedData);
+            base.clips = (base.clips || []).filter((c) => c.id !== clip.id);
+            savedData = base;
+            return base;
+          });
+          if (ok) { renderTopbar(); renderIssueBody(); renderClipsDrawer(); }
+        });
+        acts.append(saveNoteBtn, rm);
+        card.appendChild(acts);
+        cp.appendChild(card);
+      }
+    }
+
+    const rp = $("reqs-pane");
+    rp.replaceChildren();
+    const reqs = requestsData.items || [];
+    if (!reqs.length) {
+      rp.appendChild(make("div", "empty", "No deep-dive requests yet. Click Dig deeper on any story to ask your agent for a follow-up brief."));
+    } else {
+      for (const req of reqs) {
+        const card = make("div", "clip-card");
+        const meta = make("div", "clip-meta");
+        meta.append(make("span", "mono", req.id), make("span", "", shortDate(req.issueDate)));
+        card.appendChild(meta);
+        const h3 = make("h3", "", req.headline);
+        h3.dir = "auto";
+        card.appendChild(h3);
+        if (req.question) {
+          const p = make("p", "why", req.question);
+          p.style.border = "0"; p.style.padding = "0";
+          p.dir = "auto";
+          card.appendChild(p);
+        }
+        const row = make("div", "clip-acts");
+        row.style.justifyContent = "space-between";
+        row.appendChild(renderStatusChipForRequest(req));
+        const jump = make("button", "chip-btn", "Open issue");
+        jump.type = "button";
+        jump.addEventListener("click", () => {
+          currentDate = req.issueDate;
+          openDrawer(null);
+          renderAll();
+        });
+        row.appendChild(jump);
+        card.appendChild(row);
+        rp.appendChild(card);
+      }
+    }
+  }
+
+  // ---- Editorial Desk Drawer (settings.json) ----
+  function openDeskForm() {
+    deskDraft = structuredClone(settingsData || defaultSettings());
+    deskDirty = false;
+    syncDirty();
+    renderDeskForm();
+  }
+
+  function markDeskDirty() {
+    deskDirty = true;
+    syncDirty();
+  }
+
+  function renderDeskForm() {
+    if (!deskDraft) return;
+    $("s-title").value = deskDraft.editionTitle || "";
+    $("s-time").value = deskDraft.deliveryTime || "06:30";
+    $("s-tone").value = deskDraft.tone || "analytical";
+    $("s-max").value = String(deskDraft.maxItemsPerSection || 4);
+    $("s-sources").value = deskDraft.sourcesNote || "";
+
+    const tList = $("s-topics");
+    tList.replaceChildren();
+    (deskDraft.topics || []).forEach((t, idx) => {
+      const row = make("div", "topic-item");
+      const top = make("div", "topic-top");
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = Boolean(t.active);
+      chk.addEventListener("change", () => { t.active = chk.checked; markDeskDirty(); });
+      const strong = make("strong", "", t.name);
+      strong.dir = "auto";
+      const del = make("button", "quiet danger", "Remove");
+      del.type = "button";
+      del.style.fontSize = "12px";
+      del.addEventListener("click", () => {
+        deskDraft.topics.splice(idx, 1);
+        markDeskDirty();
+        renderDeskForm();
+      });
+      top.append(chk, strong, del);
+      row.appendChild(top);
+      if (t.focus) {
+        const fp = make("p", "topic-focus", t.focus);
+        fp.dir = "auto";
+        row.appendChild(fp);
+      }
+      tList.appendChild(row);
+    });
+
+    const mList = $("s-muted");
+    mList.replaceChildren();
+    (deskDraft.mutedTerms || []).forEach((term, idx) => {
+      const chip = make("span", "mtag");
+      const txt = make("span", "", term);
+      txt.dir = "auto";
+      const x = make("button", "", "\u00d7");
+      x.type = "button";
+      x.setAttribute("aria-label", "Remove " + term);
+      x.addEventListener("click", () => {
+        deskDraft.mutedTerms.splice(idx, 1);
+        markDeskDirty();
+        renderDeskForm();
+      });
+      chip.append(txt, x);
+      mList.appendChild(chip);
+    });
+  }
+
+  function readDeskInputs() {
+    if (!deskDraft) return;
+    deskDraft.editionTitle = $("s-title").value.trim() || "The Morning Paper";
+    deskDraft.deliveryTime = /^\d{2}:\d{2}$/.test($("s-time").value) ? $("s-time").value : "06:30";
+    deskDraft.tone = $("s-tone").value;
+    const n = parseInt($("s-max").value, 10);
+    deskDraft.maxItemsPerSection = Math.min(10, Math.max(1, Number.isFinite(n) ? n : 4));
+    deskDraft.sourcesNote = $("s-sources").value.trim();
+  }
+
+  async function saveDesk(forceOverwrite) {
+    if (!deskDraft) return true;
+    readDeskInputs();
+    try {
+      if (forceOverwrite) await artidir.read(FILES.settings).catch(() => {});
+      await artidir.save(FILES.settings, deskDraft);
+      settingsData = structuredClone(deskDraft);
+      deskDirty = false;
+      staleTarget = null;
+      $("conflict-banner").hidden = true;
+      syncDirty();
+      renderIssueBody();
+      say(isProposing() ? "Preferences saved as a proposal in artidir." : "Editorial desk preferences saved.");
+      return true;
+    } catch (error) {
+      if (error && error.reason === "conflict") {
+        staleTarget = "settings";
+        $("conflict-msg").textContent = "Editorial settings changed on disk while you were editing.";
+        $("conflict-banner").hidden = false;
+        return false;
+      }
+      fail("Could not save settings (" + (error.reason || "error") + ").");
+      return false;
+    }
+  }
+
+  // ---- Markdown export ----
+  function exportCurrentIssueMarkdown() {
+    const iss = currentIssue();
+    if (!iss) return;
+    const lines = [
+      "# " + ((settingsData && settingsData.editionTitle) || iss.title) + " — Issue #" + iss.number,
+      "*" + formatDate(iss.date) + " · by " + iss.by + "*",
+      ""
+    ];
+    if (iss.subtitle) { lines.push(iss.subtitle, ""); }
+    if (iss.lead) {
+      lines.push("## " + iss.lead.headline, "");
+      if (iss.lead.deck) lines.push("> " + iss.lead.deck, "");
+      for (const p of iss.lead.body || []) lines.push(p, "");
+      if (iss.lead.takeaway) lines.push("**Takeaway:** " + iss.lead.takeaway, "");
+    }
+    for (const sec of iss.sections || []) {
+      lines.push("## " + sec.title, "");
+      for (const item of sec.items || []) {
+        lines.push("### " + item.headline, "", item.summary, "");
+        if (item.whyItMatters) lines.push("- **Why it matters:** " + item.whyItMatters, "");
+      }
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "morning-paper-" + iss.date + ".md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ---- Wire controls ----
+  $("prev-issue").addEventListener("click", () => {
+    const idx = issues.findIndex((i) => i.date === currentDate);
+    if (idx >= 0 && idx < issues.length - 1) {
+      currentDate = issues[idx + 1].date;
+      openAskItemId = null;
+      renderAll();
+    }
+  });
+  $("next-issue").addEventListener("click", () => {
+    const idx = issues.findIndex((i) => i.date === currentDate);
+    if (idx > 0) {
+      currentDate = issues[idx - 1].date;
+      openAskItemId = null;
+      renderAll();
+    }
+  });
+  $("issue-select").addEventListener("change", (e) => {
+    currentDate = e.target.value;
+    openAskItemId = null;
+    renderAll();
+  });
+  $("toggle-read").addEventListener("click", toggleReadState);
+  $("open-clips").addEventListener("click", () => openDrawer($("clips-drawer").hidden ? "clips" : null));
+  $("open-desk").addEventListener("click", () => openDrawer($("desk-drawer").hidden ? "desk" : null));
+  $("close-clips").addEventListener("click", () => openDrawer(null));
+  $("close-desk").addEventListener("click", () => openDrawer(null));
+  $("scrim").addEventListener("click", () => openDrawer(null));
+  $("clear-offer").addEventListener("click", () => setOffer(null));
+  $("export-md").addEventListener("click", exportCurrentIssueMarkdown);
+
+  $("tab-clips").addEventListener("click", () => { clipsTab = "clips"; renderClipsDrawer(); });
+  $("tab-reqs").addEventListener("click", () => { clipsTab = "reqs"; renderClipsDrawer(); });
+
+  for (const id of ["s-title", "s-time", "s-tone", "s-max", "s-sources"]) {
+    $(id).addEventListener("input", markDeskDirty);
+    $(id).addEventListener("change", markDeskDirty);
+  }
+  $("add-topic").addEventListener("click", () => {
+    const name = $("new-topic-name").value.trim();
+    if (!name || !deskDraft) return;
+    const focus = $("new-topic-focus").value.trim();
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("topic-" + Date.now().toString(36));
+    deskDraft.topics = deskDraft.topics || [];
+    deskDraft.topics.push({ id, name, focus, active: true });
+    $("new-topic-name").value = "";
+    $("new-topic-focus").value = "";
+    markDeskDirty();
+    renderDeskForm();
+  });
+  $("add-mute").addEventListener("click", () => {
+    const term = $("new-mute").value.trim();
+    if (!term || !deskDraft) return;
+    deskDraft.mutedTerms = deskDraft.mutedTerms || [];
+    if (!deskDraft.mutedTerms.includes(term)) deskDraft.mutedTerms.push(term);
+    $("new-mute").value = "";
+    markDeskDirty();
+    renderDeskForm();
+  });
+  $("desk-reset").addEventListener("click", () => { openDeskForm(); say("Reverted unsaved changes."); });
+  $("desk-save").addEventListener("click", () => saveDesk(false));
+
+  $("conflict-theirs").addEventListener("click", async () => {
+    $("conflict-banner").hidden = true;
+    if (staleTarget === "settings") {
+      settingsData = await readJsonOr(FILES.settings, defaultSettings());
+      deskDraft = structuredClone(settingsData);
+      deskDirty = false;
+      syncDirty();
+      renderDeskForm();
+      renderIssueBody();
+    }
+    staleTarget = null;
+  });
+  $("conflict-mine").addEventListener("click", () => {
+    if (staleTarget === "settings") saveDesk(true);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("scrim").hidden) openDrawer(null);
+  });
+
+  // ---- Lifecycle & live file updates ----
+  artidir.onTeardown(() => {
+    if (deskDirty) return saveDesk(false);
+  });
+
+  artidir.onStale((file) => {
+    if (file === FILES.settings && deskDirty) {
+      staleTarget = "settings";
+      $("conflict-msg").textContent = "Editorial settings changed on disk while you were editing.";
+      $("conflict-banner").hidden = false;
+    }
+  });
+
+  artidir.onChange(async (file) => {
+    // Agent writes status.json last: refresh issues, status, and briefs together.
+    if (file === FILES.status || file === "data" || file === "data/issues") {
+      statusData = await readJsonOr(FILES.status, statusData);
+      await Promise.all([loadIssues(), loadBriefs()]);
+      renderAll();
+    } else if (file.startsWith("data/briefs")) {
+      await loadBriefs();
+      renderIssueBody();
+      if (!$("clips-drawer").hidden) renderClipsDrawer();
+    } else if (file === FILES.saved && !clipNotesDirty) {
+      savedData = await readJsonOr(FILES.saved, savedData);
+      renderTopbar();
+      renderIssueBody();
+      if (!$("clips-drawer").hidden) renderClipsDrawer();
+    } else if (file === FILES.settings && !deskDirty) {
+      settingsData = await readJsonOr(FILES.settings, defaultSettings());
+      renderIssueBody();
+    } else if (file === FILES.requests) {
+      requestsData = await readJsonOr(FILES.requests, requestsData);
+      renderTopbar();
+      renderIssueBody();
+      if (!$("clips-drawer").hidden) renderClipsDrawer();
+    }
+  });
+
+  async function init() {
+    try {
+      session = await artidir.connect();
+      $("propose-banner").hidden = !isProposing();
+
+      artidir.read("arti.json").then(({ content }) => {
+        if (content && typeof content.name === "string" && (!settingsData || !settingsData.editionTitle)) {
+          document.title = content.name;
+          $("title").textContent = content.name;
+        }
+      }, () => {});
+
+      outbox = await artidir.outbox();
+      if (outbox) {
+        outbox.onWaiting((items) => {
+          waitingItems = Array.isArray(items) ? items : [];
+          renderWaiting();
+        });
+        outbox.onReceipts((items) => {
+          const next = new Map();
+          let newlyDone = false;
+          for (const rec of items || []) {
+            if (!next.has(rec.id)) {
+              const prev = receiptsById.get(rec.id);
+              if (rec.status === "done" && (!prev || prev.status !== "done")) newlyDone = true;
+              next.set(rec.id, rec);
+            }
+          }
+          receiptsById = next;
+          if (newlyDone) {
+            loadBriefs().then(() => {
+              renderIssueBody();
+              if (!$("clips-drawer").hidden) renderClipsDrawer();
+            });
+          } else {
+            renderIssueBody();
+            if (!$("clips-drawer").hidden) renderClipsDrawer();
+          }
+        });
+      }
+
+      await loadAll();
+    } catch (error) {
+      fail("Could not start Morning Paper (" + (error.reason || error.message || "error") + ").");
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

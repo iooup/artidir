@@ -1,0 +1,28 @@
+{
+  "id": "A-001",
+  "title": "Read returns the exact bytes and their sha256 revision",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#4-reads-and-revisions"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "content": "hello\n",
+          "encoding": "utf8",
+          "size": 6
+        },
+        "revisionOf": "notes/hello.md"
+      }
+    }
+  ]
+}

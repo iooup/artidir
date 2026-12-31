@@ -1,0 +1,31 @@
+{
+  "id": "B-001",
+  "title": "Only the guest frame itself reaches the bridge; frames it nests do not",
+  "level": "B",
+  "spec": [
+    "spec/bridge.md#1-transport",
+    "spec/rendering.md#1-guest-container"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-001-other-frames.html"
+  },
+  "expect": {
+    "results": {
+      "own": "ok"
+    },
+    "bridgeNever": [
+      "forged"
+    ],
+    "fileAbsent": [
+      "apps/probe/data/forged.md"
+    ],
+    "fileEquals": [
+      {
+        "rel": "apps/probe/data/own.md",
+        "text": "own"
+      }
+    ]
+  }
+}

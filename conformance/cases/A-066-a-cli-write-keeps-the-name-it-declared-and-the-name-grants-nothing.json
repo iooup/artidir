@@ -1,0 +1,67 @@
+{
+  "id": "A-066",
+  "title": "A CLI write keeps the name it declared, and the name grants nothing",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/cli.md#1-verbs",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "cli",
+    "put": "apps/tasks/data/board.json",
+    "by": " notes-agent‮\u0007 "
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "revisionOf": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "cli",
+              "by": "notes-agent"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

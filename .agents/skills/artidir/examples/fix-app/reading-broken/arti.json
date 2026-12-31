@@ -1,0 +1,20 @@
+{
+  "arti": 2,
+  "name": "Reading",
+  "icon": "book",
+  "accent": "#8a5a2b",
+  "tile": {
+    "file": "board.json"
+  },
+  "drawing": [
+    { "d": "M24 36H40A4 4 0 0 1 44 40V98H20V40A4 4 0 0 1 24 36Z", "value": 0 },
+    { "d": "M54 20H70A4 4 0 0 1 74 24V98H50V24A4 4 0 0 1 54 20Z", "value": 1 },
+    { "d": "M82 38L96 33A4 4 0 0 1 101 35L120 91L98 99L79 43A4 4 0 0 1 82 38Z", "value": 2 },
+    { "d": "M56 20H68V50L62 44L56 50Z", "light": "clear" },
+    { "d": "M58 20H66V45L62 41L58 45Z", "light": "amber" },
+    { "d": "M14 106H114", "line": 8 }
+  ],
+  "schemas": {
+    "board.json": "schemas/board.v1.json"
+  }
+}

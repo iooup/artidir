@@ -1,0 +1,82 @@
+{
+  "id": "A-078",
+  "title": "Choosing another workspace folder makes it main and clears what main's Refs named",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#1-sources"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "next": "basic"
+  },
+  "machine": true,
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "pins": [
+            "main:apps/notes"
+          ],
+          "seen": [
+            {
+              "ref": "main:apps/notes",
+              "at": "2026-11-04T10:00:00Z"
+            }
+          ]
+        },
+        "baseRevision": null
+      }
+    },
+    {
+      "call": "source.setMain",
+      "params": {
+        "path": "$folder_next"
+      },
+      "expect": {
+        "result": {
+          "source": {
+            "id": "main",
+            "name": "next",
+            "kind": "main",
+            "available": true
+          }
+        }
+      }
+    },
+    {
+      "call": "state.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "state": {
+            "version": 1
+          }
+        },
+        "never": [
+          "main:apps/notes"
+        ]
+      }
+    },
+    {
+      "call": "source.list",
+      "params": {},
+      "expect": {
+        "result": {
+          "sources": [
+            {
+              "id": "main",
+              "name": "next"
+            }
+          ],
+          "workspaceChosen": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "Desk",
+  "outbox": {
+    "folder": "outbox"
+  },
+  "waiting": {
+    "file": "waiting.json",
+    "answers": "anyone"
+  }
+}

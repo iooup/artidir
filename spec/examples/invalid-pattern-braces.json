@@ -1,0 +1,5 @@
+{
+  "arti": 2,
+  "name": "Log",
+  "schemas": { "{log,archive}.json": "schemas/log.v1.json" }
+}

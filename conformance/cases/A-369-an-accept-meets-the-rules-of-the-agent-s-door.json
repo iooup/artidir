@@ -1,0 +1,100 @@
+{
+  "id": "A-369",
+  "title": "An accept meets the rules of the agent's door whoever accepts: an answer an agent proposed is refused once only a window answers its app, and nothing is written",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#10-proposals",
+    "spec/api.md#3-methods",
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": []}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": "propose"
+            },
+            {
+              "ref": "main:apps/desk",
+              "visible": true,
+              "edit": "propose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00Z\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": false}\n"
+      },
+      "bind": {
+        "id": "result.proposal"
+      },
+      "expect": {
+        "fileAbsent": "apps/desk/data/outbox"
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/arti.json",
+          "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\", \"answers\": \"window\"}}\n"
+        }
+      }
+    },
+    {
+      "call": "proposals.accept",
+      "as": "shell",
+      "params": {
+        "ids": [
+          "$id"
+        ]
+      },
+      "expect": {
+        "result": {
+          "proposals": [
+            {
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "detail": "window"
+              }
+            }
+          ]
+        },
+        "fileAbsent": "apps/desk/data/outbox"
+      }
+    }
+  ]
+}

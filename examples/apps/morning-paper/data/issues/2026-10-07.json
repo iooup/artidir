@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "date": "2026-10-07",
+  "number": 11,
+  "title": "The Morning Paper",
+  "subtitle": "A sample issue: the city, the people, and every story in it are invented.",
+  "publishedAt": "2026-10-07T06:30:00+03:00",
+  "by": "Morning Editor",
+  "readMinutes": 3,
+  "pulse": [
+    {
+      "label": "Selma Bay",
+      "value": "25°",
+      "delta": "light wind",
+      "tone": "flat"
+    },
+    {
+      "label": "Harbour tram",
+      "value": "Normal",
+      "delta": "all day",
+      "tone": "up"
+    },
+    {
+      "label": "Library loans",
+      "value": "2 due Friday"
+    },
+    {
+      "label": "Book club",
+      "value": "Tomorrow 19:30"
+    }
+  ],
+  "lead": {
+    "id": "heat-pumps",
+    "section": "Home",
+    "headline": "Heat pumps are quieter than the fans they replace, one street finds",
+    "deck": "Twenty-two houses on Mill Street measured their own noise and bills for a winter and a summer.",
+    "body": [
+      "The neighbours borrowed one sound meter and passed it round. At the garden wall, a heat pump on a mild night was quieter than the fridge indoors.",
+      "Bills fell most in the houses that had fixed their windows first. In the three that had not, they hardly moved."
+    ],
+    "takeaway": "Windows first, then the heat pump: that order made the difference on Mill Street.",
+    "source": {
+      "label": "Mill Street Neighbours"
+    }
+  },
+  "sections": [
+    {
+      "id": "city",
+      "title": "City",
+      "kicker": "This week",
+      "items": [
+        {
+          "id": "bridges",
+          "headline": "Two bridges close for a week of painting",
+          "summary": "The north bridge closes on Monday and the south bridge the Monday after, never both at once.",
+          "tag": "Traffic",
+          "whyItMatters": "Crossings by bicycle and on foot stay open.",
+          "source": {
+            "label": "The Harbour Courier"
+          }
+        },
+        {
+          "id": "water-clock",
+          "headline": "مزولة الميناء تعمل من جديد",
+          "summary": "أصلح متطوعون المزولة الحجرية عند الميناء بعد أربعين سنة، وصارت تقرأ الوقت بفارق دقيقتين.",
+          "tag": "City",
+          "whyItMatters": "الجولة مجانية صباح كل سبت.",
+          "source": {
+            "label": "بريد الميناء"
+          }
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "title": "Books",
+      "kicker": "For tomorrow",
+      "items": [
+        {
+          "id": "read-aloud",
+          "headline": "What a year of reading aloud did for one school",
+          "summary": "Ten minutes after lunch, every class, the same book for all. Borrowing from the school library doubled.",
+          "tag": "School",
+          "whyItMatters": "It took no budget, only the ten minutes.",
+          "source": {
+            "label": "The Lantern Review"
+          }
+        }
+      ]
+    }
+  ],
+  "sourcesRead": [
+    {
+      "name": "The Harbour Courier",
+      "ok": true
+    },
+    {
+      "name": "Mill Street Neighbours",
+      "ok": true
+    },
+    {
+      "name": "The Lantern Review",
+      "ok": true
+    }
+  ]
+}

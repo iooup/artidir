@@ -1,0 +1,49 @@
+{
+  "id": "A-052",
+  "title": "Opening an app records its entry in history",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "bind": {
+        "inst": "result.instance"
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "ref": "main:apps/journal/app.html"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "seen",
+              "principal": "shell",
+              "available": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "guest.close",
+      "params": {
+        "instance": "$inst"
+      },
+      "expect": {
+        "result": {}
+      }
+    }
+  ]
+}

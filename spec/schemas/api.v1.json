@@ -1,0 +1,1620 @@
+{
+  "apiVersion": 1,
+  "description": "Core JSON-RPC API method table. Normative prose: spec/api.md. Source, through `cargo xtask gen`, for the Rust API types (core/src/rpc/api.rs) and the Swift client (clients/swift/API.swift). The MCP tools' inputs are spec/mcp.md §3's, not generated from this table.",
+  "$defs": {
+    "Ref": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}:(\\.|[^\\u0000-\\u001f\\\\]{1,1024})$" },
+    "Revision": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "Encoding": { "enum": ["utf8", "base64"] },
+    "Kind": { "enum": ["file", "folder", "app"] },
+    "FileKind": { "enum": ["markdown", "html", "image", "json", "text", "pdf", "other"] },
+    "Issue": {
+      "type": "object",
+      "required": ["code", "severity"],
+      "properties": {
+        "code": { "type": "string" },
+        "severity": { "enum": ["error", "warning", "advisory"] },
+        "at": { "type": "string", "description": "JSON Pointer into the manifest, when applicable" },
+        "url": { "type": "string", "description": "the URL the issue names, as the entry gave it, at most ExternalCodeUrlMaxBytes: page text (spec/format.md §7)" }
+      }
+    },
+    "Principal": { "enum": ["shell", "guest", "cli", "mcp", "device"], "description": "a kind of principal (spec/capabilities.md §3): who calls, or who made a change" },
+    "Run": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "a run's id, which a write names as declared: `artidir put --run` or `ARTIDIR_RUN`, the MCP host's id for a session, or the core's for an undo; it grants nothing (spec/refs-and-storage.md §8)" },
+    "ProposalId": { "type": "string", "pattern": "^p-[0-9a-f]{16}$", "description": "a proposal's id, new for each version of one (decision 50, spec/refs-and-storage.md §10)" },
+    "ProposalOp": { "enum": ["write", "create", "delete"], "description": "what a proposal would do to its file" },
+    "ProposalState": { "enum": ["waiting", "stale"], "description": "`stale` when the file on disk is no longer at the proposal's base: changed, removed, made where a create was proposed, or reached through a link" },
+    "AcceptState": { "enum": ["accepted", "stale", "refused", "gone"], "description": "what became of one proposal: written; left, since the file is no longer at its base; left, refused as the write would be; or not there to accept" },
+    "UndoState": { "enum": ["restore", "remove", "undone", "changed", "mixed", "gone", "refused", "receipts"], "description": "what an undo does, or did, to one file the selection wrote (spec/refs-and-storage.md §8)" },
+    "AgentWhere": { "enum": ["this-mac", "cloud", "provider"], "description": "where an agent runs (spec/format.md §3.1)" },
+    "AgentCard": {
+      "type": "object",
+      "required": ["ref", "name", "fills", "uses"],
+      "description": "An agent folder's card as an app's inspection lists it; untrusted text that grants nothing (spec/format.md §3.1)",
+      "properties": {
+        "ref": { "$ref": "#/$defs/Ref" },
+        "name": { "type": "string" },
+        "fills": { "type": "array", "items": { "$ref": "#/$defs/Ref" }, "description": "the card's Refs within the inspected app" },
+        "expect": { "type": "string", "description": "ISO 8601 duration; absent: on request" },
+        "where": { "$ref": "#/$defs/AgentWhere" },
+        "runner": { "type": "string" },
+        "uses": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "AgentFill": {
+      "type": "object",
+      "required": ["ref", "readable"],
+      "description": "One Ref an agent's card fills, with what the disk shows of it; nothing more when the caller may not read it (spec/api.md §3)",
+      "properties": {
+        "ref": { "$ref": "#/$defs/Ref" },
+        "readable": { "type": "boolean" },
+        "absent": { "type": "boolean", "description": "true when nothing is at the fill's Ref nor at the folder that would hold it, as when its app was deleted or moved" },
+        "app": { "$ref": "#/$defs/Ref", "description": "the innermost app that is or holds the fill" },
+        "file": { "$ref": "#/$defs/Ref", "description": "the fill, or the most recently modified file below it" },
+        "modified": { "type": "string", "format": "date-time" },
+        "data": { "$ref": "#/$defs/DataState" },
+        "expect": { "type": "string", "description": "the expectation that holds the fill: its own, or the card's" },
+        "late": { "type": "boolean", "description": "whether its file is older than that expectation; only with a file and an expectation" },
+        "writer": { "$ref": "#/$defs/Principal", "description": "when the activity log holds the write that left the file's bytes" }
+      }
+    },
+    "AgentState": {
+      "type": "object",
+      "required": ["ref", "name", "fills", "uses"],
+      "description": "An agent's card with what the disk shows of what it fills (spec/api.md §3)",
+      "properties": {
+        "ref": { "$ref": "#/$defs/Ref" },
+        "name": { "type": "string" },
+        "desc": { "type": "string", "description": "the card's manifest description: untrusted display text" },
+        "icon": { "type": "string", "description": "the card's manifest icon, as in Entry" },
+        "accent": { "type": "string", "description": "the card's manifest accent, as in Entry" },
+        "expect": { "type": "string" },
+        "where": { "$ref": "#/$defs/AgentWhere" },
+        "runner": { "type": "string" },
+        "uses": { "type": "array", "items": { "type": "string" } },
+        "state": { "enum": ["on_time", "late", "invalid_data", "failed", "on_request", "not_seen"], "description": "only when every fill is readable" },
+        "lastWrite": { "type": "string", "format": "date-time" },
+        "fills": { "type": "array", "items": { "$ref": "#/$defs/AgentFill" } },
+        "runs": { "type": "array", "items": { "$ref": "#/$defs/AgentRun" }, "description": "its newest run records, newest first; absent when there are none" }
+      }
+    },
+    "AgentRun": {
+      "type": "object",
+      "required": ["ref", "valid"],
+      "description": "One run record of an agent (spec/format.md §3.2); a record that is not valid carries only its ref",
+      "properties": {
+        "ref": { "$ref": "#/$defs/Ref" },
+        "valid": { "type": "boolean" },
+        "start": { "type": "string", "description": "as the record writes it, with its offset" },
+        "end": { "type": "string" },
+        "outcome": { "enum": ["ok", "failed", "interrupted"] },
+        "job": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "WaitingApp": {
+      "type": "object",
+      "required": ["app", "waiting", "mayAnswer", "items"],
+      "description": "One app in main:apps whose valid manifest names a waiting file, with what waits there now (spec/api.md §3)",
+      "properties": {
+        "app": { "$ref": "#/$defs/Ref" },
+        "waiting": {
+          "type": "object",
+          "description": "the waiting file, to watch; revision and state are absent while nothing is there or it is past the list's bound, and ref is absent, with state unreadable, when the manifest's path is too long to be a Ref",
+          "properties": {
+            "ref": { "$ref": "#/$defs/Ref" },
+            "revision": { "$ref": "#/$defs/Revision" },
+            "state": { "$ref": "#/$defs/DataState" }
+          }
+        },
+        "outbox": { "$ref": "#/$defs/Ref", "description": "the outbox folder, when the manifest names one: to watch" },
+        "receipts": { "$ref": "#/$defs/Ref", "description": "the receipts file, when the manifest names it: to watch" },
+        "mayAnswer": { "type": "boolean", "description": "the manifest names an outbox, and an answer the caller creates there is neither refused by its grants nor by the app's rules, nor reaches outside the app's data/" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/WaitingItem" } }
+      }
+    },
+    "WaitingItem": {
+      "type": "object",
+      "required": ["id", "digest", "since", "title", "kind"],
+      "description": "One item of a waiting file, in the file's order: id, digest, and an option's id exactly as the file holds them, to send back and never to show; title, detail, and an option's text untrusted text, cleaned as a tile's line is",
+      "properties": {
+        "id": { "type": "string" },
+        "digest": { "type": "string" },
+        "since": { "type": "string", "maxLength": 35 },
+        "title": { "type": "string", "description": "one line" },
+        "kind": { "enum": ["allow", "choose", "text", "see"] },
+        "detail": { "type": "string", "description": "its lines kept" },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "text"],
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string", "description": "one line" }
+            }
+          }
+        },
+        "multi": { "type": "boolean" },
+        "answer": { "$ref": "#/$defs/WaitingItemAnswer" },
+        "unreadable": { "type": "boolean", "description": "true, and only there, when the item cannot be read: an option has an empty text, or two share an id (spec/format.md §3.5); it is given without options or multi, and takes no answer" }
+      }
+    },
+    "WaitingItemAnswer": {
+      "type": "object",
+      "required": ["id"],
+      "description": "The answer to an item at its digest: the outbox holds its file, or the receipts hold its id",
+      "properties": {
+        "id": { "type": "string", "description": "a-, then 32 hexadecimal digits (spec/format.md §3.5)" },
+        "status": { "enum": ["pending", "done", "failed", "refused", "expired", "unknown"], "description": "the receipt's, once there is one" },
+        "by": { "$ref": "#/$defs/Principal", "description": "who created the answer's file, as history holds it: information, never a state" }
+      }
+    },
+    "Source": {
+      "type": "object",
+      "required": ["id", "name", "kind", "available"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "kind": { "enum": ["main", "mounted"] },
+        "available": { "type": "boolean" },
+        "overlaps": { "type": "string", "description": "The id of the earlier source whose folder this source's is, is inside, or is around: the source is not available while it overlaps it (spec/refs-and-storage.md §1). Given only to a caller that source.list shows that source to" },
+        "machineState": { "type": "boolean", "description": "Present and true where the source's folder is, is inside, or is around artidir's machine state: the source is not available while it is (spec/refs-and-storage.md §1)" }
+      }
+    },
+    "TileValue": {
+      "type": "object",
+      "description": "One value an app's icon is drawn with (spec/format.md §3.4): value from -1 to 1, absent for a place kept for what has not come yet; new true when it is new or waits for the user.",
+      "properties": {
+        "value": { "type": "number", "minimum": -1, "maximum": 1 },
+        "new": { "type": "boolean" }
+      }
+    },
+    "DrawnLight": {
+      "type": "string",
+      "description": "How a part of an app's drawing is lit (spec/format.md §3.10): in the app's accent, in amber, not at all but cut into the glass, or cleared out of the parts under it",
+      "enum": ["lit", "amber", "cut", "clear"]
+    },
+    "DrawnPart": {
+      "type": "object",
+      "description": "One part of the drawing of an app's icon as it is now (spec/format.md §3.10), in a square of 128: d a path of M, L, C, and Z alone, absolute, a space between any two; line the width of the line along it, absent when it is filled; strength how brightly it is lit, absent when wholly.",
+      "required": ["d", "light"],
+      "properties": {
+        "d": { "type": "string" },
+        "line": { "type": "number", "minimum": 0, "maximum": 64 },
+        "light": { "$ref": "#/$defs/DrawnLight" },
+        "strength": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "Entry": {
+      "type": "object",
+      "required": ["ref", "name", "kind"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/Ref" },
+        "name": { "type": "string" },
+        "kind": { "$ref": "#/$defs/Kind" },
+        "fileKind": { "$ref": "#/$defs/FileKind" },
+        "size": { "type": "integer", "minimum": 0 },
+        "modified": { "type": "string", "format": "date-time" },
+        "manifest": {
+          "type": "object",
+          "properties": {
+            "state": { "$ref": "#/$defs/ManifestState" },
+            "icon": { "type": "string" },
+            "accent": { "type": "string" },
+            "issues": { "type": "array", "items": { "$ref": "#/$defs/Issue" } }
+          }
+        },
+        "tile": {
+          "type": "object",
+          "description": "catalog.apps only: what the app's tile gives now (spec/format.md §3.4). ref is the file the manifest names, to watch; line and count are absent when the file gives none; shape and values, how the app's icon is drawn, are given together, or absent when the icon is its glyph. Untrusted text.",
+          "required": ["ref"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/Ref" },
+            "line": { "type": "string" },
+            "count": { "type": "integer", "minimum": 0 },
+            "shape": { "type": "string", "description": "one of core.contract's shapes" },
+            "values": { "type": "array", "items": { "$ref": "#/$defs/TileValue" }, "description": "at most as many as the shape draws; empty when nothing has come yet" }
+          }
+        },
+        "drawing": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DrawnPart" },
+          "description": "catalog.apps only: the app's own drawing for its icon, in the order its parts are drawn, each lit as the app's data lights it now (spec/format.md §3.10); absent when the manifest holds none that can be drawn, and the icon is then the tile's shape, or the glyph."
+        },
+        "inbox": {
+          "type": "object",
+          "description": "catalog.apps only, to a caller that may read the app: where it takes text (spec/format.md §3.8). ref is the folder its manifest names; desc what it takes, on one line, absent when it says nothing; maySend whether inbox.send would make a file there for this caller now, as the call judges before it writes. Untrusted text.",
+          "required": ["ref", "maySend"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/Ref" },
+            "desc": { "type": "string" },
+            "maySend": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "AgentAccess": {
+      "type": "object",
+      "description": "What agents may reach and do, the machine-local agents.json; nothing is readable by default (spec/mcp.md §2)",
+      "properties": {
+        "version": { "const": 1 },
+        "readAll": { "type": "boolean", "description": "read and list every source" },
+        "apps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ref"],
+            "properties": { "ref": { "$ref": "#/$defs/Ref" }, "visible": { "type": "boolean" }, "edit": { "type": "boolean" }, "code": { "type": "boolean" } }
+          }
+        },
+        "folders": {
+          "type": "array",
+          "description": "Refs agents may read and list; create adds create-only files directly inside",
+          "items": {
+            "type": "object",
+            "required": ["ref"],
+            "properties": { "ref": { "$ref": "#/$defs/Ref" }, "create": { "type": "boolean" } }
+          }
+        },
+        "createApps": { "type": "boolean" },
+        "modelWrites": { "type": "boolean" },
+        "named": {
+          "type": "object",
+          "description": "a set of grants for each agent the user named, by its name, ^[a-z0-9][a-z0-9-]{0,63}$, which artidir mcp --as and artidir put --propose --as name; the members above are the set every other client shares (spec/mcp.md §2)",
+          "additionalProperties": { "$ref": "#/$defs/AgentSet" }
+        }
+      }
+    },
+    "AgentSet": {
+      "type": "object",
+      "description": "One named agent's grants: the members of the shared set, with the same meanings, and an app's edit and code each true or \"propose\" (spec/mcp.md §2)",
+      "properties": {
+        "readAll": { "type": "boolean", "description": "read and list every source" },
+        "apps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ref"],
+            "properties": { "ref": { "$ref": "#/$defs/Ref" }, "visible": { "type": "boolean" }, "edit": { "$ref": "#/$defs/WriteGrant" }, "code": { "$ref": "#/$defs/WriteGrant" } }
+          }
+        },
+        "folders": {
+          "type": "array",
+          "description": "Refs the agent may read and list; create adds create-only files directly inside",
+          "items": {
+            "type": "object",
+            "required": ["ref"],
+            "properties": { "ref": { "$ref": "#/$defs/Ref" }, "create": { "type": "boolean" } }
+          }
+        },
+        "createApps": { "type": "boolean" },
+        "modelWrites": { "type": "boolean" }
+      }
+    },
+    "WriteGrant": {
+      "description": "a named set's grant to edit an app's data or change its code: true writes, \"propose\" keeps each write as a proposal that waits for the user, false or absent gives none (spec/mcp.md §2)",
+      "oneOf": [{ "type": "boolean" }, { "const": "propose" }]
+    },
+    "Devices": {
+      "type": "object",
+      "description": "The devices that may reach this Mac's core, devices.json without any digest, and whether the device listener is on and on which port (spec/refs-and-storage.md §6, decision 40)",
+      "required": ["version", "on", "devices"],
+      "properties": {
+        "version": { "const": 1 },
+        "on": { "type": "boolean", "description": "whether the listener serves" },
+        "port": { "type": "integer", "minimum": 1024, "maximum": 65535, "description": "the listener's TCP port on loopback" },
+        "reach": {
+          "type": "object",
+          "required": ["host"],
+          "description": "how the user's devices reach this Mac, which only the pairing link carries (spec/cli.md §5); the core reads it for nothing else",
+          "properties": {
+            "host": { "type": "string", "minLength": 1, "maxLength": 253, "description": "the name or address the user's devices use for this Mac: letters, digits, '.', '-', and ':', an IPv6 address without brackets" },
+            "port": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "the port the user's carrier forwards to the listener; absent: the listener's own" }
+          }
+        },
+        "devices": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "at most DevicesMax",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^d-[0-9a-f]{16}$", "description": "made by the core when the device was added" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 64, "description": "the name the user gave it on the Mac, trimmed, at most WriterNameMaxBytes. Refused when given and when the file is read: a control character, U+2028, U+2029, a bidirectional mark, embedding, override, or isolate, or U+00AD, U+200B, U+2060 to U+2064, or U+FEFF. Refused when devices.set changes it, never when the file is read: a name history keeps (spec/refs-and-storage.md §8) as nothing, or whose key another device's name in the file asked for has" },
+              "everything": { "type": "boolean", "description": "whether it holds every switch below, for what is here now and what comes later: each app in main, documents in main, and each mounted source a device may be given, to read and, where one may be given documents, to write them in; the fields below then add nothing, and are kept as they are" },
+              "apps": { "type": "array", "items": { "$ref": "#/$defs/Ref" }, "description": "the apps in main whose data/ it may write" },
+              "documents": { "type": "boolean", "description": "whether it may write Markdown and text files outside every app folder" },
+              "sources": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" }, "description": "the ids of the mounted sources it may read, list, and watch: folders the user added on the Mac, never main, which it reads always" },
+              "documentSources": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" }, "description": "of sources, the ids of those it may write Markdown and text files in, under the rules documents has in main; never a folder that holds main or lies in it" }
+            }
+          }
+        }
+      }
+    },
+    "ManifestState": { "enum": ["valid", "absent", "ignored"] },
+    "ShellState": {
+      "type": "object",
+      "description": "Machine-local shell state, state.json (spec/refs-and-storage.md §6)",
+      "properties": {
+        "version": { "const": 1 },
+        "pins": { "type": "array", "description": "Apps the user pinned to the rail, in rail order; at most PinsMax", "items": { "$ref": "#/$defs/Ref" } },
+        "recents": { "type": "array", "description": "Artifacts the user opened, newest first; at most RecentsMax", "items": { "$ref": "#/$defs/Ref" } },
+        "seen": {
+          "type": "array",
+          "description": "When the user last saw each app, newest first: as it was shown, or as it stopped being shown; at most SeenMax",
+          "items": {
+            "type": "object",
+            "required": ["ref", "at"],
+            "properties": { "ref": { "$ref": "#/$defs/Ref" }, "at": { "type": "string", "format": "date-time" } }
+          }
+        },
+        "days": {
+          "type": "array",
+          "description": "What the user used on each day, newest first: the day as the user's calendar had it, and the apps shown on it, each by its Ref, with the top of each source a file was shown from; at most DaysMax days, each with at most DayUsedMax Refs",
+          "items": {
+            "type": "object",
+            "required": ["day", "used"],
+            "properties": { "day": { "type": "string", "format": "date" }, "used": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Ref" } } }
+          }
+        },
+        "layout": {
+          "type": "array",
+          "description": "The rail as the user arranged it, in order: an app ({ref}) or a group of apps ({group, apps}); at most LayoutGroupsMax groups and LayoutAppsMax apps in all",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "$ref": "#/$defs/Ref" },
+              "group": { "type": "string", "minLength": 1 },
+              "apps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Ref" } }
+            }
+          }
+        }
+      }
+    },
+    "InitialState": {
+      "type": "object",
+      "required": ["app", "writable", "files", "truncated"],
+      "description": "What a guest learns at the handshake (spec/bridge.md §2): its data files with their revisions and states, and no content",
+      "properties": {
+        "app": { "$ref": "#/$defs/Ref" },
+        "writable": { "type": "boolean" },
+        "proposes": { "type": "boolean", "description": "true, and present only, when this caller's saves and removals in the app's data wait for the user: a named agent's set proposes them, and each is kept as a proposal, never written (spec/refs-and-storage.md §10)" },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "state", "writable"],
+            "properties": {
+              "file": { "type": "string" },
+              "revision": { "$ref": "#/$defs/Revision" },
+              "state": { "$ref": "#/$defs/DataState" },
+              "writable": { "type": "boolean" }
+            }
+          }
+        },
+        "truncated": { "type": "boolean" },
+        "folders": {
+          "type": "array",
+          "description": "The manifest's folder requests, in name order, and whether each is bound; never which folder (spec/format.md §3.3)",
+          "items": {
+            "type": "object",
+            "required": ["name", "granted"],
+            "properties": {
+              "name": { "type": "string" },
+              "granted": { "type": "boolean" },
+              "writable": { "type": "boolean", "description": "true, and present only, where the page may write in the folder as well" }
+            }
+          }
+        },
+        "databases": {
+          "type": "array",
+          "description": "The manifest's database requests, in name order, and whether the page may query each; never where one is (spec/format.md §3.11); absent when it asks for none",
+          "items": {
+            "type": "object",
+            "required": ["name", "granted"],
+            "properties": {
+              "name": { "type": "string" },
+              "granted": { "type": "boolean" }
+            }
+          }
+        },
+        "catalog": {
+          "type": "array",
+          "description": "The lists the manifest asks its page may read, and whether the user gave each (spec/format.md §3.6); absent when it asks for none",
+          "items": {
+            "type": "object",
+            "required": ["name", "granted"],
+            "properties": {
+              "name": { "type": "string" },
+              "granted": { "type": "boolean" }
+            }
+          }
+        },
+        "keys": {
+          "type": "array",
+          "description": "The manifest's key requests, in name order, and whether the user bound a key to each; never which key (spec/format.md §3.9); absent when it asks for none",
+          "items": {
+            "type": "object",
+            "required": ["name", "granted"],
+            "properties": {
+              "name": { "type": "string" },
+              "granted": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "DataState": { "enum": ["valid", "invalid_json", "schema_mismatch", "unreadable", "too_large"] },
+    "Contract": {
+      "type": "object",
+      "required": ["kind"],
+      "description": "spec/api.md §3 and spec/capabilities.md §4",
+      "properties": {
+        "kind": { "$ref": "#/$defs/Kind" },
+        "entry": { "$ref": "#/$defs/Ref" },
+        "data": {
+          "type": "object",
+          "required": ["ref", "writable"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/Ref" },
+            "writable": { "type": "boolean" },
+            "files": { "type": "integer", "minimum": 0 },
+            "truncated": { "type": "boolean" }
+          }
+        },
+        "schemas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["match", "schema", "state"],
+            "properties": {
+              "match": { "type": "string" },
+              "schema": { "$ref": "#/$defs/Ref" },
+              "state": { "enum": ["valid", "unavailable"] }
+            }
+          }
+        },
+        "network": {
+          "type": "object",
+          "required": ["hosts", "consent"],
+          "properties": {
+            "hosts": { "type": "array", "items": { "type": "string" } },
+            "consent": { "enum": ["not_needed", "required", "granted"] }
+          }
+        },
+        "folders": {
+          "type": "array",
+          "description": "The manifest's folder requests, in name order (spec/format.md §3.3); absent when it asks for none",
+          "items": {
+            "type": "object",
+            "required": ["name", "consent"],
+            "properties": {
+              "name": { "type": "string" },
+              "desc": { "type": "string" },
+              "suggest": { "$ref": "#/$defs/Ref" },
+              "folder": { "$ref": "#/$defs/Ref" },
+              "consent": { "enum": ["required", "granted"] },
+              "write": { "enum": ["required", "declined", "granted"], "description": "for a request that asks to write there as well: the user's answer to that, for the folder bound now; required while there is none" }
+            }
+          }
+        },
+        "databases": {
+          "type": "array",
+          "description": "The manifest's database requests, in name order (spec/format.md §3.11); absent when it asks for none. One in the app's own data/ needs no consent",
+          "items": {
+            "type": "object",
+            "required": ["name", "consent"],
+            "properties": {
+              "name": { "type": "string" },
+              "desc": { "type": "string" },
+              "suggest": { "$ref": "#/$defs/Ref" },
+              "file": { "$ref": "#/$defs/Ref", "description": "The database itself, given to the shell and a device alone" },
+              "consent": { "enum": ["not_needed", "required", "granted"] }
+            }
+          }
+        },
+        "catalog": {
+          "type": "array",
+          "description": "The lists the manifest asks its page may read (spec/format.md §3.6), and whether the user gave each (spec/capabilities.md §5); absent when it asks for none",
+          "items": {
+            "type": "object",
+            "required": ["name", "consent"],
+            "properties": {
+              "name": { "type": "string" },
+              "desc": { "type": "string" },
+              "consent": { "enum": ["required", "granted"] },
+              "refused": { "enum": ["link", "data", "source", "identity"], "description": "When present, why the user's yes would be refused now (spec/capabilities.md §5): `link`, a link takes the app's entry out of its folder or into its data/, or the entry, found when the folder was read, could not be reached as the contract was read; `data`, the app's page lies in another app's data/; `source`, the app's page lies in a folder that another source is, below the app's folder; `identity`, the system gives no birth time for the app's folder" }
+            }
+          }
+        },
+        "keys": {
+          "type": "array",
+          "description": "The keys the manifest asks to use, in name order (spec/format.md §3.9), and whether the user bound one of theirs to each (spec/capabilities.md §5); absent when it asks for none",
+          "items": {
+            "type": "object",
+            "required": ["name", "host", "consent"],
+            "properties": {
+              "name": { "type": "string" },
+              "host": { "type": "string" },
+              "desc": { "type": "string" },
+              "key": { "type": "string", "description": "The user's name for the key bound to it, given to the shell alone" },
+              "consent": { "enum": ["required", "granted"] },
+              "refused": { "enum": ["link", "data", "source", "identity"], "description": "When present, why a key bound to it gives nothing now, as for a list (spec/capabilities.md §5)" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "methods": {
+    "core.hello": {
+      "op": null,
+      "principals": ["shell", "guest", "cli", "mcp", "device"],
+      "params": { "type": "object", "properties": {} },
+      "result": {
+        "type": "object",
+        "required": ["apiVersion", "coreVersion", "formatVersions", "bridgeVersions", "limits"],
+        "properties": {
+          "apiVersion": { "const": 1 },
+          "coreVersion": { "type": "string" },
+          "formatVersions": { "type": "array", "items": { "type": "integer" } },
+          "bridgeVersions": { "type": "array", "items": { "type": "integer" } },
+          "limits": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "device": {
+            "type": "object",
+            "required": ["id", "name", "apps", "documents"],
+            "description": "For a device only: what its connection was given when it was minted, without the digest of its secret (spec/api.md §2, decision 40)",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "apps": { "type": "array", "items": { "$ref": "#/$defs/Ref" }, "description": "the apps in main whose data/ it may write: of those its record names, each that is an app now" },
+              "documents": { "type": "boolean", "description": "whether it holds the documents grant in main: its record allows it and the grant was minted" },
+              "documentSources": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" }, "description": "the ids of the mounted sources it holds the documents grant in: of those its record names, each it reads and whose grant was minted; absent when it holds none" }
+            }
+          }
+        }
+      }
+    },
+    "core.contract": {
+      "op": null,
+      "principals": ["shell", "guest", "cli", "mcp", "device"],
+      "description": "The authoring contract printed by `artidir contract` and returned by the MCP tool arti_contract (spec/api.md §3).",
+      "params": { "type": "object", "properties": {} },
+      "result": {
+        "type": "object",
+        "required": ["apiVersion", "formatVersions", "bridgeVersions", "limits", "templates", "icons", "guide"],
+        "properties": {
+          "apiVersion": { "const": 1 },
+          "formatVersions": { "type": "array", "items": { "type": "integer" } },
+          "bridgeVersions": { "type": "array", "items": { "type": "integer" } },
+          "limits": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "templates": { "type": "array", "items": { "type": "string" } },
+          "icons": { "type": "array", "maxItems": 40, "items": { "type": "string" } },
+          "shapes": { "type": "array", "items": { "type": "string" }, "description": "the shapes an app's icon may be drawn in (spec/format.md §3.4)" },
+          "guide": { "type": "string", "description": "Markdown: the rules of an app, the client API, and what fails in the sandbox" }
+        }
+      }
+    },
+    "source.list": {
+      "op": "list",
+      "principals": ["shell", "cli", "mcp", "device"],
+      "params": { "type": "object", "properties": {} },
+      "result": {
+        "type": "object",
+        "required": ["sources"],
+        "properties": {
+          "sources": { "type": "array", "items": { "$ref": "#/$defs/Source" } },
+          "workspaceChosen": { "type": "boolean", "description": "Where the sources come from machine state: whether a workspace folder was chosen (spec/refs-and-storage.md §1)" }
+        }
+      }
+    },
+    "source.mount": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": { "type": "object", "required": ["path"], "properties": { "path": { "type": "string", "description": "Native path from the desktop folder picker only" } } },
+      "result": { "type": "object", "required": ["source"], "properties": { "source": { "$ref": "#/$defs/Source" } } }
+    },
+    "source.unmount": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" } } },
+      "result": { "type": "object", "properties": {} }
+    },
+    "source.setMain": {
+      "op": "mount",
+      "principals": ["shell"],
+      "description": "Choose the workspace folder (spec/refs-and-storage.md §1); without a path, the default folder, made if absent.",
+      "params": { "type": "object", "properties": { "path": { "type": "string", "description": "Native path from the desktop folder picker only; absent for the default folder" } } },
+      "result": { "type": "object", "required": ["source"], "properties": { "source": { "$ref": "#/$defs/Source" } } }
+    },
+    "catalog.list": {
+      "op": "list",
+      "principals": ["shell", "guest", "cli", "mcp", "device"],
+      "params": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "cursor": { "type": "string" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 1000 }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["entries", "truncated"],
+        "properties": {
+          "entries": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+          "cursor": { "type": "string" },
+          "truncated": { "type": "boolean" }
+        }
+      }
+    },
+    "catalog.apps": {
+      "op": "list",
+      "principals": ["shell", "device"],
+      "description": "The apps directly inside main:apps/ (spec/api.md §3); the shell adds pinned apps.",
+      "params": { "type": "object", "properties": {} },
+      "result": {
+        "type": "object",
+        "required": ["entries", "truncated"],
+        "properties": {
+          "entries": { "type": "array", "items": { "$ref": "#/$defs/Entry" } },
+          "truncated": { "type": "boolean" }
+        }
+      }
+    },
+    "catalog.agents": {
+      "op": "read",
+      "principals": ["shell", "cli", "mcp", "device"],
+      "params": { "type": "object", "properties": {} },
+      "result": {
+        "type": "object",
+        "required": ["agents", "truncated"],
+        "properties": {
+          "agents": { "type": "array", "items": { "$ref": "#/$defs/AgentState" } },
+          "truncated": { "type": "boolean" }
+        }
+      }
+    },
+    "catalog.waiting": {
+      "op": "read",
+      "principals": ["shell", "device"],
+      "description": "What waits for the user in the apps of main:apps, for a window (spec/api.md §3).",
+      "params": { "type": "object", "properties": {} },
+      "result": {
+        "type": "object",
+        "required": ["apps", "truncated"],
+        "properties": {
+          "apps": { "type": "array", "items": { "$ref": "#/$defs/WaitingApp" } },
+          "truncated": { "type": "boolean" }
+        }
+      }
+    },
+    "waiting.answer": {
+      "op": "create",
+      "principals": ["shell", "device"],
+      "description": "Creates the outbox file that answers an item at its digest (spec/api.md §3).",
+      "params": {
+        "type": "object",
+        "required": ["app", "item", "digest"],
+        "properties": {
+          "app": { "type": "string", "description": "an app's Ref; the op is checked on the file the call creates, never on the app" },
+          "item": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "digest": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "allow": { "type": "boolean" },
+          "choice": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
+          "text": { "type": "string", "maxLength": 20000 }
+        },
+        "oneOf": [
+          { "required": ["allow"] },
+          { "required": ["choice"] },
+          { "required": ["text"] }
+        ]
+      },
+      "result": {
+        "type": "object",
+        "required": ["ref", "revision"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "revision": { "$ref": "#/$defs/Revision" }
+        }
+      }
+    },
+    "waiting.prune": {
+      "op": "delete",
+      "principals": ["shell", "device"],
+      "description": "Removes, from an app's outbox, each answer whose receipt is settled (spec/api.md §3).",
+      "params": {
+        "type": "object",
+        "required": ["app"],
+        "properties": {
+          "app": { "type": "string", "description": "an app's Ref; the op is checked on each file the call deletes, never on the app" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["removed"],
+        "properties": {
+          "removed": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "inbox.send": {
+      "op": "create",
+      "principals": ["shell", "device"],
+      "description": "Creates one text file, word for word, in the inbox an app's manifest names (spec/api.md §3).",
+      "params": {
+        "type": "object",
+        "required": ["to", "text"],
+        "properties": {
+          "to": { "type": "string", "description": "an app's Ref; the op is checked on the file the call creates, never on the app" },
+          "text": { "type": "string", "description": "the text, word for word: at most InboxSendMaxBytes as UTF-8, else too_large; at least one character, no control character but tab, line feed, and carriage return, and nothing the backstop of spec/api.md §3 refuses (the override U+202D or U+202E, a tag character outside the flags of England, Scotland, and Wales, two variation selectors in a row, or a carriage return not followed by a line feed), else invalid_params" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["ref", "revision"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "revision": { "$ref": "#/$defs/Revision" }
+        }
+      }
+    },
+    "catalog.search": {
+      "op": "list",
+      "principals": ["shell", "mcp", "device"],
+      "params": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": { "type": "string", "maxLength": 256 },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 50 },
+          "content": { "type": "boolean", "description": "also scan Markdown, text, and JSON contents, bounded (spec/api.md §3)" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["results", "truncated"],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                { "$ref": "#/$defs/Entry" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "score": { "type": "number" },
+                    "match": { "enum": ["name", "content"] },
+                    "snippet": { "type": "string", "maxLength": 160 },
+                    "line": { "type": "integer", "minimum": 1 }
+                  }
+                }
+              ]
+            }
+          },
+          "truncated": { "type": "boolean" }
+        }
+      }
+    },
+    "artifact.inspect": {
+      "op": "read",
+      "principals": ["shell", "guest", "cli", "mcp", "device"],
+      "params": { "type": "object", "required": ["ref"], "properties": { "ref": { "$ref": "#/$defs/Ref" } } },
+      "result": {
+        "type": "object",
+        "required": ["ref", "kind", "manifest"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "kind": { "$ref": "#/$defs/Kind" },
+          "manifest": {
+            "type": "object",
+            "required": ["state"],
+            "properties": {
+              "state": { "$ref": "#/$defs/ManifestState" },
+              "revision": { "$ref": "#/$defs/Revision" },
+              "issues": { "type": "array", "items": { "$ref": "#/$defs/Issue" } },
+              "normalized": { "type": "object" }
+            }
+          },
+          "contract": { "$ref": "#/$defs/Contract" },
+          "agents": { "type": "array", "items": { "$ref": "#/$defs/AgentCard" }, "description": "apps only: the cards that fill the app and that the caller may list and read (spec/api.md §3)" },
+          "size": { "type": "integer", "minimum": 0, "description": "files only, as in Entry" },
+          "modified": { "type": "string", "format": "date-time", "description": "as in Entry: a folder's is its manifest's time if it has one" }
+        }
+      }
+    },
+    "file.read": {
+      "op": "read",
+      "principals": ["shell", "guest", "cli", "mcp", "device"],
+      "params": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "encoding": { "$ref": "#/$defs/Encoding" },
+          "download": { "type": "boolean", "description": "for a file the user opened: one whose content is not on this machine is brought first, where the core's host allows it (spec/refs-and-storage.md §3)" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["ref", "revision", "size", "encoding", "content"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "revision": { "$ref": "#/$defs/Revision" },
+          "size": { "type": "integer", "minimum": 0 },
+          "encoding": { "$ref": "#/$defs/Encoding" },
+          "content": { "type": "string" },
+          "proposal": { "$ref": "#/$defs/ProposalId", "description": "to the agent that proposed it alone: the read is answered from its own proposal, whose revision it gives, and not from the disk (decision 50)" },
+          "stale": { "type": "boolean", "description": "with proposal: the file on disk is no longer at the revision the proposal was made against" }
+        }
+      }
+    },
+    "file.write": {
+      "op": "write",
+      "principals": ["shell", "guest", "cli", "mcp", "device"],
+      "params": {
+        "type": "object",
+        "required": ["ref", "content", "baseRevision"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "content": { "type": "string" },
+          "encoding": { "$ref": "#/$defs/Encoding" },
+          "baseRevision": { "$ref": "#/$defs/Revision" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "revision": { "$ref": "#/$defs/Revision", "description": "the revision written; absent when the write was kept as a proposal" },
+          "proposal": { "$ref": "#/$defs/ProposalId", "description": "a named agent's write kept as a proposal, the file unchanged, waiting for the user (decision 50)" }
+        }
+      }
+    },
+    "file.create": {
+      "op": "create",
+      "principals": ["shell", "guest", "cli", "mcp", "device"],
+      "params": {
+        "type": "object",
+        "required": ["ref", "content"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "content": { "type": "string" },
+          "encoding": { "$ref": "#/$defs/Encoding" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "revision": { "$ref": "#/$defs/Revision", "description": "the revision written; absent when the create was kept as a proposal" },
+          "proposal": { "$ref": "#/$defs/ProposalId", "description": "a named agent's create kept as a proposal, no file made, waiting for the user (decision 50)" }
+        }
+      }
+    },
+    "file.delete": {
+      "op": "delete",
+      "principals": ["shell", "guest", "cli", "mcp"],
+      "params": { "type": "object", "required": ["ref", "baseRevision"], "properties": { "ref": { "$ref": "#/$defs/Ref" }, "baseRevision": { "$ref": "#/$defs/Revision" } } },
+      "result": {
+        "type": "object",
+        "properties": {
+          "proposal": { "$ref": "#/$defs/ProposalId", "description": "a named agent's delete kept as a proposal, the file still there, waiting for the user (decision 50)" }
+        }
+      }
+    },
+    "app.create": {
+      "op": "create",
+      "principals": ["shell", "mcp"],
+      "params": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "template": { "enum": ["blank", "list", "board", "journal", "tracker", "dashboard", "notebook", "room"] },
+          "from": { "type": "string", "description": "the Ref of an .html file the caller may read, whose bytes become the new app's app.html; a string, not a Ref, since what it needs is read, not the method's create (spec/api.md §3)" },
+          "files": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": ["file"],
+              "properties": { "file": { "type": "string" }, "text": { "type": "string" }, "base64": { "type": "string" } }
+            }
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["ref", "issues"],
+        "properties": { "ref": { "$ref": "#/$defs/Ref" }, "issues": { "type": "array", "items": { "$ref": "#/$defs/Issue" } } }
+      }
+    },
+    "artifact.reveal": {
+      "op": "read",
+      "principals": ["shell"],
+      "description": "Show the file or folder in Finder, or open it in the application whose bundle identifier `app` names; the reply carries no path (spec/api.md §3).",
+      "params": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "app": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,254}$" }
+        }
+      },
+      "result": { "type": "object", "properties": {} }
+    },
+    "app.state": {
+      "op": "read",
+      "principals": ["shell", "mcp", "device"],
+      "description": "An app's InitialState (spec/bridge.md §2), for the desktop host's handshake and the MCP host's app_* tools.",
+      "params": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "at": { "type": "string", "format": "date-time", "description": "the InitialState of a guest of the past at this moment, to the second, for the shell and a device (spec/refs-and-storage.md §8)" }
+        }
+      },
+      "result": { "$ref": "#/$defs/InitialState" }
+    },
+    "app.entry": {
+      "op": "read",
+      "principals": ["shell", "mcp"],
+      "description": "The app's entry with the guest client placed (spec/rendering.md §2) and no CSP, for MCP Apps resources; records the entry in history as seen.",
+      "params": { "type": "object", "required": ["ref"], "properties": { "ref": { "$ref": "#/$defs/Ref" } } },
+      "result": {
+        "type": "object",
+        "required": ["html", "ref", "revision"],
+        "properties": { "html": { "type": "string" }, "ref": { "$ref": "#/$defs/Ref" }, "revision": { "$ref": "#/$defs/Revision" } }
+      }
+    },
+    "history.list": {
+      "op": "read",
+      "principals": ["shell", "device"],
+      "params": {
+        "type": "object",
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 1000 },
+          "run": { "$ref": "#/$defs/Run", "description": "only the records that name this run" },
+          "by": { "type": "string", "minLength": 1, "maxLength": 256, "description": "only the records whose writer declared a name with this name's key, as history matches names (spec/refs-and-storage.md §8)" },
+          "app": { "$ref": "#/$defs/Ref", "description": "only the writes the page of the app at this Ref made outside that app's folder" },
+          "since": { "type": "string", "format": "date-time", "description": "only the records at or after this moment, to the second" },
+          "until": { "type": "string", "format": "date-time", "description": "only the records at or before this moment, to the second" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["entries"],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["at", "ref", "op", "principal", "available"],
+              "properties": {
+                "at": { "type": "string", "format": "date-time" },
+                "ref": { "$ref": "#/$defs/Ref" },
+                "op": { "enum": ["create", "write", "delete", "restore", "seen"] },
+                "principal": { "$ref": "#/$defs/Principal" },
+                "before": { "$ref": "#/$defs/Revision" },
+                "after": { "$ref": "#/$defs/Revision" },
+                "available": { "type": "boolean", "description": "whether the recorded bytes are still kept: `before`, or `after` for `seen`" },
+                "history": { "enum": ["kept", "skipped"] },
+                "by": { "type": "string", "maxLength": 64, "description": "the name a `cli` or `mcp` writer declared — `artidir put --by`, the name an MCP host was started `--as`, or else the MCP client's `clientInfo.name` — or, for a `device` and a guest a device opened, the name the user gave that device on the Mac, from its record; cleaned and bounded; it grants nothing and is shown as kept" },
+                "run": { "$ref": "#/$defs/Run", "description": "the run the write named, as declared; it grants nothing" },
+                "proposed": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "for a write that accepted a proposal: the agent whose proposal it was, from the proposal's record; `principal` and `by` name who accepted it, and `run` is the run the proposal was made in" },
+                "app": { "$ref": "#/$defs/Ref", "description": "for a write a page made outside its app's folder, through a folder the user bound to it: that app" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "history.plan": {
+      "op": "read",
+      "principals": ["shell", "device"],
+      "params": {
+        "type": "object",
+        "description": "the records the plan takes back: of one run, or, naming no run, by one writer, or by one app outside its folder, from a moment; narrowed by `refs`, files named exactly (spec/refs-and-storage.md §8)",
+        "properties": {
+          "run": { "$ref": "#/$defs/Run" },
+          "by": { "type": "string", "minLength": 1, "maxLength": 256, "description": "the writer's name, matched by its key as history matches names (spec/refs-and-storage.md §8)" },
+          "app": { "$ref": "#/$defs/Ref", "description": "the app whose page made the writes outside its own folder" },
+          "since": { "type": "string", "format": "date-time" },
+          "until": { "type": "string", "format": "date-time" },
+          "refs": { "type": "array", "minItems": 1, "maxItems": 1000, "items": { "$ref": "#/$defs/Ref" } }
+        },
+        "oneOf": [
+          { "required": ["run"] },
+          { "required": ["by", "since"] },
+          { "required": ["app", "since"] }
+        ]
+      },
+      "result": {
+        "type": "object",
+        "required": ["files", "truncated"],
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["ref", "state"],
+              "properties": {
+                "ref": { "$ref": "#/$defs/Ref" },
+                "state": { "$ref": "#/$defs/UndoState" },
+                "before": { "$ref": "#/$defs/Revision", "description": "what the selection's first record on the file replaced; absent when it created the file" },
+                "after": { "$ref": "#/$defs/Revision", "description": "what its last left; absent when it deleted the file" },
+                "current": { "$ref": "#/$defs/Revision", "description": "the file now; absent when there is none, or it was not read" },
+                "error": { "type": "object", "description": "for `refused`: the refusal's `data`, as the call would give it" }
+              }
+            }
+          },
+          "truncated": { "type": "boolean", "description": "the selection wrote more files than `HistoryUndoMaxFiles`, and those listed are the first by Ref" }
+        }
+      }
+    },
+    "history.read": {
+      "op": "read",
+      "principals": ["shell", "device"],
+      "description": "The bytes history kept of one revision of a file, as file.read gives the file (spec/refs-and-storage.md §8).",
+      "params": {
+        "type": "object",
+        "required": ["ref", "revision"],
+        "properties": { "ref": { "$ref": "#/$defs/Ref" }, "revision": { "$ref": "#/$defs/Revision" }, "encoding": { "$ref": "#/$defs/Encoding" } }
+      },
+      "result": {
+        "type": "object",
+        "required": ["ref", "revision", "size", "encoding", "content"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "revision": { "$ref": "#/$defs/Revision" },
+          "size": { "type": "integer", "minimum": 0 },
+          "encoding": { "$ref": "#/$defs/Encoding" },
+          "content": { "type": "string" }
+        }
+      }
+    },
+    "history.restore": {
+      "op": "write",
+      "principals": ["shell", "device"],
+      "params": { "type": "object", "required": ["ref", "revision"], "properties": { "ref": { "$ref": "#/$defs/Ref" }, "revision": { "$ref": "#/$defs/Revision" }, "baseRevision": { "$ref": "#/$defs/Revision" } } },
+      "result": { "type": "object", "required": ["ref", "revision"], "properties": { "ref": { "$ref": "#/$defs/Ref" }, "revision": { "$ref": "#/$defs/Revision" } } }
+    },
+    "history.undo": {
+      "op": "write",
+      "principals": ["shell", "device"],
+      "params": {
+        "type": "object",
+        "description": "the records the undo takes back: of one run, or, naming no run, by one writer, or by one app outside its folder, from a moment; narrowed by `refs`, files named exactly (spec/refs-and-storage.md §8)",
+        "properties": {
+          "run": { "$ref": "#/$defs/Run" },
+          "by": { "type": "string", "minLength": 1, "maxLength": 256, "description": "the writer's name, matched by its key as history matches names (spec/refs-and-storage.md §8)" },
+          "app": { "$ref": "#/$defs/Ref", "description": "the app whose page made the writes outside its own folder" },
+          "since": { "type": "string", "format": "date-time" },
+          "until": { "type": "string", "format": "date-time" },
+          "refs": { "type": "array", "minItems": 1, "maxItems": 1000, "items": { "$ref": "#/$defs/Ref" } }
+        },
+        "oneOf": [
+          { "required": ["run"] },
+          { "required": ["by", "since"] },
+          { "required": ["app", "since"] }
+        ]
+      },
+      "result": {
+        "type": "object",
+        "required": ["run", "files"],
+        "properties": {
+          "run": { "$ref": "#/$defs/Run", "description": "the run of the undo's own writes, which undoing puts back" },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["ref", "state"],
+              "properties": {
+                "ref": { "$ref": "#/$defs/Ref" },
+                "state": { "$ref": "#/$defs/UndoState" },
+                "revision": { "$ref": "#/$defs/Revision", "description": "what `restore` wrote" },
+                "error": { "type": "object", "description": "for `refused`: the refusal's `data`, as the call would give it" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "proposals.list": {
+      "op": "read",
+      "principals": ["shell", "device"],
+      "description": "What named agents propose and the user has not accepted or rejected, for the files the caller may read, newest first, at most ListPageMax (spec/refs-and-storage.md §10).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "agent": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "only this agent's" },
+          "app": { "$ref": "#/$defs/Ref", "description": "only those for files at or under this Ref" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["proposals", "truncated"],
+        "properties": {
+          "proposals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "agent", "ref", "op", "at", "state"],
+              "properties": {
+                "id": { "$ref": "#/$defs/ProposalId" },
+                "agent": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+                "ref": { "$ref": "#/$defs/Ref" },
+                "app": { "$ref": "#/$defs/Ref", "description": "the app the grant it was made under was minted for, which an accept judges it by, where the caller may list that folder; absent for a create-only folder's" },
+                "op": { "$ref": "#/$defs/ProposalOp" },
+                "at": { "type": "string", "format": "date-time" },
+                "base": { "$ref": "#/$defs/Revision", "description": "the revision the file was at; absent for a create" },
+                "revision": { "$ref": "#/$defs/Revision", "description": "the digest of what it would write; absent for a delete" },
+                "size": { "type": "integer", "minimum": 0, "description": "the bytes it would write; absent for a delete" },
+                "run": { "$ref": "#/$defs/Run", "description": "the run the agent's call named" },
+                "state": { "$ref": "#/$defs/ProposalState" }
+              }
+            }
+          },
+          "truncated": { "type": "boolean", "description": "more wait than were given: past ListPageMax, or in a record that cannot be read and is not listed in `unreadable`" },
+          "unreadable": {
+            "type": "array",
+            "description": "for the shell, where no `app` narrows the list: the records that cannot be read, a later version's or a damaged one, each by an id made from its file's name; `proposals.reject` removes one, and nothing of it is read or accepted",
+            "items": {
+              "type": "object",
+              "required": ["id", "agent"],
+              "properties": {
+                "id": { "$ref": "#/$defs/ProposalId" },
+                "agent": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "proposals.read": {
+      "op": "read",
+      "principals": ["shell", "device"],
+      "description": "The bytes a proposal would write, as file.read gives a file; empty for a delete (spec/refs-and-storage.md §10).",
+      "params": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "$ref": "#/$defs/ProposalId" }, "encoding": { "$ref": "#/$defs/Encoding" } }
+      },
+      "result": {
+        "type": "object",
+        "required": ["id", "ref", "size", "encoding", "content"],
+        "properties": {
+          "id": { "$ref": "#/$defs/ProposalId" },
+          "ref": { "$ref": "#/$defs/Ref" },
+          "app": { "$ref": "#/$defs/Ref", "description": "as proposals.list gives it" },
+          "size": { "type": "integer", "minimum": 0 },
+          "encoding": { "$ref": "#/$defs/Encoding" },
+          "content": { "type": "string" }
+        }
+      }
+    },
+    "proposals.accept": {
+      "op": null,
+      "principals": ["shell", "device"],
+      "description": "Each proposal written as the caller's own write, one file at a time, under the caller's capability for the proposal's op — write, create, or delete — and its agent's door's rules; there is no transaction, and the result names each (spec/refs-and-storage.md §10).",
+      "params": {
+        "type": "object",
+        "required": ["ids"],
+        "properties": { "ids": { "type": "array", "minItems": 1, "maxItems": 1000, "items": { "$ref": "#/$defs/ProposalId" } } }
+      },
+      "result": {
+        "type": "object",
+        "required": ["proposals"],
+        "properties": {
+          "proposals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "state"],
+              "properties": {
+                "id": { "$ref": "#/$defs/ProposalId" },
+                "state": { "$ref": "#/$defs/AcceptState" },
+                "revision": { "$ref": "#/$defs/Revision", "description": "for `accepted`: what the write left; absent for a delete" },
+                "detail": { "enum": ["changed", "level"], "description": "for `stale`: why: `changed`, the file is no longer as the proposal found it; `level`, the file is no longer one that a proposal of the kind it was made as, an app's data, its code, or a create-only folder, reaches, for the app the proposal names where it names one" },
+                "error": { "type": "object", "description": "for `refused`: the refusal's `data`, as the write would give it" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "proposals.reject": {
+      "op": "write",
+      "principals": ["shell", "device"],
+      "description": "The proposals dropped, each for a file the caller may write; an id not there is no failure (spec/refs-and-storage.md §10).",
+      "params": {
+        "type": "object",
+        "required": ["ids"],
+        "properties": { "ids": { "type": "array", "minItems": 1, "maxItems": 1000, "items": { "$ref": "#/$defs/ProposalId" } } }
+      },
+      "result": { "type": "object", "properties": {} }
+    },
+    "diagnostics.report": {
+      "op": null,
+      "principals": ["guest"],
+      "params": {
+        "type": "object",
+        "required": ["level", "message"],
+        "properties": {
+          "level": { "enum": ["error", "warning", "info"] },
+          "message": { "type": "string", "description": "Kept cut at DiagnosticMessageMaxBytes" },
+          "source": { "type": "string", "description": "Kept cut at DiagnosticSourceMaxBytes" },
+          "line": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "result": { "type": "object", "properties": {} }
+    },
+    "diagnostics.list": {
+      "op": "read",
+      "principals": ["shell", "cli", "mcp"],
+      "params": { "type": "object", "required": ["ref"], "properties": { "ref": { "$ref": "#/$defs/Ref" }, "limit": { "type": "integer", "minimum": 1, "maximum": 200 } } },
+      "result": {
+        "type": "object",
+        "required": ["entries"],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["at", "level", "message"],
+              "properties": {
+                "at": { "type": "string", "format": "date-time" },
+                "level": { "enum": ["error", "warning", "info"] },
+                "message": { "type": "string" },
+                "source": { "type": "string" },
+                "line": { "type": "integer" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "watch.subscribe": {
+      "op": "watch",
+      "principals": ["shell", "guest", "mcp", "device"],
+      "params": {
+        "type": "object",
+        "oneOf": [
+          { "required": ["refs"], "properties": { "refs": { "type": "array", "minItems": 1, "maxItems": 256, "items": { "$ref": "#/$defs/Ref" } } } },
+          { "required": ["dir"], "properties": { "dir": { "$ref": "#/$defs/Ref" } } }
+        ]
+      },
+      "result": {
+        "type": "object",
+        "required": ["subscription", "generation"],
+        "properties": { "subscription": { "type": "string" }, "generation": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "watch.unsubscribe": {
+      "op": null,
+      "principals": ["shell", "guest", "mcp", "device"],
+      "params": { "type": "object", "required": ["subscription"], "properties": { "subscription": { "type": "string" } } },
+      "result": { "type": "object", "properties": {} }
+    },
+    "tool.call": {
+      "op": "per-tool",
+      "principals": ["guest", "mcp"],
+      "description": "Runs a bridge tool (spec/bridge.md §4), or for the mcp principal also arti_update_app, arti_inspect, and arti_check (spec/mcp.md §3); the op checked is the tool's own. arti_waiting is a guest's alone, in the desktop host. arti_query is a guest's alone, where the core's host runs artidir-query, and unsupported anywhere else. arti_send is the desktop host's to send, and the core answers it unsupported, to a guest and to the mcp principal alike.",
+      "params": {
+        "type": "object",
+        "required": ["name", "arguments"],
+        "properties": {
+          "name": { "enum": ["arti_read", "arti_read_many", "arti_save", "arti_delete", "arti_list", "arti_open", "arti_log", "arti_waiting", "arti_query", "arti_send", "arti_update_app", "arti_inspect", "arti_check"] },
+          "arguments": { "type": "object" }
+        }
+      },
+      "result": { "type": "object" }
+    },
+    "guest.open": {
+      "op": "read",
+      "principals": ["shell", "device"],
+      "params": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "at": { "type": "string", "format": "date-time", "description": "open the app, or the page, as it was at this moment, to the second: a guest of the past (spec/refs-and-storage.md §8)" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["instance", "entry", "contract"],
+        "properties": {
+          "instance": { "type": "string" },
+          "entry": {
+            "type": "object",
+            "required": ["html", "ref"],
+            "properties": { "html": { "type": "string" }, "ref": { "$ref": "#/$defs/Ref" }, "revision": { "$ref": "#/$defs/Revision" } }
+          },
+          "contract": { "$ref": "#/$defs/Contract" },
+          "past": {
+            "type": "object",
+            "description": "a guest of the past: the moment it shows, and the moment from which history holds the past of its source",
+            "required": ["at", "reach"],
+            "properties": {
+              "at": { "type": "string", "format": "date-time" },
+              "reach": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      }
+    },
+    "guest.close": {
+      "op": null,
+      "principals": ["shell", "device"],
+      "params": { "type": "object", "required": ["instance"], "properties": { "instance": { "type": "string" } } },
+      "result": { "type": "object", "properties": {} }
+    },
+    "guest.folder": {
+      "op": null,
+      "principals": ["shell"],
+      "params": {
+        "type": "object",
+        "required": ["instance", "folder", "file"],
+        "properties": { "instance": { "type": "string" }, "folder": { "type": "string" }, "file": { "type": "string" } }
+      },
+      "result": { "type": "object", "required": ["ref"], "properties": { "ref": { "$ref": "#/$defs/Ref" } } }
+    },
+    "guest.key": {
+      "op": null,
+      "principals": ["shell"],
+      "params": { "type": "object", "required": ["instance", "name"], "properties": { "instance": { "type": "string" }, "name": { "type": "string" } } },
+      "result": {
+        "type": "object",
+        "required": ["key", "host", "app"],
+        "properties": { "key": { "type": "string" }, "host": { "type": "string" }, "app": { "$ref": "#/$defs/Ref" } }
+      }
+    },
+    "consent.grant": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": { "type": "object", "required": ["ref"], "properties": { "ref": { "$ref": "#/$defs/Ref" } } },
+      "result": { "type": "object", "required": ["contract"], "properties": { "contract": { "$ref": "#/$defs/Contract" } } }
+    },
+    "consent.revoke": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": { "type": "object", "required": ["ref"], "properties": { "ref": { "$ref": "#/$defs/Ref" } } },
+      "result": { "type": "object", "properties": { "contract": { "$ref": "#/$defs/Contract" } } }
+    },
+    "consent.bind": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": {
+        "type": "object",
+        "required": ["ref", "name", "folder"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/Ref" },
+          "name": { "type": "string" },
+          "folder": { "$ref": "#/$defs/Ref" },
+          "write": { "type": "boolean", "description": "the user's answer to a request that asks to write there as well; absent: not answered (spec/capabilities.md §5)" }
+        }
+      },
+      "result": { "type": "object", "required": ["contract"], "properties": { "contract": { "$ref": "#/$defs/Contract" } } }
+    },
+    "consent.unbind": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": { "type": "object", "required": ["ref", "name"], "properties": { "ref": { "$ref": "#/$defs/Ref" }, "name": { "type": "string" } } },
+      "result": { "type": "object", "properties": { "contract": { "$ref": "#/$defs/Contract" } } }
+    },
+    "consent.bindDatabase": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": {
+        "type": "object",
+        "required": ["ref", "name", "file"],
+        "properties": { "ref": { "$ref": "#/$defs/Ref" }, "name": { "type": "string" }, "file": { "$ref": "#/$defs/Ref" } }
+      },
+      "result": { "type": "object", "required": ["contract"], "properties": { "contract": { "$ref": "#/$defs/Contract" } } }
+    },
+    "consent.unbindDatabase": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": { "type": "object", "required": ["ref", "name"], "properties": { "ref": { "$ref": "#/$defs/Ref" }, "name": { "type": "string" } } },
+      "result": { "type": "object", "properties": { "contract": { "$ref": "#/$defs/Contract" } } }
+    },
+    "consent.bindKey": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": {
+        "type": "object",
+        "required": ["ref", "name", "key"],
+        "properties": { "ref": { "$ref": "#/$defs/Ref" }, "name": { "type": "string" }, "key": { "type": "string" } }
+      },
+      "result": { "type": "object", "required": ["contract"], "properties": { "contract": { "$ref": "#/$defs/Contract" } } }
+    },
+    "consent.unbindKey": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": { "type": "object", "required": ["ref", "name"], "properties": { "ref": { "$ref": "#/$defs/Ref" }, "name": { "type": "string" } } },
+      "result": { "type": "object", "properties": { "contract": { "$ref": "#/$defs/Contract" } } }
+    },
+    "consent.catalog": {
+      "op": "mount",
+      "principals": ["shell"],
+      "params": {
+        "type": "object",
+        "required": ["ref", "name", "granted"],
+        "properties": { "ref": { "$ref": "#/$defs/Ref" }, "name": { "type": "string" }, "granted": { "type": "boolean" } }
+      },
+      "result": { "type": "object", "properties": { "contract": { "$ref": "#/$defs/Contract" } } }
+    },
+    "prefs.get": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "params": { "type": "object", "properties": {} },
+      "result": {
+        "type": "object",
+        "required": ["preferences"],
+        "properties": {
+          "preferences": { "type": "object" },
+          "revision": { "$ref": "#/$defs/Revision" },
+          "advisory": { "type": "string" }
+        }
+      }
+    },
+    "prefs.set": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "params": {
+        "type": "object",
+        "required": ["patch"],
+        "properties": {
+          "patch": { "type": "object" },
+          "baseRevision": { "oneOf": [{ "$ref": "#/$defs/Revision" }, { "type": "null" }] }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["preferences", "revision"],
+        "properties": { "preferences": { "type": "object" }, "revision": { "$ref": "#/$defs/Revision" } }
+      }
+    },
+    "access.get": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "params": { "type": "object", "properties": {} },
+      "result": { "type": "object", "required": ["access"], "properties": { "access": { "$ref": "#/$defs/AgentAccess" }, "revision": { "$ref": "#/$defs/Revision" }, "missing": { "type": "array", "items": { "type": "string" }, "description": "the Refs of entries, of the shared set and every named set, that name nothing now: no folder is there for an app entry, nothing for a folder entry, or no source of the id is mounted; in order, each once, as written (spec/mcp.md §2)" } } }
+    },
+    "access.set": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "params": {
+        "type": "object",
+        "required": ["access"],
+        "properties": { "access": { "$ref": "#/$defs/AgentAccess" }, "baseRevision": { "oneOf": [{ "$ref": "#/$defs/Revision" }, { "type": "null" }] } }
+      },
+      "result": { "type": "object", "required": ["access", "revision"], "properties": { "access": { "$ref": "#/$defs/AgentAccess" }, "revision": { "$ref": "#/$defs/Revision" } } }
+    },
+    "state.get": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "description": "The shell's pinned apps, recents, and when each app was seen (spec/refs-and-storage.md §6).",
+      "params": { "type": "object", "properties": {} },
+      "result": { "type": "object", "required": ["state"], "properties": { "state": { "$ref": "#/$defs/ShellState" }, "revision": { "$ref": "#/$defs/Revision" } } }
+    },
+    "state.set": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "params": {
+        "type": "object",
+        "required": ["state"],
+        "properties": { "state": { "$ref": "#/$defs/ShellState" }, "baseRevision": { "oneOf": [{ "$ref": "#/$defs/Revision" }, { "type": "null" }] } }
+      },
+      "result": { "type": "object", "required": ["state", "revision"], "properties": { "state": { "$ref": "#/$defs/ShellState" }, "revision": { "$ref": "#/$defs/Revision" } } }
+    },
+    "devices.get": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "description": "The devices the user added, without any digest (decision 40).",
+      "params": { "type": "object", "properties": {} },
+      "result": { "type": "object", "required": ["devices"], "properties": { "devices": { "$ref": "#/$defs/Devices" }, "revision": { "$ref": "#/$defs/Revision" } } }
+    },
+    "devices.add": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "description": "Adds a device: the core makes its id and its secret, keeps the secret's digest, and returns the secret this once.",
+      "params": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 64, "description": "the name the user gives it, trimmed, at most WriterNameMaxBytes; invalid_params when it holds a control character, U+2028, U+2029, a bidirectional mark, embedding, override, or isolate, or U+00AD, U+200B, U+2060 to U+2064, or U+FEFF, or when history would keep it (spec/refs-and-storage.md §8) as nothing or another device's name has its key" },
+          "everything": { "type": "boolean", "description": "add it holding everything (Devices); absent: it holds nothing but main to read" }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["devices", "id", "secret", "revision"],
+        "properties": {
+          "devices": { "$ref": "#/$defs/Devices" },
+          "id": { "type": "string", "pattern": "^d-[0-9a-f]{16}$" },
+          "secret": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "shown once; never kept" },
+          "key": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "the fingerprint of the key the device listener proves this machine with (spec/api.md §1), which the pairing link carries; absent where the host runs no listener" },
+          "revision": { "$ref": "#/$defs/Revision" }
+        }
+      }
+    },
+    "devices.renew": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "description": "Gives a device a new secret, keeping its id, name, apps, documents, and sources: the core keeps the new secret's digest in place of the old one and returns the secret this once.",
+      "params": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string", "pattern": "^d-[0-9a-f]{16}$" } }
+      },
+      "result": {
+        "type": "object",
+        "required": ["devices", "id", "secret", "revision"],
+        "properties": {
+          "devices": { "$ref": "#/$defs/Devices" },
+          "id": { "type": "string", "pattern": "^d-[0-9a-f]{16}$" },
+          "secret": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "shown once; never kept" },
+          "key": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "the fingerprint of the key the device listener proves this machine with (spec/api.md §1), which the pairing link carries; absent where the host runs no listener" },
+          "revision": { "$ref": "#/$defs/Revision" }
+        }
+      }
+    },
+    "devices.set": {
+      "op": "prefs",
+      "principals": ["shell"],
+      "description": "Turns the listener on or off, sets its port, and renames, changes, or removes devices by id; never adds one or changes a digest.",
+      "params": {
+        "type": "object",
+        "required": ["devices"],
+        "properties": { "devices": { "$ref": "#/$defs/Devices" }, "baseRevision": { "oneOf": [{ "$ref": "#/$defs/Revision" }, { "type": "null" }] } }
+      },
+      "result": { "type": "object", "required": ["devices", "revision"], "properties": { "devices": { "$ref": "#/$defs/Devices" }, "revision": { "$ref": "#/$defs/Revision" } } }
+    }
+  },
+  "notifications": {
+    "watch.invalidated": {
+      "params": {
+        "type": "object",
+        "required": ["subscription", "generation", "refs", "reason"],
+        "properties": {
+          "subscription": { "type": "string" },
+          "generation": { "type": "integer" },
+          "refs": { "type": "array", "items": { "$ref": "#/$defs/Ref" } },
+          "reason": { "enum": ["external", "self", "rescan"] }
+        }
+      }
+    },
+    "watch.health": {
+      "params": { "type": "object", "required": ["state"], "properties": { "state": { "enum": ["running", "degraded", "failed"] }, "detail": { "type": "string" } } }
+    },
+    "source.changed": {
+      "params": { "type": "object", "required": ["sources"], "properties": { "sources": { "type": "array", "items": { "$ref": "#/$defs/Source" } } } }
+    }
+  },
+  "errors": {
+    "invalid_request": -32600,
+    "unknown_method": -32601,
+    "invalid_params": -32602,
+    "conflict": -32010,
+    "not_found": -32011,
+    "forbidden": -32012,
+    "too_large": -32013,
+    "invalid_json": -32014,
+    "schema_violation": -32015,
+    "unavailable": -32016,
+    "exists": -32017,
+    "invalid_ref": -32018,
+    "unsupported": -32019,
+    "busy": -32020,
+    "watch_limit": -32022,
+    "internal": -32603
+  }
+}

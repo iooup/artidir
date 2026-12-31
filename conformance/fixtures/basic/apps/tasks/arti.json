@@ -1,0 +1,5 @@
+{
+  "arti": 2,
+  "name": "Tasks",
+  "schemas": { "board.json": "schemas/board.v1.json" }
+}

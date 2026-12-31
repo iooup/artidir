@@ -1,0 +1,270 @@
+{
+  "id": "A-185",
+  "title": "A device is given documents only in a folder it reads, and they go with the folder",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#1-sources",
+    "spec/refs-and-storage.md#6-preferences-and-machine-state"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "extra": "basic",
+    "spare": "basic"
+  },
+  "machine": true,
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "source.mount",
+      "params": {
+        "path": "$folder_extra"
+      },
+      "expect": {
+        "result": {
+          "source": {
+            "id": "extra"
+          }
+        }
+      }
+    },
+    {
+      "call": "source.mount",
+      "params": {
+        "path": "$folder_spare"
+      },
+      "expect": {
+        "result": {
+          "source": {
+            "id": "spare"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Kitchen phone"
+      },
+      "bind": {
+        "id": "result.id",
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": true,
+          "devices": [
+            {
+              "id": "$id",
+              "name": "Kitchen phone",
+              "documentSources": [
+                "extra"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": true,
+          "devices": [
+            {
+              "id": "$id",
+              "name": "Kitchen phone",
+              "sources": [
+                "extra"
+              ],
+              "documentSources": [
+                "main"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": true,
+          "devices": [
+            {
+              "id": "$id",
+              "name": "Kitchen phone",
+              "sources": [
+                "extra"
+              ],
+              "documentSources": [
+                "spare"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": true,
+          "devices": [
+            {
+              "id": "$id",
+              "name": "Kitchen phone",
+              "sources": [
+                "extra",
+                "spare"
+              ],
+              "documentSources": [
+                "extra"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "bind": {
+        "given": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "devices": {
+            "devices": [
+              {
+                "name": "Kitchen phone",
+                "sources": [
+                  "extra",
+                  "spare"
+                ],
+                "documentSources": [
+                  "extra"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": true,
+          "devices": [
+            {
+              "id": "$id",
+              "name": "Kitchen phone",
+              "sources": [
+                "spare"
+              ],
+              "documentSources": [
+                "extra"
+              ]
+            }
+          ]
+        },
+        "baseRevision": "$given"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "source.unmount",
+      "params": {
+        "id": "extra"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "devices.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "devices": {
+            "devices": [
+              {
+                "name": "Kitchen phone",
+                "sources": [
+                  "spare"
+                ]
+              }
+            ]
+          }
+        },
+        "never": [
+          "extra"
+        ]
+      }
+    },
+    {
+      "call": "source.mount",
+      "params": {
+        "path": "$folder_extra"
+      },
+      "expect": {
+        "result": {
+          "source": {
+            "id": "extra"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "devices": {
+            "devices": [
+              {
+                "name": "Kitchen phone",
+                "sources": [
+                  "spare"
+                ]
+              }
+            ]
+          }
+        },
+        "never": [
+          "extra"
+        ]
+      }
+    }
+  ]
+}

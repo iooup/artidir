@@ -1,0 +1,97 @@
+{
+  "id": "A-071",
+  "title": "What agents may reach is nothing by default and changes only with the revision read",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "access.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "access": {
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "call": "access.set",
+      "params": {
+        "access": {
+          "version": 1,
+          "apps": [
+            {
+              "ref": "main:apps/notes",
+              "visible": true
+            }
+          ]
+        },
+        "baseRevision": null
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "access.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "access": {
+            "apps": [
+              {
+                "ref": "main:apps/notes",
+                "visible": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "access.set",
+      "params": {
+        "access": {
+          "version": 1
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        }
+      }
+    },
+    {
+      "call": "access.set",
+      "params": {
+        "access": {
+          "version": 1
+        },
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "call": "access.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "access": {
+            "version": 1
+          }
+        },
+        "never": [
+          "main:apps/notes"
+        ]
+      }
+    }
+  ]
+}

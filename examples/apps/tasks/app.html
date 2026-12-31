@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<style id="look">
+  /* The app's own look, in light and in dark: the host says which. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #232528);
+    --sunken: light-dark(#efeee9, #1d1e21);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#63676d, #a1a4aa);
+    --line: light-dark(#e0ddd6, #37393d);
+    --accent: light-dark(#0b7c8c, #7fcfdc);
+    --on-accent: light-dark(#ffffff, #121416);
+    --soft: light-dark(#dff0f2, #17434b);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    --ok: light-dark(#2f7a4f, #83d3a4);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  /* A list item's own `match-parent` would align right-to-left text in it
+     by the list's direction; `start` aligns each block by its own. */
+  li { text-align: start; }
+  h1, h2 { font-weight: 600; line-height: 1.25; margin: 0; }
+  button, input, textarea, select {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  button.danger { color: var(--danger); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  [hidden] { display: none !important; }
+  body { display: flex; flex-direction: column; min-block-size: 100vh; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-block: 16px 12px; padding-inline: 20px; border-block-end: 1px solid var(--line); }
+  h1 { font-size: 20px; margin-inline-end: auto; }
+  .progress { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .meter { inline-size: 64px; block-size: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .meter span { display: block; block-size: 100%; inline-size: 0; background: var(--ok); }
+  #search { inline-size: 12rem; }
+  .views { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .views button { border: 0; border-radius: 0; }
+  .views button[aria-pressed="true"] { background: var(--soft); font-weight: 600; }
+  main { flex: 1; padding-block: 16px; padding-inline: 20px; overflow: auto; }
+  .board { display: flex; gap: 14px; align-items: flex-start; }
+  .column { flex: 1 1 15rem; min-inline-size: 14rem; max-inline-size: 22rem; background: var(--sunken); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .column.drop { border-color: var(--accent); }
+  .column h2 { font-size: 14px; display: flex; gap: 8px; align-items: baseline; padding-block: 2px 8px; padding-inline: 4px; }
+  .count { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-block-size: 8px; }
+  .cards li[draggable="true"] { cursor: grab; }
+  .cards li.dragging { opacity: 0.5; }
+  .card { display: grid; gap: 4px; inline-size: 100%; text-align: start; padding-block: 10px; padding-inline: 12px; border-radius: 10px; }
+  .card .name { font-weight: 600; overflow-wrap: anywhere; }
+  .card .notes { color: var(--muted); font-size: 13px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+  .tag { border: 1px solid var(--line); border-radius: 999px; padding-inline: 8px; }
+  .finished .name, .finished .title { text-decoration: line-through; color: var(--muted); font-weight: 500; }
+  .add { inline-size: 100%; margin-block-start: 6px; text-align: start; }
+  .adding { inline-size: 100%; box-sizing: border-box; margin-block-start: 8px; }
+  .list { display: grid; gap: 20px; max-inline-size: 48rem; }
+  .list h2 { font-size: 14px; display: flex; gap: 8px; align-items: baseline; margin-block-end: 6px; }
+  .rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .rows li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block: 6px; padding-inline: 10px; border-block-end: 1px solid var(--line); }
+  .rows li:last-child { border-block-end: 0; }
+  .rows .title { flex: 1; text-align: start; padding-inline: 4px; color: var(--text); overflow-wrap: anywhere; }
+  .empty { color: var(--muted); font-size: 13px; }
+  .editor { position: fixed; inset-block: 0; inset-inline-end: 0; inline-size: min(24rem, 100%); box-sizing: border-box; overflow-y: auto; background: var(--surface); border-inline-start: 1px solid var(--line); box-shadow: 0 0 24px light-dark(#0002, #0008); padding-block: 16px; padding-inline: 18px; display: grid; gap: 12px; align-content: start; }
+  .editor-head { display: flex; align-items: center; gap: 8px; }
+  .editor-head h2 { flex: 1; font-size: 15px; }
+  .field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  .field input, .field textarea, .field select { color: var(--text); font-size: 15px; }
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .checklist li { display: flex; gap: 6px; align-items: center; }
+  .checklist input[type="text"] { flex: 1; min-inline-size: 0; }
+  .checklist li.checked input[type="text"] { text-decoration: line-through; color: var(--muted); }
+  .notice { margin-block: 0; margin-inline: 20px; border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  .foot { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-block: 8px; padding-inline: 20px; font-size: 12px; color: var(--muted); }
+  .foot kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding-inline: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Tasks</h1>
+  <div class="progress"><span id="progress"></span><span class="meter" aria-hidden="true"><span id="meter"></span></span></div>
+  <input id="search" type="search" dir="auto" autocomplete="off" placeholder="Search" aria-label="Search tasks">
+  <div class="views" role="group" aria-label="View">
+    <button id="as-board" type="button" aria-pressed="true">Board</button>
+    <button id="as-list" type="button" aria-pressed="false">List</button>
+  </div>
+  <button id="new" type="button" class="primary">New task</button>
+</header>
+<p id="choice" class="notice" hidden>
+  <span>The tasks changed elsewhere.</span>
+  <button id="theirs" type="button">Show theirs</button>
+  <button id="mine" type="button">Keep mine</button>
+</p>
+<main id="board" class="board" aria-label="Board"></main>
+<main id="list" class="list" aria-label="List" hidden></main>
+<aside id="editor" class="editor" aria-labelledby="editor-heading" hidden>
+  <div class="editor-head">
+    <h2 id="editor-heading">Task</h2>
+    <button id="close" type="button" class="quiet" aria-label="Close the task">✕</button>
+  </div>
+  <label class="field">Title<input id="task-title" dir="auto" autocomplete="off"></label>
+  <label class="field">Column<select id="task-column"></select></label>
+  <label class="field">Notes<textarea id="task-notes" dir="auto" rows="4"></textarea></label>
+  <div class="field">
+    <span id="checklist-label">Checklist <span id="checklist-count"></span></span>
+    <ul id="checklist" class="checklist" aria-labelledby="checklist-label"></ul>
+    <input id="checklist-new" dir="auto" autocomplete="off" placeholder="Add an item, then Return" aria-label="New checklist item">
+  </div>
+  <label class="field">Tags, separated by commas<input id="task-tags" dir="auto" autocomplete="off" placeholder="home, errands"></label>
+  <button id="delete" type="button" class="danger">Delete task</button>
+</aside>
+<p id="status" class="foot" role="status"></p>
+<p class="foot"><span id="new-hint"><kbd>N</kbd> new task</span><span><kbd>/</kbd> search</span><span>Drag a card to move it, or pick its column</span></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone. It needs no network,
+  // so it runs the same in the artidir app and in an MCP Apps host.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  // Where an agent's set proposes this app's changes, each is kept for the
+  // user to accept in artidir, not made, and the page says so
+  // (InitialState's `proposes`).
+  const told = (text) => say(waits ? "This change waits for you to accept it in artidir." : text);
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const dateOf = (d) =>
+    d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  // Search ignores case and accents: "cafe" finds "Café".
+  const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+
+  // The app is called what its manifest says, so a renamed copy says so.
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+
+  const FILE = "data/board.json";
+  const EMPTY = () => ({
+    version: 1,
+    columns: [
+      { id: "next", title: "Next" },
+      { id: "doing", title: "Doing" },
+      { id: "done", title: "Done" },
+    ],
+    tasks: [],
+  });
+  let state = EMPTY();
+  let view = "board";
+  let query = "";
+  let editing = null;
+  let adding = null;
+  let focusAdder = false;
+  let writable = true;
+  let waits = false;
+  let ready = false;
+  let timer = null;
+
+  const find = (id) => state.tasks.find((task) => task.id === id);
+  const inColumn = (id) => state.tasks.filter((task) => task.column === id);
+  // Tasks in the column called "done", else the last column, count as done.
+  const doneColumn = () => (state.columns.find((c) => c.id === "done") || state.columns[state.columns.length - 1]).id;
+  const matches = (task) => !query || fold([
+    task.title, task.notes || "", ...(task.tags || []), ...(task.checklist || []).map((item) => item.text),
+  ].join("\n")).includes(query);
+
+  // Moves a task into a column, before the task `beforeId`, or after the
+  // column's last task.
+  function move(task, column, beforeId) {
+    state.tasks = state.tasks.filter((t) => t !== task);
+    task.column = column;
+    let at = beforeId ? state.tasks.findIndex((t) => t.id === beforeId) : -1;
+    if (at < 0) {
+      const last = state.tasks.map((t) => t.column).lastIndexOf(column);
+      at = last < 0 ? state.tasks.length : last + 1;
+    }
+    state.tasks.splice(at, 0, task);
+  }
+
+  function meta(task) {
+    const line = make("span", "meta");
+    const items = task.checklist || [];
+    if (items.length) {
+      const checked = items.filter((item) => item.done).length;
+      const progress = make("span", "", "☑ " + checked + "/" + items.length);
+      progress.setAttribute("aria-label", checked + " of " + items.length + " checked");
+      line.append(progress);
+    }
+    for (const tag of task.tags || []) {
+      const chip = make("span", "tag", tag);
+      chip.dir = "auto";
+      line.append(chip);
+    }
+    return line;
+  }
+
+  function card(task) {
+    const item = make("li");
+    item.dataset.id = task.id;
+    item.draggable = writable;
+    const button = make("button", "card");
+    button.type = "button";
+    const name = make("span", "name", task.title || "Untitled");
+    name.dir = "auto";
+    button.append(name);
+    if (task.notes) {
+      const notes = make("span", "notes", task.notes);
+      notes.dir = "auto";
+      button.append(notes);
+    }
+    const line = meta(task);
+    if (line.childElementCount) button.append(line);
+    button.addEventListener("click", () => openEditor(task.id));
+    item.append(button);
+    item.addEventListener("dragstart", (event) => {
+      event.dataTransfer.setData("text/plain", task.id);
+      event.dataTransfer.effectAllowed = "move";
+      item.classList.add("dragging");
+    });
+    item.addEventListener("dragend", () => item.classList.remove("dragging"));
+    return item;
+  }
+
+  function adder(column) {
+    const box = make("div");
+    if (!writable) return box;
+    if (adding !== column.id) {
+      const button = make("button", "quiet add", "+ Add task");
+      button.type = "button";
+      button.setAttribute("aria-label", "Add a task to " + column.title);
+      button.addEventListener("click", () => startAdding(column.id));
+      box.append(button);
+      return box;
+    }
+    const input = make("input", "adding");
+    input.dir = "auto";
+    input.autocomplete = "off";
+    input.placeholder = "A task, then Return";
+    input.setAttribute("aria-label", "New task in " + column.title);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") { event.preventDefault(); adding = null; render(); return; }
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();
+      const title = input.value.trim();
+      if (!title) return;
+      focusAdder = true;
+      change(() => move({ id: newId(), title, column: column.id, created: dateOf(new Date()) }, column.id, null));
+    });
+    input.addEventListener("blur", () => {
+      if (!input.value.trim()) setTimeout(() => { if (adding === column.id && !focusAdder) { adding = null; render(); } }, 150);
+    });
+    box.append(input);
+    return box;
+  }
+
+  function startAdding(column) {
+    adding = column;
+    focusAdder = true;
+    if (view !== "board") view = "board";
+    render();
+  }
+
+  function renderBoard() {
+    const finished = doneColumn();
+    $("board").replaceChildren(...state.columns.map((column, c) => {
+      const section = make("section", "column" + (column.id === finished ? " finished" : ""));
+      section.setAttribute("aria-labelledby", "column-" + c);
+      const heading = make("h2");
+      heading.id = "column-" + c;
+      const name = make("span", "", column.title);
+      name.dir = "auto";
+      const shown = inColumn(column.id).filter(matches);
+      heading.append(name, make("span", "count", String(shown.length)));
+      const cards = make("ul", "cards");
+      cards.append(...shown.map(card));
+      section.addEventListener("dragover", (event) => {
+        if (!writable) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        section.classList.add("drop");
+      });
+      section.addEventListener("dragleave", (event) => {
+        if (!section.contains(event.relatedTarget)) section.classList.remove("drop");
+      });
+      section.addEventListener("drop", (event) => {
+        event.preventDefault();
+        section.classList.remove("drop");
+        const task = find(event.dataTransfer.getData("text/plain"));
+        if (!task || !writable) return;
+        // Before the first card whose middle lies below the pointer.
+        const before = [...cards.children].find((li) => {
+          const box = li.getBoundingClientRect();
+          return li.dataset.id !== task.id && box.top + box.height / 2 > event.clientY;
+        });
+        change(() => move(task, column.id, before ? before.dataset.id : null));
+      });
+      section.append(heading, cards, adder(column));
+      return section;
+    }));
+    if (focusAdder) {
+      focusAdder = false;
+      $("board").querySelector(".adding")?.focus();
+    }
+  }
+
+  function renderList() {
+    const finished = doneColumn();
+    const first = state.columns[0].id;
+    $("list").replaceChildren(...state.columns.map((column, c) => {
+      const section = make("section");
+      section.setAttribute("aria-labelledby", "group-" + c);
+      const heading = make("h2");
+      heading.id = "group-" + c;
+      const name = make("span", "", column.title);
+      name.dir = "auto";
+      const shown = inColumn(column.id).filter(matches);
+      heading.append(name, make("span", "count", String(shown.length)));
+      const rows = make("ul", "rows");
+      for (const task of shown) {
+        const row = make("li", task.column === finished ? "finished" : "");
+        const box = make("input");
+        box.type = "checkbox";
+        box.checked = task.column === finished;
+        box.disabled = !writable;
+        box.setAttribute("aria-label", "Done: " + (task.title || "Untitled"));
+        box.addEventListener("change", () => change(() => move(task, box.checked ? finished : first, null)));
+        const open = make("button", "quiet title", task.title || "Untitled");
+        open.type = "button";
+        open.dir = "auto";
+        open.addEventListener("click", () => openEditor(task.id));
+        row.append(box, open, meta(task));
+        rows.append(row);
+      }
+      if (!shown.length) rows.append(make("li", "empty", query ? "Nothing here matches." : "Nothing here."));
+      section.append(heading, rows);
+      return section;
+    }));
+  }
+
+  function renderProgress() {
+    // Only tasks in a column that exists count.
+    const total = state.tasks.filter((task) => state.columns.some((c) => c.id === task.column)).length;
+    const done = inColumn(doneColumn()).length;
+    $("progress").textContent = done + " of " + total + " done";
+    $("meter").style.setProperty("inline-size", total ? Math.round((100 * done) / total) + "%" : "0");
+  }
+
+  function render() {
+    renderProgress();
+    $("board").hidden = view !== "board";
+    $("list").hidden = view !== "list";
+    $("as-board").setAttribute("aria-pressed", String(view === "board"));
+    $("as-list").setAttribute("aria-pressed", String(view === "list"));
+    $("new").hidden = !writable;
+    $("new-hint").hidden = !writable;
+    if (view === "board") renderBoard(); else renderList();
+    if (editing && !find(editing)) closeEditor(false);
+  }
+
+  // The task being edited. Its fields are filled once when it opens, and
+  // the checklist again when its items change, so typing is never undone.
+  function openEditor(id) {
+    const task = find(id);
+    if (!task) return;
+    editing = id;
+    $("task-title").value = task.title;
+    $("task-notes").value = task.notes || "";
+    $("task-tags").value = (task.tags || []).join(", ");
+    for (const field of ["task-title", "task-notes", "task-tags", "task-column", "checklist-new", "delete"]) {
+      $(field).disabled = !writable;
+    }
+    $("editor").hidden = false;
+    renderColumnChoice(task);
+    renderChecklist(task);
+    $("task-title").focus();
+  }
+
+  function closeEditor(refocus = true) {
+    if (!editing) return;
+    const id = editing;
+    editing = null;
+    $("editor").hidden = true;
+    resetDelete();
+    if (timer) save();
+    if (refocus) document.querySelector("[data-id=\"" + CSS.escape(id) + "\"] button")?.focus();
+  }
+
+  function renderColumnChoice(task) {
+    $("task-column").replaceChildren(...state.columns.map((column) => {
+      const option = make("option", "", column.title);
+      option.value = column.id;
+      option.selected = column.id === task.column;
+      return option;
+    }));
+  }
+
+  function renderChecklist(task) {
+    const items = task.checklist || [];
+    const checked = items.filter((item) => item.done).length;
+    $("checklist-count").textContent = items.length ? checked + "/" + items.length : "";
+    $("checklist").replaceChildren(...items.map((item, i) => {
+      const row = make("li", item.done ? "checked" : "");
+      const box = make("input");
+      box.type = "checkbox";
+      box.checked = item.done;
+      box.disabled = !writable;
+      box.setAttribute("aria-label", "Checked: " + item.text);
+      box.addEventListener("change", () => {
+        item.done = box.checked;
+        change(() => {});
+        renderChecklist(task);
+      });
+      const text = make("input");
+      text.type = "text";
+      text.dir = "auto";
+      text.value = item.text;
+      text.disabled = !writable;
+      text.setAttribute("aria-label", "Checklist item " + (i + 1));
+      text.addEventListener("input", () => { item.text = text.value; edited(); });
+      const remove = make("button", "quiet", "✕");
+      remove.type = "button";
+      remove.disabled = !writable;
+      remove.setAttribute("aria-label", "Remove " + item.text);
+      remove.addEventListener("click", () => {
+        task.checklist = items.filter((x) => x !== item);
+        if (!task.checklist.length) delete task.checklist;
+        change(() => {});
+        renderChecklist(task);
+        $("checklist-new").focus();
+      });
+      row.append(box, text, remove);
+      return row;
+    }));
+  }
+
+  const editedTask = () => (editing ? find(editing) : null);
+  $("task-title").addEventListener("input", () => {
+    const task = editedTask();
+    if (task) { task.title = $("task-title").value; edited(); }
+  });
+  $("task-notes").addEventListener("input", () => {
+    const task = editedTask();
+    if (!task) return;
+    if ($("task-notes").value.trim()) task.notes = $("task-notes").value; else delete task.notes;
+    edited();
+  });
+  $("task-tags").addEventListener("input", () => {
+    const task = editedTask();
+    if (!task) return;
+    const tags = $("task-tags").value.split(",").map((tag) => tag.trim()).filter(Boolean);
+    if (tags.length) task.tags = tags; else delete task.tags;
+    edited();
+  });
+  $("task-column").addEventListener("change", () => {
+    const task = editedTask();
+    if (task) change(() => move(task, $("task-column").value, null));
+  });
+  $("checklist-new").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    const task = editedTask();
+    const text = $("checklist-new").value.trim();
+    if (!task || !text) return;
+    $("checklist-new").value = "";
+    (task.checklist = task.checklist || []).push({ text, done: false });
+    change(() => {});
+    renderChecklist(task);
+  });
+  $("close").addEventListener("click", () => closeEditor());
+
+  // Deleting asks twice, in place: the first press only arms the button.
+  let armed = null;
+  function resetDelete() {
+    clearTimeout(armed);
+    armed = null;
+    $("delete").textContent = "Delete task";
+  }
+  $("delete").addEventListener("click", () => {
+    const task = editedTask();
+    if (!task) return;
+    if (!armed) {
+      $("delete").textContent = "Delete this task? Press again";
+      armed = setTimeout(resetDelete, 4000);
+      return;
+    }
+    resetDelete();
+    change(() => { state.tasks = state.tasks.filter((t) => t !== task); });
+    closeEditor(false);
+    told("Deleted “" + (task.title || "Untitled") + "”.");
+  });
+
+  // Typing saves a moment after it stops; anything else saves at once.
+  function edited() {
+    artidir.setDirty(true);
+    clearTimeout(timer);
+    timer = setTimeout(save, 600);
+    if (view === "board") renderBoard(); else renderList();
+    renderProgress();
+  }
+
+  function change(act) {
+    act();
+    render();
+    if (editing) {
+      const task = find(editing);
+      if (task) renderColumnChoice(task);
+    }
+    return save();
+  }
+
+  // Saves what is on screen; an error keeps it there, never called saved.
+  async function save() {
+    clearTimeout(timer);
+    timer = null;
+    if (!ready || !writable) return false;
+    artidir.setDirty(true);
+    try {
+      await artidir.save(FILE, state);
+      if (!timer) artidir.setDirty(false);
+      say("");
+      return true;
+    } catch (error) {
+      if (error.reason === "conflict") $("choice").hidden = false;
+      else fail("Not saved (" + error.reason + ").");
+      return false;
+    }
+  }
+
+  async function load() {
+    try {
+      const { content } = await artidir.read(FILE);
+      state = content;
+    } catch (error) {
+      if (error.reason !== "not_found") { fail("Could not read " + FILE + " (" + error.reason + ")."); return; }
+      state = EMPTY();
+    }
+    ready = true;
+    $("choice").hidden = true;
+    say(writable ? "" : "Read-only here: the tasks can be read, not changed.");
+    render();
+    const task = editedTask();
+    if (task) openEditor(task.id);
+  }
+
+  // Lines dropped into data/inbox/ — by a phone Shortcut, say — become
+  // tasks in the first column; a file goes once its tasks are saved.
+  async function takeInbox() {
+    if (!ready || !writable) return;
+    let found;
+    try { found = await artidir.list("data/inbox/*"); } catch (error) { return; }
+    const lines = [];
+    const taken = [];
+    for (const entry of found.entries.filter((e) => e.kind === "file")) {
+      try {
+        const { content } = await artidir.read(entry.file);
+        const text = typeof content === "string" ? content : JSON.stringify(content);
+        for (const line of text.split(/\r?\n/)) {
+          const words = line.replace(/^\s*[-*]\s*(\[[ xX]\]\s*)?/, "").trim();
+          if (words) lines.push(words);
+        }
+        taken.push(entry.file);
+      } catch (error) {
+        // A file that cannot be read stays in the inbox.
+      }
+    }
+    if (!taken.length) return;
+    const column = state.columns[0].id;
+    for (const title of lines) move({ id: newId(), title, column, created: dateOf(new Date()) }, column, null);
+    render();
+    if (await save()) {
+      for (const file of taken) await artidir.remove(file).catch(() => {});
+    }
+  }
+
+  $("search").addEventListener("input", () => {
+    query = fold($("search").value.trim());
+    render();
+  });
+  $("as-board").addEventListener("click", () => { view = "board"; render(); });
+  $("as-list").addEventListener("click", () => { view = "list"; render(); });
+  $("new").addEventListener("click", () => startAdding(state.columns[0].id));
+  $("theirs").addEventListener("click", () => { artidir.setDirty(false); load(); });
+  $("mine").addEventListener("click", async () => {
+    const mine = state;
+    await artidir.read(FILE).catch(() => {});
+    state = mine;
+    $("choice").hidden = true;
+    save();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Escape" && editing) { event.preventDefault(); closeEditor(); return; }
+    const target = event.target;
+    if (target.closest && target.closest("input, textarea, select")) return;
+    if (event.key === "/") { event.preventDefault(); $("search").focus(); }
+    else if ((event.key === "n" || event.key === "N") && writable && ready) {
+      event.preventDefault();
+      startAdding(state.columns[0].id);
+    }
+  });
+
+  artidir.onTeardown(() => (timer ? save() : true));
+  artidir.onChange((changed) => {
+    if (changed === FILE) load();
+    else if (changed === "data" || changed.startsWith("data/inbox")) takeInbox();
+  });
+  artidir.onStale((changed) => { if (changed === FILE) $("choice").hidden = false; });
+  artidir.connect().then((initial) => {
+    const file = (initial.files || []).find((f) => f.file === FILE);
+    writable = initial.writable !== false && (!file || file.writable !== false);
+    waits = initial.proposes === true;
+  }, () => {}).then(load).then(takeInbox);
+</script>
+</body>
+</html>

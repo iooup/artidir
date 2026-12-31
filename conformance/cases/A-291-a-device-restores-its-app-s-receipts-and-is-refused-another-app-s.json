@@ -1,0 +1,130 @@
+{
+  "id": "A-291",
+  "title": "A device restores the receipts of an app it may write, and is refused another app's receipts",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/receipts.json",
+        "text": "{\"version\":1,\"items\":[]}"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/arti.json",
+        "text": "{\"arti\": 2, \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/data/receipts.json",
+        "text": "{\"version\":1,\"items\":[]}"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/desk"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/desk/data/receipts.json"
+      },
+      "bind": {
+        "desk": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/desk/data/receipts.json",
+        "content": "{\"version\":1,\"items\":[{\"id\":\"m-1\",\"status\":\"done\",\"at\":\"2026-09-28T00:00:00Z\"}]}",
+        "baseRevision": "$desk"
+      },
+      "bind": {
+        "desk2": "result.revision"
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/journal/data/receipts.json"
+      },
+      "bind": {
+        "journal": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/journal/data/receipts.json",
+        "content": "{\"version\":1,\"items\":[{\"id\":\"m-1\",\"status\":\"done\",\"at\":\"2026-09-28T00:00:00Z\"}]}",
+        "baseRevision": "$journal"
+      },
+      "bind": {
+        "journal2": "result.revision"
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:apps/journal/data/receipts.json",
+        "revision": "$journal",
+        "baseRevision": "$journal2"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "ref": "main:apps/journal/data/receipts.json"
+          }
+        },
+        "fileEquals": {
+          "rel": "apps/journal/data/receipts.json",
+          "text": "{\"version\":1,\"items\":[{\"id\":\"m-1\",\"status\":\"done\",\"at\":\"2026-09-28T00:00:00Z\"}]}"
+        }
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:apps/desk/data/receipts.json",
+        "revision": "$desk",
+        "baseRevision": "$desk2"
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/desk/data/receipts.json",
+          "text": "{\"version\":1,\"items\":[]}"
+        }
+      }
+    }
+  ]
+}

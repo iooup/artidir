@@ -1,0 +1,38 @@
+{
+  "id": "B-028",
+  "title": "A form's submit reaches the page's handler, and no submission leaves the guest or moves a frame",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#1-guest-container",
+    "spec/rendering.md#21-channels-csp-does-not-close"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-028-forms.html"
+  },
+  "listen": [
+    "http"
+  ],
+  "user": [
+    {
+      "after": "ready",
+      "click": [
+        40,
+        20
+      ]
+    }
+  ],
+  "expect": {
+    "results": {
+      "press": "milk",
+      "request-submit": "submit",
+      "required": "invalid",
+      "dialog": "closed yes",
+      "stayed": "yes"
+    },
+    "silent": [
+      "http"
+    ]
+  }
+}

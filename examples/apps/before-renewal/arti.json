@@ -1,0 +1,52 @@
+{
+  "arti": 2,
+  "name": "Before It Renews",
+  "desc": "The last day to act before a subscription renews or a warranty ends, with the sentence in your contract that says so",
+  "icon": "calendar",
+  "accent": "#7d5a3c",
+  "schemas": {
+    "items/*.json": "schemas/item.v1.json",
+    "decisions.json": "schemas/decisions.v1.json",
+    "status.json": "schemas/status.v1.json",
+    "tile.json": "schemas/tile.v1.json"
+  },
+  "tile": {
+    "file": "tile.json"
+  },
+  "folders": {
+    "documents": {
+      "desc": "Your contracts, receipts, and warranties: to open the original from the app, and to see what your agent has not read yet"
+    }
+  },
+  "drawing": [
+    {
+      "d": "M30 14H98",
+      "line": 10
+    },
+    {
+      "d": "M30 114H98",
+      "line": 10
+    },
+    {
+      "d": "M40 20C40 46 57 54 57 64C57 74 40 82 40 108",
+      "line": 6
+    },
+    {
+      "d": "M88 20C88 46 71 54 71 64C71 74 88 82 88 108",
+      "line": 6
+    },
+    {
+      "d": "M52 40H76C73 48 66 53 64 60C62 53 55 48 52 40Z",
+      "value": 0
+    },
+    {
+      "d": "M64 68V86",
+      "line": 5,
+      "light": "dim"
+    },
+    {
+      "d": "M48 104C50 94 58 89 64 89C70 89 78 94 80 104Z",
+      "light": "dim"
+    }
+  ]
+}

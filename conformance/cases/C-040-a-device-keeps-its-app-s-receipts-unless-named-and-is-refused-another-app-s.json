@@ -1,0 +1,219 @@
+{
+  "id": "C-040",
+  "title": "A device keeps the receipts of its app unless it names them, and is refused another app's receipts",
+  "level": "C",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Tasks\", \"schemas\": {\"board.json\": \"schemas/board.v1.json\"}, \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/tasks/data/receipts.json",
+        "text": "{\"version\":1,\"items\":[]}"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/arti.json",
+        "text": "{\"arti\": 2, \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/data/receipts.json",
+        "text": "{\"version\":1,\"items\":[]}"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "allowWrite": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "device": {
+      "name": "Kitchen phone",
+      "writes": [
+        "main:apps/tasks"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/receipts.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/receipts.json",
+        "data": {
+          "version": 1,
+          "items": [
+            {
+              "id": "m-1",
+              "status": "done",
+              "at": "2026-09-28T00:00:00Z"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/journal",
+        "file": "data/receipts.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/journal",
+        "file": "data/receipts.json",
+        "data": {
+          "version": 1,
+          "items": [
+            {
+              "id": "m-1",
+              "status": "done",
+              "at": "2026-09-28T00:00:00Z"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/receipts.json"
+      },
+      "bind": {
+        "run": "entries.0.run"
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/receipts.json",
+              "state": "receipts"
+            },
+            {
+              "ref": "main:apps/journal/data/receipts.json",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "write"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "device",
+      "params": {
+        "run": "$run",
+        "refs": [
+          "main:apps/journal/data/receipts.json"
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "ref": "main:apps/journal/data/receipts.json"
+          }
+        },
+        "fileUnchanged": "apps/journal/data/receipts.json"
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/receipts.json",
+              "state": "receipts"
+            },
+            {
+              "ref": "main:apps/journal/data/receipts.json",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "write"
+              }
+            }
+          ]
+        },
+        "fileUnchanged": "apps/tasks/data/receipts.json"
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "device",
+      "params": {
+        "run": "$run",
+        "refs": [
+          "main:apps/tasks/data/receipts.json"
+        ]
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/receipts.json",
+              "state": "restore"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/receipts.json",
+          "text": "{\"version\":1,\"items\":[]}"
+        },
+        "never": [
+          "main:apps/journal/data/receipts.json"
+        ]
+      }
+    }
+  ]
+}

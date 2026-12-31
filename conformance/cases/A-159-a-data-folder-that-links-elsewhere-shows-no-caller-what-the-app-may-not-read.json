@@ -1,0 +1,208 @@
+{
+  "id": "A-159",
+  "title": "A data folder or an app folder that links elsewhere shows no caller, listing or checking, what the app may not read",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#2-check",
+    "spec/bridge.md#2-handshake",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/peek/app.html",
+        "text": "<p>peek</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/tasks/data/broken.json",
+        "text": "{"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/peek/data",
+        "target": "../tasks/data"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/mirror",
+        "target": "tasks"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "read": [
+      "main:apps/notes",
+      "main:apps/peek",
+      "main:apps/mirror"
+    ]
+  },
+  "steps": [
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/notes"
+      },
+      "expect": {
+        "result": {
+          "app": "main:apps/notes",
+          "files": [
+            {
+              "file": "data/notes/first.md",
+              "state": "valid"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/peek"
+      },
+      "expect": {
+        "result": {
+          "app": "main:apps/peek",
+          "truncated": false
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/peek"
+      },
+      "as": "shell",
+      "expect": {
+        "result": {
+          "app": "main:apps/peek",
+          "truncated": false
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/mirror"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/peek"
+        }
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "file": "app.html",
+              "kind": "file"
+            }
+          ]
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/mirror"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read_many",
+        "arguments": {
+          "app": "main:apps/mirror",
+          "glob": "data/*"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_check",
+        "arguments": {
+          "ref": "main:apps/peek"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "link"
+          }
+        },
+        "never": [
+          "broken.json",
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_inspect",
+        "arguments": {
+          "ref": "main:apps/peek"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "link"
+          }
+        },
+        "never": [
+          "broken.json",
+          "board.json"
+        ]
+      }
+    }
+  ]
+}

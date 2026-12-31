@@ -1,0 +1,131 @@
+{
+  "id": "A-288",
+  "title": "A document a run made is refused to a device, which holds no delete there, and the shell removes it",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "documents": true
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/idea.md",
+        "content": "idea\n"
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "by": "Kitchen phone",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "bind": {
+        "shell": "result.run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:notes/idea.md",
+              "state": "remove"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "params": {
+        "run": "$shell"
+      },
+      "bind": {
+        "undo": "result.run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:notes/idea.md",
+              "state": "restore"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "notes/idea.md",
+          "text": "idea\n"
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:notes/idea.md",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "delete"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:notes/idea.md",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "delete"
+              }
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "notes/idea.md",
+          "text": "idea\n"
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:notes/idea.md",
+              "state": "remove"
+            }
+          ]
+        },
+        "fileAbsent": "notes/idea.md"
+      }
+    }
+  ]
+}

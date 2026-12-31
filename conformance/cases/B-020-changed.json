@@ -1,0 +1,58 @@
+{
+  "id": "B-020",
+  "title": "A clean guest hears which data file changed on disk, and never of its own save",
+  "level": "B",
+  "spec": [
+    "spec/bridge.md#5-artidir-extensions",
+    "spec/events.md#3-self-write-echo",
+    "spec/events.md#4-consumers"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/probe/data/notes.md",
+        "text": "first"
+      }
+    }
+  ],
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-020-changed.html"
+  },
+  "acts": [
+    {
+      "after": "ready",
+      "act": {
+        "write": {
+          "rel": "apps/probe/data/notes.md",
+          "text": "theirs"
+        }
+      }
+    },
+    {
+      "after": "removing",
+      "act": {
+        "remove": {
+          "rel": "apps/probe/data/notes.md"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "results": {
+      "live": "yes",
+      "saved": "ok",
+      "heard-own-save": "0",
+      "changed": "data/notes.md",
+      "changed-revision": "the file's",
+      "changed-content": "theirs",
+      "changed-keys": "file,revision",
+      "removed": "revision null",
+      "stale": "0"
+    },
+    "fileAbsent": [
+      "apps/probe/data/notes.md"
+    ]
+  }
+}

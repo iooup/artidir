@@ -1,0 +1,62 @@
+{
+  "id": "A-293",
+  "title": "A device's restore is checked against its app's schema, as its write is",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "before": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{\"version\": 1, \"columns\": [], \"done\": []}\n",
+        "baseRevision": "$before"
+      },
+      "bind": {
+        "after": "result.revision"
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/tasks/schemas/board.v1.json",
+          "text": "{\"type\": \"object\", \"required\": [\"version\", \"columns\", \"done\"]}\n"
+        }
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "revision": "$before",
+        "baseRevision": "$after"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "run\u000042",
+      "digest": "sha256:9f2c",
+      "since": "2026-12-19T10:14:00+03:00",
+      "title": "Run cargo test in the project folder",
+      "kind": "allow",
+      "detail": "cargo test --workspace"
+    }
+  ]
+}

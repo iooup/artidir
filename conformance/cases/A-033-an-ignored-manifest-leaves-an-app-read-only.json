@@ -1,0 +1,54 @@
+{
+  "id": "A-033",
+  "title": "An ignored manifest leaves an app read-only",
+  "level": "A",
+  "spec": [
+    "spec/format.md#7-validation",
+    "spec/capabilities.md#4-app-contracts",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/readonly"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/readonly/data/state.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "content": "{}\n"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/readonly",
+          "file": "data/state.json",
+          "data": {
+            "a": 1
+          },
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "read_only"
+          }
+        },
+        "fileUnchanged": "apps/readonly/data/state.json"
+      }
+    }
+  ]
+}

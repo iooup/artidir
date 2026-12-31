@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "passport",
+  "kind": "document",
+  "name": "Passport",
+  "party": "The passport office",
+  "renews": false,
+  "ends": "2027-08-20",
+  "noticeDays": 180,
+  "ifNot": "A trip may be refused in its last six months",
+  "quote": "Date of expiry: August 20, 2027.",
+  "file": "data/documents/passport.md",
+  "found": "2026-12-20"
+}

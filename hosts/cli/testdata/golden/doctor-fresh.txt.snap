@@ -1,0 +1,16 @@
+---
+source: hosts/cli/tests/doctor.rs
+---
+machine state: absent; nothing is recorded on this machine yet
+workspace folder: not chosen yet, so artidir uses the default one
+sources:
+  main  workspace  unavailable
+watching: [this machine's watcher]
+agent skill:
+  agents  ~/.agents/skills  not installed
+  claude  ~/.claude/skills  not installed
+temporary files: none
+issues:
+  advisory state_absent  /state
+  warning  source_unavailable  /sources/0
+0 errors, 1 warning, 1 advisory

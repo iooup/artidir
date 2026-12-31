@@ -1,0 +1,10 @@
+---
+source: hosts/cli/tests/take.rs
+---
+{
+  "version": 1,
+  "items": [
+    {"id":"m-1","status":"failed","at":"2026-12-19T10:00:05Z","by":"desk-worker"},
+    {"id":"m-2","status":"done","at":"2026-12-19T10:00:04Z","note":"12 passed","by":"desk-worker"}
+  ]
+}

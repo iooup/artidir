@@ -1,0 +1,53 @@
+{
+ "agent": "every morning, reads the decisions and what has come due",
+ "page": "What your record says before you decide",
+ "today": {
+  "version": 1,
+  "when": "This morning, 06:30",
+  "updated": "{{now}}",
+  "read": "{{read}}",
+  "by": "Decisions agent",
+  "kinds": [
+   {"kind": "deadline", "many": "Deadlines", "about": "about a deadline"},
+   {"kind": "money", "many": "Money", "about": "about money"},
+   {"kind": "people", "many": "People", "about": "about people"},
+   {"kind": "me", "many": "Yourself", "about": "about yourself"}
+  ],
+  "start": {"kind": "deadline", "sure": 90},
+  "due": ["A public workshop.md"],
+  "pattern": {
+   "kind": "The agent found this in your decisions",
+   "title": "Deadlines that someone else finishes",
+   "line": "You missed seven deadlines. In five of them the work was waiting for another person.",
+   "notes": [
+    ["Moving closer.md", "We move"],
+    ["A used car.md", "It is in my name"],
+    ["A partner in the project.md", "We release"],
+    ["A closer school.md", "The papers"],
+    ["A part-time assistant.md", "I find her"]
+   ]
+  },
+  "next": null
+ },
+ "days": [
+  {
+   "who": "You",
+   "did": "wrote a new decision",
+   "notes": {
+    "The new kitchen.md": "# The new kitchen\n2026-12-28\n\nI chose: the first contractor.\nI gave up: waiting for summer.\n\n## What I predicted\n\n- [ ] 90% · deadline · It is done before the first of February\n- [ ] 80% · money · It costs no more than the quote\n- [ ] 60% · people · The workers come every day\n"
+   },
+   "today": {"next": "The new kitchen.md"}
+  },
+  {
+   "who": "You",
+   "did": "lowered how sure you are, and wrote what to do if it is late",
+   "edits": {
+    "The new kitchen.md": [
+     ["90% · deadline · It is done before the first of February", "50% · deadline · It is done before the first of February"],
+     ["I gave up: waiting for summer.", "I gave up: waiting for summer.\nIf it is late: we cook at my mother’s until March."]
+    ]
+   },
+   "today": {"next": "The new kitchen.md"}
+  }
+ ]
+}

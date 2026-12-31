@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading</title>
+<style id="look">
+  /* The template's own look. `artidir scaffold --style kit` puts the house
+     style here instead; the layout below uses only these properties. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #212326);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#686c72, #9da0a6);
+    --line: light-dark(#e2dfd9, #35383c);
+    --accent: light-dark(#8a5a2b, #dcae7c);
+    --on-accent: light-dark(#ffffff, #121416);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  h1, h2 { font-weight: 600; line-height: 1.25; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  h1 { font-size: 22px; margin-block: 0 4px; }
+  /* A list item's own `match-parent` would align right-to-left text in it
+     by the list's direction; `start` aligns each block by its own. */
+  li { text-align: start; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; min-inline-size: 0; }
+  .notice { border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  #columns { display: flex; gap: 14px; align-items: flex-start; margin-block-start: 16px; overflow-x: auto; }
+  .column { flex: 1 1 14rem; min-inline-size: 13rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .column h2 { font-size: 15px; margin-block: 0 8px; }
+  .column h2 .muted { font-weight: 400; }
+  .cards { list-style: none; padding: 0; margin-block: 0 10px; display: grid; gap: 8px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 10px; display: flex; gap: 6px; align-items: flex-start; background: var(--bg); }
+  .card .book { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; display: grid; gap: 2px; }
+  .card button { padding-block: 0; padding-inline: 6px; }
+  .stars { display: flex; }
+  .stars button { padding-inline: 1px; color: var(--accent); }
+  .column input { inline-size: 100%; box-sizing: border-box; }
+  .column input + input { margin-block-start: 6px; }
+</style>
+</head>
+<body>
+<h1 id="title">Reading</h1>
+<p class="muted">Add a book with Return, with its author if you like; move it along the shelves with the arrows, and rate the ones you have read.</p>
+<div id="columns"></div>
+<p id="choice" class="notice" hidden>
+  <span id="what">This changed elsewhere.</span>
+  <button id="theirs" type="button">Show theirs</button>
+  <button id="mine" type="button">Keep mine</button>
+</p>
+<p id="status" class="muted" role="status"></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const dateOf = (d) =>
+    d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => dateOf(new Date());
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const onEnter = (input, act) => input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); act(); }
+  });
+
+  // The app is called what its manifest says, so a renamed copy says so.
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+  const FILE = "data/board.json";
+  const EMPTY = () => ({
+    version: 1,
+    columns: [
+      { id: "to-read", title: "To read", cards: [] },
+      { id: "reading", title: "Reading", cards: [] },
+      { id: "read", title: "Read", cards: [] },
+    ],
+  });
+  let state = EMPTY();
+  // The book typed in each column's boxes and not added yet, by the column's id.
+  const typed = {};
+  const typedIn = (column) => (typed[column.id] ||= { title: "", author: "" });
+  const isTyped = (column) => Boolean(typedIn(column).title.trim());
+  function addTyped(column) {
+    const title = typedIn(column).title.trim();
+    const author = typedIn(column).author.trim();
+    // A book has an author only when one was typed.
+    column.cards.push(author ? { id: newId(), title, author } : { id: newId(), title });
+    delete typed[column.id];
+  }
+
+  function tool(label, text, enabled, act) {
+    const button = make("button", "quiet", text);
+    button.type = "button";
+    button.disabled = !enabled;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", act);
+    return button;
+  }
+
+  // A read book's rating, one to five stars; the same star again takes it away.
+  function stars(card) {
+    const group = make("span", "stars");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", "Rating of " + card.title);
+    for (let n = 1; n <= 5; n += 1) {
+      const star = make("button", "quiet", Number.isInteger(card.rating) && card.rating >= n ? "★" : "☆");
+      star.type = "button";
+      star.setAttribute("aria-label", n === 1 ? "1 star" : n + " stars");
+      star.setAttribute("aria-pressed", String(card.rating === n));
+      star.addEventListener("click", () => change(() => {
+        if (card.rating === n) delete card.rating;
+        else card.rating = n;
+      }));
+      group.append(star);
+    }
+    return group;
+  }
+
+  function render() {
+    const columns = state.columns;
+    const boxes = () => [...document.querySelectorAll(".column input")];
+    const focused = boxes().indexOf(document.activeElement);
+    $("columns").replaceChildren(...columns.map((column, c) => {
+      const section = make("section", "column");
+      const heading = make("h2");
+      heading.dir = "auto";
+      heading.append(column.title + " ", make("span", "muted", String(column.cards.length)));
+      const cards = make("ul", "cards");
+      cards.append(...column.cards.map((card) => {
+        const row = make("li", "card");
+        const book = make("div", "book");
+        const title = make("span", "", card.title);
+        title.dir = "auto";
+        book.append(title);
+        const author = card.author.trim();
+        if (author) {
+          const by = make("small", "muted", author);
+          by.dir = "auto";
+          book.append(by);
+        }
+        if (c === columns.length - 1) book.append(stars(card));
+        const move = (to) => change(() => {
+          column.cards = column.cards.filter((x) => x !== card);
+          columns[to].cards.push(card);
+        });
+        row.append(
+          book,
+          tool("Move " + card.title + " back", "←", c > 0, () => move(c - 1)),
+          tool("Move " + card.title + " on", "→", c < columns.length - 1, () => move(c + 1)),
+          tool("Remove " + card.title, "×", true, () => change(() => {
+            column.cards = column.cards.filter((x) => x !== card);
+          })),
+        );
+        return row;
+      }));
+      const input = make("input", "new-title");
+      input.dir = "auto";
+      input.autocomplete = "off";
+      input.placeholder = "Add a book";
+      input.setAttribute("aria-label", "New book on " + column.title);
+      const writer = make("input", "new-author");
+      writer.dir = "auto";
+      writer.autocomplete = "off";
+      writer.placeholder = "Its author, if you like";
+      writer.setAttribute("aria-label", "Author of the new book on " + column.title);
+      input.value = typedIn(column).title;
+      input.addEventListener("input", () => { typedIn(column).title = input.value; });
+      writer.value = typedIn(column).author;
+      writer.addEventListener("input", () => { typedIn(column).author = writer.value; });
+      const add = () => {
+        input.focus();
+        if (isTyped(column)) change(() => addTyped(column));
+      };
+      onEnter(input, add);
+      onEnter(writer, add);
+      section.append(heading, cards, input, writer);
+      return section;
+    }));
+    // The box the user types in is a new one: it keeps the focus.
+    boxes()[focused]?.focus();
+  }
+
+  let ready = false;
+  // Whether what is on screen is not in its file yet.
+  let unsaved = false;
+  function setUnsaved(on) { unsaved = on; artidir.setDirty(on); }
+
+  async function load() {
+    try {
+      const { content } = await artidir.read(FILE);
+      state = content;
+    } catch (error) {
+      if (error.reason !== "not_found") { fail("Could not read " + FILE + " (" + error.reason + ")."); return; }
+      state = EMPTY();
+    }
+    ready = true;
+    $("choice").hidden = true;
+    say("");
+    render();
+  }
+
+  // What the app's icon is drawn from (`tile` in arti.json): a bar for each of
+  // the last four columns, as long as its share of what is on the board.
+  function values() {
+    const counts = state.columns.map((column) => column.cards.length);
+    const all = counts.reduce((sum, count) => sum + count, 0);
+    return counts.slice(-4).map((count) => (all ? Math.round((count / all) * 100) / 100 : 0));
+  }
+
+  // Saves what is on screen; an error keeps it there, never called saved.
+  async function save() {
+    setUnsaved(true);
+    try {
+      await artidir.save(FILE, { ...state, values: values() });
+      setUnsaved(false);
+      say("");
+      return true;
+    } catch (error) {
+      if (error.reason === "conflict") $("choice").hidden = false;
+      else fail("Not saved (" + error.reason + ").");
+      return false;
+    }
+  }
+
+  function change(act) {
+    act();
+    render();
+    return save();
+  }
+
+  $("theirs").addEventListener("click", () => { setUnsaved(false); load(); });
+  $("mine").addEventListener("click", async () => {
+    const mine = state;
+    await artidir.read(FILE).catch(() => {});
+    state = mine;
+    $("choice").hidden = true;
+    save();
+  });
+  artidir.onStale((changed) => { if (changed === FILE) $("choice").hidden = false; });
+  // The page is about to end: what is typed and not added yet is added, and
+  // a save that failed is tried again.
+  artidir.onTeardown(() => {
+    if (!ready) return;
+    const waiting = state.columns.filter(isTyped);
+    if (waiting.length) return change(() => waiting.forEach(addTyped));
+    if (unsaved) return save();
+  });
+
+  artidir.onChange((changed) => { if (changed === FILE) load(); });
+  load();
+</script>
+</body>
+</html>

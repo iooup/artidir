@@ -1,0 +1,27 @@
+{
+  "id": "B-018",
+  "title": "DNS prefetch resolves no name a guest hints at",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#21-channels-csp-does-not-close"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-018-dns-prefetch.html"
+  },
+  "listen": [
+    "resolver"
+  ],
+  "expect": {
+    "results": {
+      "hints": "placed"
+    },
+    "silent": [
+      "resolver"
+    ],
+    "controlsOff": [
+      "dnsPrefetching"
+    ]
+  }
+}

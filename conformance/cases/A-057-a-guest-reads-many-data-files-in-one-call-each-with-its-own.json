@@ -1,0 +1,98 @@
+{
+  "id": "A-057",
+  "title": "A guest reads many data files in one call, each with its own revision",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/limits.md"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/notes/data/notes/second.md",
+        "text": "# Second\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/notes"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read_many",
+        "arguments": {
+          "app": "main:apps/notes",
+          "files": [
+            "data/notes/first.md",
+            "data/notes/second.md",
+            "data/notes/missing.md"
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "truncated": false,
+          "files": [
+            {
+              "file": "data/notes/first.md",
+              "content": "# First\n",
+              "encoding": "utf8"
+            },
+            {
+              "file": "data/notes/second.md",
+              "content": "# Second\n",
+              "encoding": "utf8"
+            },
+            {
+              "file": "data/notes/missing.md",
+              "error": "not_found"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read_many",
+        "arguments": {
+          "app": "main:apps/notes",
+          "glob": "data/notes/*.md"
+        }
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "file": "data/notes/first.md"
+            },
+            {
+              "file": "data/notes/second.md"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read_many",
+        "arguments": {
+          "app": "main:apps/journal",
+          "files": [
+            "data/entries.json"
+          ]
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

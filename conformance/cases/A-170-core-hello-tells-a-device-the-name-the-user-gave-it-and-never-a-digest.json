@@ -1,0 +1,32 @@
+{
+  "id": "A-170",
+  "title": "core.hello tells a device the name the user gave it, and never a digest",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone"
+  },
+  "steps": [
+    {
+      "call": "core.hello",
+      "params": {},
+      "expect": {
+        "result": {
+          "apiVersion": 1,
+          "device": {
+            "name": "Kitchen phone",
+            "apps": [],
+            "documents": false
+          }
+        },
+        "never": [
+          "sha256:"
+        ]
+      }
+    }
+  ]
+}

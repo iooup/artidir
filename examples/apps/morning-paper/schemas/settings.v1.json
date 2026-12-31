@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Morning Paper editorial settings (v1)",
+  "type": "object",
+  "required": ["version", "editionTitle", "deliveryTime", "tone", "maxItemsPerSection", "topics", "mutedTerms"],
+  "properties": {
+    "version": { "const": 1 },
+    "editionTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "deliveryTime": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+    "tone": { "enum": ["concise", "analytical", "executive"] },
+    "maxItemsPerSection": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "active"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "focus": { "type": "string", "maxLength": 200 },
+          "active": { "type": "boolean" }
+        }
+      }
+    },
+    "mutedTerms": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+    },
+    "sourcesNote": { "type": "string", "maxLength": 600 }
+  }
+}

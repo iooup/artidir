@@ -1,0 +1,40 @@
+{
+  "id": "A-075",
+  "title": "artifact.reveal takes an app only by its bundle identifier and a Ref only by its grammar",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.reveal",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "app": "not a bundle id"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/app"
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.reveal",
+      "params": {
+        "ref": "main:../outside.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    }
+  ]
+}

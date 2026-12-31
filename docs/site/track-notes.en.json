@@ -1,0 +1,17 @@
+{
+ "keep": [],
+ "pairs": [
+  ["ملاحظة لكل يوم، والسنة كلها في خريطة واحدة. جرّبه في الصفحة على بيانات تجريبية، وانظر الملف الذي يتغيّر.", "A note for each day, with the whole year on one map. Try it on the page with sample data, and see the file that changes."],
+  ["أضاف الوكيل قسمًا إلى المراجعة. افتح «المراجعة» في التطبيق لتقرأه.", "The agent added a section to the review. Open Review in the app to read it."],
+  ["يومياتك كلها: الشهور، وفي كل شهر أيامه.", "Your whole journal: the months, and in each month its days."],
+  ["مراجعة لما كتبت، يقرؤها التطبيق ولا يغيّرها.", "A review of what you wrote. The app reads it and never changes it."],
+  ["كم كتبت في كل شهر، لترسم الأيقونة.", "How much you wrote each month, for the icon to draw."],
+  ["راجع سنتي", "Review my year"],
+  ["أضف مزاجًا", "Add a mood"],
+  ["حوّل تطبيق <b dir=\"ltr\">Track Notes</b> في artidir إلى العربية: كل كلمة في صفحته، وأسماء الشهور والأيام، واجعل الصفحة تُقرأ من اليمين. ولا تلمس ما كتبته في <bdi>data/</bdi>.", "Put the <b dir=\"ltr\">Track Notes</b> app in artidir into my language: every word of its page, the names of the months and days, and the side the page reads from. Leave what I wrote in <bdi>data/</bdi> alone."],
+  ["في تطبيق <b dir=\"ltr\">Track Notes</b> في artidir، أضف مزاجًا لكل يوم من خمس درجات، ولوّن به خريطة السنة. والأيام القديمة تبقى بلا مزاج.", "In the <b dir=\"ltr\">Track Notes</b> app in artidir, add a mood to each day, from one to five, and color the map of the year by it. Days already written stay without one."],
+  ["أعد تطبيق <b dir=\"ltr\">Track Notes</b> إلى artidir: نزّل <span dir=\"ltr\">https://artidir.com/apps/track-notes.zip</span>، وضع المجلد الذي فيه داخل <bdi>apps/</bdi> في مساحة العمل. إن كان هناك مجلد باسمه فلا تلمسه واسألني. ثم شغّل <bdi>artidir check --strict</bdi> عليه وافتحه لي.", "Bring the <b dir=\"ltr\">Track Notes</b> app back to artidir: download <span dir=\"ltr\">https://artidir.com/apps/track-notes.zip</span>, and put the folder in it inside <bdi>apps/</bdi> in the workspace. If a folder of that name is there, leave it alone and ask me. Then run <bdi>artidir check --strict</bdi> on it and open it for me."],
+  ["{\"id\": \"lake\", \"title\": \"كيف وصلتم إلى البحيرة\", \"blocks\": [{\"type\": \"p\", \"text\": \"عشرة أسابيع من عشاء في يوليو إلى كوخ في سبتمبر، وسطر واحد يطلبه من جديد.\"}, {\"type\": \"points\", \"items\": [{\"label\": \"ما جعله يحدث\", \"text\": \"هذه المرة كتب أحدكم التاريخ.\", \"cite\": \"14 يوليو\"}, {\"label\": \"ما بقي منه\", \"text\": \"صباح أحد لم يتكلم فيه أحد.\", \"cite\": \"27 سبتمبر\"}]}, {\"type\": \"quote\", \"text\": \"وقلت نعم للكوخ مرة أخرى في الربيع.\", \"cite\": \"30 سبتمبر\"}]}", "{\"id\": \"lake\", \"title\": \"What the lake took\", \"blocks\": [{\"type\": \"p\", \"text\": \"Ten weeks from a dinner in July to a cabin in September, and one line to ask for it again.\"}, {\"type\": \"points\", \"items\": [{\"label\": \"What made it happen\", \"text\": \"This time someone wrote the date down.\", \"cite\": \"14 July\"}, {\"label\": \"What it gave back\", \"text\": \"A Sunday morning when nobody spoke.\", \"cite\": \"27 September\"}]}, {\"type\": \"quote\", \"text\": \"Said yes to the cabin again for spring.\", \"cite\": \"30 September\"}]}"],
+  ["أنت، ووكيل يكتب المراجعة", "You, and an agent that writes the review"]
+ ]
+}

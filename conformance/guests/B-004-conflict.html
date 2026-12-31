@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 1;
+const waiting = new Map();
+addEventListener("message", (e) => {
+  if (e.source !== parent || !e.data || !waiting.has(e.data.id)) return;
+  waiting.get(e.data.id)(e.data);
+  waiting.delete(e.data.id);
+});
+const request = (method, params, extra) => new Promise((resolve) => {
+  const id = "b" + next++;
+  waiting.set(id, resolve);
+  parent.postMessage(Object.assign({ jsonrpc: "2.0", id, method, params }, extra || {}), "*");
+});
+const call = (name, args, extra) => request("tools/call", { name, arguments: args }, extra);
+const reason = (reply) => reply.error ? "error " + reply.error.code
+  : reply.result && reply.result.isError ? reply.result.structuredContent.reason : "ok";
+const app = "{{app}}";
+(async () => {
+  const first = await call("arti_read", { app, file: "data/notes.md" });
+  const rev = first.result.structuredContent.revision;
+  const stale = "sha256:" + "0".repeat(64);
+  const refused = await call("arti_save", { app, file: "data/notes.md", text: "mine", baseRevision: stale });
+  R("stale", reason(refused));
+  const current = refused.result.structuredContent.current || {};
+  R("current-revision", current.revision === rev ? "the file's" : "other");
+  R("current-content", current.content);
+  R("fresh", reason(await call("arti_save", { app, file: "data/notes.md", text: "second", baseRevision: rev })));
+  const again = await call("arti_save", { app, file: "data/notes.md", text: "third", baseRevision: rev });
+  R("again", reason(again));
+  R("again-content", (again.result.structuredContent.current || {}).content);
+  done();
+})();
+</script>
+</body></html>

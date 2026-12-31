@@ -1,0 +1,30 @@
+{
+  "id": "A-025",
+  "title": "A guest's tool call cannot name another app",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/journal",
+          "file": "data/entries.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

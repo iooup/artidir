@@ -1,0 +1,302 @@
+{
+  "id": "A-378",
+  "title": "A device's name is kept apart from every other's when a device is added or renamed, and two devices may trade names",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#6-preferences-and-machine-state"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Phone"
+      },
+      "bind": {
+        "phone": "result.id"
+      },
+      "expect": {
+        "result": {
+          "devices": {
+            "devices": [
+              {
+                "name": "Phone"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Phone"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": " Phone\ufe0f "
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Ph\u200done"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "\ufe0f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "\u200d\u200c"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Tablet"
+      },
+      "bind": {
+        "tablet": "result.id",
+        "rev": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "devices": {
+            "devices": [
+              {
+                "name": "Phone"
+              },
+              {
+                "name": "Tablet"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": false,
+          "devices": [
+            {
+              "id": "$phone",
+              "name": "Phone"
+            },
+            {
+              "id": "$tablet",
+              "name": "Phone\ufe0e"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/devices/devices/1/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "revision": "$rev"
+        }
+      }
+    },
+    {
+      "call": "devices.set",
+      "params": {
+        "devices": {
+          "version": 1,
+          "on": false,
+          "devices": [
+            {
+              "id": "$phone",
+              "name": "Tablet"
+            },
+            {
+              "id": "$tablet",
+              "name": "Phone"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "devices": {
+            "devices": [
+              {
+                "id": "$phone",
+                "name": "Tablet"
+              },
+              {
+                "id": "$tablet",
+                "name": "Phone"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Watch \u231a\ufe0f"
+      },
+      "expect": {
+        "result": {
+          "devices": {}
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Watch \u231a"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Pad \u00a9\ufe0e"
+      },
+      "expect": {
+        "result": {
+          "devices": {}
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Pad \u00a9"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "\u00a9\u00a9"
+      },
+      "expect": {
+        "result": {
+          "devices": {}
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "\u00a9\u200d\u00a9"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Kitchen \u2764"
+      },
+      "expect": {
+        "result": {
+          "devices": {}
+        }
+      }
+    },
+    {
+      "call": "devices.add",
+      "params": {
+        "name": "Kitchen \u2764\ufe0f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    }
+  ]
+}

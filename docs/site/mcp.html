@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خادم MCP في artidir</title>
+<meta name="description" content="كيف يصل وكيل المحادثة إلى artidir، وما يضيفه كل إذن في Settings › Agents، وكل أداة يراها وما تفعله.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-mcp">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html" aria-current="page">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#mcp">كيف يصل وكيل المحادثة</a><a href="#grants">الأذونات</a><a href="#tools">الأدوات</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>خادم <bdi>MCP</bdi></h1>
+  <p class="lead">كيف يصل وكيل المحادثة إلى artidir، وما يضيفه كل إذن تعطيه، وما تفعله كل أداة.</p>
+</header>
+<section id="mcp">
+  <h2>كيف يصل وكيل المحادثة</h2>
+  <p><b>لماذا MCP؟</b> لأنه اصطلاح مفتوح تتصل به برامج المحادثة بالبرامج الأخرى. فلا يحتاج artidir إلى إضافة خاصة بكل برنامج. ولتظهر صفحة التطبيق داخل المحادثة، يلزم أن يدعم البرنامج <bdi>MCP Apps</bdi> أيضًا.</p>
+  <p>الأمر <code>artidir mcp</code> يشغّل خادم MCP. لا يقرأ الخادم شيئًا بلا إذن. ويأخذ الأذونات من <b dir="ltr">Settings › Agents</b>، أو من الأمر نفسه: إن كتبت فيه أذونات، حلّت محل الإعدادات لبرنامج المحادثة هذا وحده.</p>
+  <p>خطوات الإعداد في <a href="agents.html#chat">صِل وكيل محادثة</a>، والتفاصيل كاملة في <a href="../../spec/mcp.md">مواصفة MCP</a>.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الطريق</th><th>الأمر، ومن يصل به</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">stdio</td><td><code>artidir mcp --stdio</code><br>برنامج المحادثة الذي شغّله فقط</td></tr>
+      <tr><td class="k">HTTP</td><td><code>artidir mcp --http 127.0.0.1:&lt;port&gt; --token-file &lt;file&gt;</code><br>من يحمل الرمز الذي في الملف، على هذا الجهاز وحده</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="grants">
+  <h2>الأذونات</h2>
+  <p>لكل إذن في النافذة خيار يقابله في الأمر. و«الواجهة» هنا وفي الجدول الذي بعده هي صفحة التطبيق حين تظهر داخل المحادثة:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>في النافذة</th><th>في الأمر</th><th>ما يستطيعه الوكيل بعده</th></tr>
+</thead>
+    <tbody>
+      <tr><td><span dir="ltr">Read the whole workspace</span></td><td><code>--read-all</code></td><td>يقرأ كل مجلد يعرفه artidir</td></tr>
+      <tr><td><span dir="ltr">See</span></td><td><code>--app &lt;ref&gt;</code></td><td>يقرأ التطبيق، ويعرضه في المحادثة بأداة اسمها مثل <code>app_main_habits</code></td></tr>
+      <tr><td><span dir="ltr">Edit data</span></td><td><code>--allow-write &lt;ref&gt;</code></td><td>تحفظ واجهة التطبيق بياناته وتحذفها، بـ <code>arti_save</code> و<code>arti_delete</code></td></tr>
+      <tr><td><span dir="ltr">Models may save app data directly</span></td><td><code>--model-writes</code></td><td>يستعمل النموذج الأداتين نفسيهما أيضًا</td></tr>
+      <tr><td><span dir="ltr">Change code</span></td><td><code>--allow-code &lt;ref&gt;</code></td><td>يغيّر شيفرة التطبيق، بـ <code>arti_update_app</code></td></tr>
+      <tr><td><span dir="ltr">Create apps</span></td><td><code>--allow-create-apps</code></td><td>ينشئ تطبيقات، بـ <code>arti_create_app</code>. ويرى كل تطبيق ينشئه، ويعدّل بياناته وشيفرته</td></tr>
+      <tr><td><span dir="ltr">Folders shown to agents</span></td><td><code>--read &lt;ref&gt;</code></td><td>يقرأ المجلد وما بداخله</td></tr>
+      <tr><td><span dir="ltr">Can add files</span></td><td><code>--allow-create &lt;ref&gt;</code></td><td>يضيف ملفًا نصيًا جديدًا إلى المجلد، بـ <code>arti_create</code>. ولا يستبدل شيئًا</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="tools">
+  <h2>الأدوات</h2>
+  <p>يرى النموذج بعض الأدوات، وترى الواجهة بعضها:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الأداة</th><th>من يراها</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>arti_contract</code></td><td>النموذج</td><td>تعطي تعليمات كتابة التطبيق، كما يطبعها <code>artidir contract</code>. لا تحتاج إلى إذن</td></tr>
+      <tr><td><code>arti_sources</code></td><td>النموذج</td><td>تسرد المجلدات، وما أظهرته منها، وبأي إذن</td></tr>
+      <tr><td><code>arti_list</code></td><td>النموذج والواجهة</td><td>تسرد ما في مجلد أظهرته</td></tr>
+      <tr><td><code>arti_search</code></td><td>النموذج</td><td>تبحث في الأسماء، وفي النصوص مع <code>content</code></td></tr>
+      <tr><td><code>arti_inspect</code></td><td>النموذج</td><td>تصف عنصرًا: نوعه، وملف <code>arti.json</code>، وبيانات التطبيق وقواعد ملفاته، ومن يملؤه من الوكلاء</td></tr>
+      <tr><td><code>arti_read</code></td><td>النموذج والواجهة</td><td>تقرأ ملفًا مع بصمة محتواه، حتى <span data-limit="MCPReadMaxBytes">1 MiB</span>. ومع <code>pointer</code> تقرأ جزءًا من JSON</td></tr>
+      <tr><td><code>arti_read_many</code></td><td>النموذج والواجهة</td><td>تقرأ ملفات كثيرة في طلب واحد</td></tr>
+      <tr><td><code>arti_check</code></td><td>النموذج</td><td>تفحص مجلدًا، مثل الأمر <code>check</code></td></tr>
+      <tr><td><code>arti_diagnostics</code></td><td>النموذج</td><td>تقرأ الأخطاء التي سجّلها التطبيق</td></tr>
+      <tr><td><code>arti_save</code></td><td>الواجهة، والنموذج مع <code>--model-writes</code></td><td>تحفظ في <code>data/</code>، إن لم يتغيّر الملف منذ قُرئ</td></tr>
+      <tr><td><code>arti_delete</code></td><td>الواجهة، والنموذج مع <code>--model-writes</code></td><td>تحذف من <code>data/</code>، ويبقى المحذوف في السجل</td></tr>
+      <tr><td><code>arti_create</code></td><td>النموذج</td><td>تنشئ ملفًا نصيًا في مجلد سمحت بالإضافة إليه</td></tr>
+      <tr><td><code>arti_create_app</code></td><td>النموذج</td><td>تنشئ تطبيقًا من قالب، أو من HTML، أو من صفحة تقرؤها. ولا تستبدل مجلدًا</td></tr>
+      <tr><td><code>arti_update_app</code></td><td>النموذج</td><td>تغيّر ملفًا من شيفرة التطبيق، خارج <code>data/</code>، إن لم يتغيّر منذ قُرئ</td></tr>
+      <tr><td><code>arti_log</code></td><td>الواجهة</td><td>تسجّل بها الواجهة أخطاءها</td></tr>
+      <tr><td><code>app_&lt;source&gt;_&lt;name&gt;</code></td><td>النموذج والواجهة</td><td>تعرض تطبيقًا أظهرته داخل المحادثة</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout note"><span class="lab">في المحادثة</span>
+<div>لا يُحمَّل شيء بجانب صفحة التطبيق. وما لا يصل إليه هناك في <a href="permissions.html#who">من يستطيع ماذا</a>. والنصوص التي في مساحة العمل بيانات، وليست تعليمات. وأوصاف الأدوات يكتبها الخادم، ولا يأخذها من ملفاتك.</div></div>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

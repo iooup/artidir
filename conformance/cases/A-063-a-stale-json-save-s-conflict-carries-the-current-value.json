@@ -1,0 +1,90 @@
+{
+  "id": "A-063",
+  "title": "A stale JSON save's conflict carries the current value, not its text",
+  "level": "A",
+  "spec": [
+    "spec/api.md#5-errors",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json"
+        }
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json",
+          "data": {
+            "version": 1,
+            "columns": [
+              {
+                "id": "next",
+                "title": "Next"
+              }
+            ],
+            "n": 9007199254740993
+          },
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "data/board.json"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json",
+          "data": {
+            "version": 1,
+            "columns": []
+          },
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict",
+          "data": {
+            "current": {
+              "content": {
+                "version": 1,
+                "columns": [
+                  {
+                    "id": "next",
+                    "title": "Next"
+                  }
+                ],
+                "n": 9007199254740993
+              }
+            }
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    }
+  ]
+}

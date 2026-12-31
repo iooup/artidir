@@ -1,0 +1,55 @@
+{
+  "id": "A-144",
+  "title": "An agent's state carries its card's description, icon, and accent as display text, and leaves out an icon or accent the format does not accept",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#3-manifest-optional"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/scanner/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Scanner\", \"desc\": \"يمسح الأسهم بعد كل جلسة\", \"icon\": \"pulse\", \"accent\": \"#3f4fd8\", \"agent\": {\"fills\": [\"main:apps/journal/data\"], \"expect\": \"P1D\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/plain/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Plain\", \"icon\": \"not-an-icon\", \"accent\": \"teal-ish\", \"agent\": {\"fills\": [\"main:notes/hello.md\"]}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/plain",
+              "name": "Plain",
+              "state": "on_request"
+            },
+            {
+              "ref": "main:agents/scanner",
+              "name": "Scanner",
+              "desc": "يمسح الأسهم بعد كل جلسة",
+              "icon": "pulse",
+              "accent": "#3f4fd8"
+            }
+          ]
+        },
+        "never": [
+          "not-an-icon",
+          "teal-ish"
+        ]
+      }
+    }
+  ]
+}

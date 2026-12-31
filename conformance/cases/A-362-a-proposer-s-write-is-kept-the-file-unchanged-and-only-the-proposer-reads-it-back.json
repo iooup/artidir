@@ -1,0 +1,115 @@
+{
+  "id": "A-362",
+  "title": "A named agent that may only propose an app's edits is told that it may save and that its saves wait, keeps its write as a proposal, the file and its history unchanged, and only the proposer reads it back",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/refs-and-storage.md#10-proposals",
+    "spec/capabilities.md#2-check",
+    "spec/bridge.md#2-handshake"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": "propose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "writable": true,
+          "proposes": true
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "bind": {
+        "id": "result.proposal"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks/data/board.json"
+        },
+        "never": [
+          "revision"
+        ],
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "read": "result.proposal"
+      },
+      "expect": {
+        "result": {
+          "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+          "stale": false
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "content": "{ \"version\": 1, \"columns\": [] }\n"
+        },
+        "never": [
+          "proposal"
+        ]
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "never": [
+          "\"op\""
+        ]
+      }
+    }
+  ]
+}

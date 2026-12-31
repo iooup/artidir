@@ -1,0 +1,102 @@
+{
+  "id": "A-228",
+  "title": "A CLI write names the run it declared, and `history.list` gives it and lists by it",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/cli.md#1-verbs"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "cli",
+    "put": "apps/tasks/data/board.json",
+    "by": "lab",
+    "run": "nightly-7"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "revisionOf": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "cli",
+              "by": "lab",
+              "run": "nightly-7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "run": "nightly-7"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "run": "nightly-7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "run": "nightly-8"
+      },
+      "expect": {
+        "result": {
+          "entries": []
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "run": "Nightly 7"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    }
+  ]
+}

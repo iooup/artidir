@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "{{NAME}}",
+  "icon": "tag",
+  "agent": {
+    "fills": ["{{INBOX_REF}}/data/routed", "{{ROUTE_FOLDER}}"],
+    "where": "this-mac",
+    "runner": "by hand: sh run/run.sh, claude -p",
+    "uses": ["Claude Code (claude -p)"]
+  }
+}

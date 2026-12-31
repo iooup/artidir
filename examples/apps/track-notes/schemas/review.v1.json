@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Track Notes: a review that reads the journal back",
+  "type": "object",
+  "required": ["version", "sections"],
+  "properties": {
+    "version": { "const": 1 },
+    "title": { "type": "string" },
+    "updated": { "type": "string" },
+    "scope": { "type": "string" },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "blocks"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": { "enum": ["p", "quote", "points", "table"] },
+                "text": { "type": "string" },
+                "cite": { "type": "string" },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": { "type": "string" },
+                      "text": { "type": "string" },
+                      "cite": { "type": "string" }
+                    }
+                  }
+                },
+                "head": { "type": "array", "items": { "type": "string" } },
+                "rows": {
+                  "type": "array",
+                  "items": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "A-005",
+  "title": "Read then write with the returned revision succeeds",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#51-replace"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "bind": {
+        "rev": "result.revision"
+      },
+      "expect": {
+        "revisionOf": "notes/hello.md"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "updated\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "revisionOf": "notes/hello.md",
+        "fileEquals": {
+          "rel": "notes/hello.md",
+          "text": "updated\n"
+        }
+      }
+    }
+  ]
+}

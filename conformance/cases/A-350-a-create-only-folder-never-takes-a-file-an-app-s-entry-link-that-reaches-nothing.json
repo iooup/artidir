@@ -1,0 +1,134 @@
+{
+  "id": "A-350",
+  "title": "A create-only folder never takes a file an app's entry link that reaches nothing would reach, with or without a manifest; a live entry link stops nothing, and in an app the folder makes files only under its data/",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#1-model",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/x/arti.json",
+        "text": "{\"arti\": 2, \"entry\": \"page.html\", \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/x/page.html",
+        "target": "inbox/index.html"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/x/inbox/readme.md",
+        "text": "a note\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/y/app.html",
+        "target": "inbox/index.html"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/y/inbox/readme.md",
+        "text": "a note\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{\"arti\": 2, \"entry\": \"page.html\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/data/inbox/live.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/inbox/readme.md",
+        "text": "a note\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/w/page.html",
+        "target": "data/inbox/live.html"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "allowCreate": [
+      "main:apps/x/inbox",
+      "main:apps/y/inbox",
+      "main:apps/w/data/inbox",
+      "main:apps/w/inbox"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/x/inbox/index.html",
+        "content": "<p>x</p>\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "entry_unknown"
+          }
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/y/inbox/index.html",
+        "content": "<p>y</p>\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "entry_unknown"
+          }
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/w/data/inbox/note.md",
+        "content": "a note\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/w/data/inbox/note.md"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/w/inbox/note.md",
+        "content": "a note\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        }
+      }
+    }
+  ]
+}

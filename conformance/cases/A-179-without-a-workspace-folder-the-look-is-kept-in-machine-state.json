@@ -1,0 +1,37 @@
+{
+  "id": "A-179",
+  "title": "Without a workspace folder the look is kept in machine state",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#6-preferences-and-machine-state"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "other": "basic"
+  },
+  "withoutMain": true,
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "prefs.set",
+      "params": {
+        "patch": {
+          "density": "compact"
+        }
+      }
+    },
+    {
+      "call": "prefs.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "preferences": {
+            "density": "compact"
+          }
+        }
+      }
+    }
+  ]
+}

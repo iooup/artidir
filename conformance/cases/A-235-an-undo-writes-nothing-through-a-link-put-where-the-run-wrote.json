@@ -1,0 +1,103 @@
+{
+  "id": "A-235",
+  "title": "An undo writes nothing through a link put where the run wrote, and says why",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "allowWrite": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "by": "lab",
+    "run": "night-5"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "bind": {
+        "e0": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json",
+        "content": "[1]\n",
+        "baseRevision": "$e0"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/journal/data/entries.json"
+        }
+      }
+    },
+    {
+      "act": {
+        "symlink": {
+          "at": "apps/journal/data/entries.json",
+          "target": "../../../notes/hello.md"
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "run": "night-5"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/journal/data/entries.json",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "detail": "link"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "night-5"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/journal/data/entries.json",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "detail": "link"
+              }
+            }
+          ]
+        },
+        "fileUnchanged": "notes/hello.md"
+      }
+    }
+  ]
+}

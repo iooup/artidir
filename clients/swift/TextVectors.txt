@@ -1,0 +1,132 @@
+# A copy of `base/src/text/vectors.txt` in the core's repository,
+# written by `cargo xtask gen`: edit that file, never this one.
+#
+# The outcomes of the rule that shows text a person reads (spec/cli.md §2):
+# what it keeps and what it writes out, case by case, so that every
+# implementation of the rule, the core's in base/src/text.rs and each
+# window's, is tested against one set, not only one table.
+#
+# A case is one line of five fields, each after a semicolon but the
+# first: its name; its code points in hex, each followed by its fate, `+`
+# kept or `-` written out; what `escaped` makes of its text; what `cleaned`
+# makes of it; and what `kept` makes of it. The text of a case is its code
+# points in order. An output is a list of tokens, each a code point in hex
+# or, in what `escaped` makes, an escape as it is written, starting with a
+# backslash: `\n`, `\r`, `\t`, or `\u{...}` in lowercase hex. An empty
+# output is an empty field. A blank line, and a line that starts with `#`,
+# is no case. An implementation passes when it gives each code point the
+# fate written, makes each output written, and gives every code point of
+# the kept text `+` again.
+
+# A joiner or a non-joiner alone, at an edge, or doubled.
+lone joiner; 200D-; \u{200d};;
+lone non-joiner; 200C-; \u{200c};;
+leading joiner; 200D- 1F469+; \u{200d} 1F469; 1F469; 1F469
+leading non-joiner; 200C- 0628+; \u{200c} 0628; 0628; 0628
+trailing joiner; 1F469+ 200D-; 1F469 \u{200d}; 1F469; 1F469
+trailing non-joiner; 0628+ 200C-; 0628 \u{200c}; 0628; 0628
+second joiner inside an emoji; 1F468+ 200D- 200D- 1F469+; 1F468 \u{200d} \u{200d} 1F469; 1F468 1F469; 1F468 1F469
+second non-joiner between letters that join; 0645+ 06CC+ 200C- 200C- 062E+; 0645 06CC \u{200c} \u{200c} 062E; 0645 06CC 062E; 0645 06CC 062E
+
+# A non-joiner between letters (RFC 5892, CONTEXTJ): after Joining_Type L
+# or D, before R or D, with only T between.
+beh, non-joiner, beh; 0628+ 200C+ 0628+; 0628 200C 0628; 0628 200C 0628; 0628 200C 0628
+beh and fatha, non-joiner, fatha and beh; 0628+ 064E+ 200C+ 064E+ 0628+; 0628 064E 200C 064E 0628; 0628 064E 200C 064E 0628; 0628 064E 200C 064E 0628
+beh, non-joiner, alef; 0628+ 200C+ 0627+; 0628 200C 0627; 0628 200C 0627; 0628 200C 0627
+alef, non-joiner, beh; 0627+ 200C- 0628+; 0627 \u{200c} 0628; 0627 0628; 0627 0628
+beh, non-joiner, right-to-left override, beh; 0628+ 200C- 202E- 0628+; 0628 \u{200c} \u{202e} 0628; 0628 0628; 0628 0628
+Persian mi-khaham; 0645+ 06CC+ 200C+ 062E+ 0648+ 0627+ 0647+ 0645+; 0645 06CC 200C 062E 0648 0627 0647 0645; 0645 06CC 200C 062E 0648 0627 0647 0645; 0645 06CC 200C 062E 0648 0627 0647 0645
+non-joiner before a space; 0647+ 200C- 0020+; 0647 \u{200c} 0020; 0647 0020; 0647 0020
+Latin a, joiner, b; 0061+ 200D- 0062+; 0061 \u{200d} 0062; 0061 0062; 0061 0062
+Latin a, non-joiner, b; 0061+ 200C- 0062+; 0061 \u{200c} 0062; 0061 0062; 0061 0062
+
+# A joiner or a non-joiner between a virama (canonical combining class 9)
+# and a letter (general category L).
+Devanagari ka, virama, joiner, ssa; 0915+ 094D+ 200D+ 0937+; 0915 094D 200D 0937; 0915 094D 200D 0937; 0915 094D 200D 0937
+Devanagari ka, virama, non-joiner, ssa; 0915+ 094D+ 200C+ 0937+; 0915 094D 200C 0937; 0915 094D 200C 0937; 0915 094D 200C 0937
+Devanagari ka, virama, joiner at the end; 0915+ 094D+ 200D-; 0915 094D \u{200d}; 0915 094D; 0915 094D
+Devanagari ka, virama, non-joiner, space; 0915+ 094D+ 200C- 0020+; 0915 094D \u{200c} 0020; 0915 094D 0020; 0915 094D 0020
+Devanagari ka, virama, joiner, vowel sign i; 0915+ 094D+ 200D- 093F+; 0915 094D \u{200d} 093F; 0915 094D 093F; 0915 094D 093F
+Devanagari ka, virama, two joiners, ssa; 0915+ 094D+ 200D- 200D- 0937+; 0915 094D \u{200d} \u{200d} 0937; 0915 094D 0937; 0915 094D 0937
+Devanagari ka, virama, joiner, Hangul filler; 0915+ 094D+ 200D- 3164-; 0915 094D \u{200d} \u{3164}; 0915 094D; 0915 094D
+Devanagari ka, virama, non-joiner, Hangul choseong filler; 0915+ 094D+ 200C- 115F-; 0915 094D \u{200c} \u{115f}; 0915 094D; 0915 094D
+Devanagari ka, virama, non-joiner, Latin a; 0915+ 094D+ 200C+ 0061+; 0915 094D 200C 0061; 0915 094D 200C 0061; 0915 094D 200C 0061
+Devanagari ka, virama, joiner, a Han ideograph; 0915+ 094D+ 200D+ 6F22+; 0915 094D 200D 6F22; 0915 094D 200D 6F22; 0915 094D 200D 6F22
+Thai bo baimai, phinthu, non-joiner, ko kai; 0E1A+ 0E3A+ 200C+ 0E01+; 0E1A 0E3A 200C 0E01; 0E1A 0E3A 200C 0E01; 0E1A 0E3A 200C 0E01
+
+# After a consonant and virama that U+200D makes a letter of, one Unicode
+# later encoded as one character, U+200D is kept wherever it stands.
+Malayalam nna, virama, joiner at the end, chillu nn; 0D23+ 0D4D+ 200D+; 0D23 0D4D 200D; 0D23 0D4D 200D; 0D23 0D4D 200D
+Malayalam na, virama, joiner at the end, chillu n; 0D28+ 0D4D+ 200D+; 0D28 0D4D 200D; 0D28 0D4D 200D; 0D28 0D4D 200D
+Malayalam ra, virama, joiner at the end, chillu rr; 0D30+ 0D4D+ 200D+; 0D30 0D4D 200D; 0D30 0D4D 200D; 0D30 0D4D 200D
+Malayalam la, virama, joiner at the end, chillu l; 0D32+ 0D4D+ 200D+; 0D32 0D4D 200D; 0D32 0D4D 200D; 0D32 0D4D 200D
+Malayalam lla, virama, joiner at the end, chillu ll; 0D33+ 0D4D+ 200D+; 0D33 0D4D 200D; 0D33 0D4D 200D; 0D33 0D4D 200D
+Bengali ta, virama, joiner at the end, khanda ta; 09A4+ 09CD+ 200D+; 09A4 09CD 200D; 09A4 09CD 200D; 09A4 09CD 200D
+Malayalam na, virama, joiner, space; 0D28+ 0D4D+ 200D+ 0020+; 0D28 0D4D 200D 0020; 0D28 0D4D 200D 0020; 0D28 0D4D 200D 0020
+Malayalam ka, virama, joiner at the end, chillu k has no such spelling; 0D15+ 0D4D+ 200D-; 0D15 0D4D \u{200d}; 0D15 0D4D; 0D15 0D4D
+Malayalam kha, virama, joiner at the end, no letter; 0D16+ 0D4D+ 200D-; 0D16 0D4D \u{200d}; 0D16 0D4D; 0D16 0D4D
+Malayalam ra, virama, non-joiner at the end; 0D30+ 0D4D+ 200C-; 0D30 0D4D \u{200c}; 0D30 0D4D; 0D30 0D4D
+Malayalam ra, virama, two joiners; 0D30+ 0D4D+ 200D+ 200D-; 0D30 0D4D 200D \u{200d}; 0D30 0D4D 200D; 0D30 0D4D 200D
+
+# A joiner inside an emoji: a pictograph before, through its U+FE0F or a
+# skin tone, and a pictograph after.
+family; 1F468+ 200D+ 1F469+ 200D+ 1F467+; 1F468 200D 1F469 200D 1F467; 1F468 200D 1F469 200D 1F467; 1F468 200D 1F469 200D 1F467
+woman, medium skin tone, laptop; 1F469+ 1F3FD+ 200D+ 1F4BB+; 1F469 1F3FD 200D 1F4BB; 1F469 1F3FD 200D 1F4BB; 1F469 1F3FD 200D 1F4BB
+rainbow flag; 1F3F3+ FE0F+ 200D+ 1F308+; 1F3F3 FE0F 200D 1F308; 1F3F3 FE0F 200D 1F308; 1F3F3 FE0F 200D 1F308
+rainbow flag without its selector; 1F3F3+ 200D+ 1F308+; 1F3F3 200D 1F308; 1F3F3 200D 1F308; 1F3F3 200D 1F308
+pirate flag; 1F3F4+ 200D+ 2620+ FE0F+; 1F3F4 200D 2620 FE0F; 1F3F4 200D 2620 FE0F; 1F3F4 200D 2620 FE0F
+copyright, joiner, registered; 00A9+ 200D+ 00AE+; 00A9 200D 00AE; 00A9 200D 00AE; 00A9 200D 00AE
+skin tone after a letter; 0061+ 1F3FD+; 0061 1F3FD; 0061 1F3FD; 0061 1F3FD
+joiner after a skin tone after a letter; 0061+ 1F3FD+ 200D- 1F4BB+; 0061 1F3FD \u{200d} 1F4BB; 0061 1F3FD 1F4BB; 0061 1F3FD 1F4BB
+
+# A variation selector right after a character with emoji variation
+# sequences, and nowhere else.
+red heart; 2764+ FE0F+; 2764 FE0F; 2764 FE0F; 2764 FE0F
+red heart, text style; 2764+ FE0E+; 2764 FE0E; 2764 FE0E; 2764 FE0E
+red heart and a second selector; 2764+ FE0F+ FE0F-; 2764 FE0F \u{fe0f}; 2764 FE0F; 2764 FE0F
+Latin a and an emoji selector; 0061+ FE0F-; 0061 \u{fe0f}; 0061; 0061
+man and an emoji selector; 1F468+ FE0F-; 1F468 \u{fe0f}; 1F468; 1F468
+line separator and a selector; 2028- FE0F-; \u{2028} \u{fe0f}; 0020;
+interlinear annotation anchor and a selector; FFF9- FE0E-; \u{fff9} \u{fe0e};;
+
+# After `#`, `*`, or a digit, only U+FE0F, and only in a keycap, before U+20E3.
+keycap number sign; 0023+ FE0F+ 20E3+; 0023 FE0F 20E3; 0023 FE0F 20E3; 0023 FE0F 20E3
+keycap one; 0031+ FE0F+ 20E3+; 0031 FE0F 20E3; 0031 FE0F 20E3; 0031 FE0F 20E3
+keycap asterisk with a text selector, no sequence; 002A+ FE0E- 20E3+; 002A \u{fe0e} 20E3; 002A 20E3; 002A 20E3
+four, text selector, two; 0034+ FE0E- 0032+; 0034 \u{fe0e} 0032; 0034 0032; 0034 0032
+forty-two and an emoji selector; 0034+ 0032+ FE0F-; 0034 0032 \u{fe0f}; 0034 0032; 0034 0032
+number sign and an emoji selector; 0023+ FE0F-; 0023 \u{fe0f}; 0023; 0023
+one, emoji selector, space, keycap mark; 0031+ FE0F- 0020+ 20E3+; 0031 \u{fe0f} 0020 20E3; 0031 0020 20E3; 0031 0020 20E3
+
+# The three flags Unicode recommends keep their tags whole; every other
+# tag is written out.
+England; 1F3F4+ E0067+ E0062+ E0065+ E006E+ E0067+ E007F+; 1F3F4 E0067 E0062 E0065 E006E E0067 E007F; 1F3F4 E0067 E0062 E0065 E006E E0067 E007F; 1F3F4 E0067 E0062 E0065 E006E E0067 E007F
+Scotland; 1F3F4+ E0067+ E0062+ E0073+ E0063+ E0074+ E007F+; 1F3F4 E0067 E0062 E0073 E0063 E0074 E007F; 1F3F4 E0067 E0062 E0073 E0063 E0074 E007F; 1F3F4 E0067 E0062 E0073 E0063 E0074 E007F
+Wales; 1F3F4+ E0067+ E0062+ E0077+ E006C+ E0073+ E007F+; 1F3F4 E0067 E0062 E0077 E006C E0073 E007F; 1F3F4 E0067 E0062 E0077 E006C E0073 E007F; 1F3F4 E0067 E0062 E0077 E006C E0073 E007F
+Texas, a flag Unicode does not recommend; 1F3F4+ E0075- E0073- E0074- E0078- E007F-; 1F3F4 \u{e0075} \u{e0073} \u{e0074} \u{e0078} \u{e007f}; 1F3F4; 1F3F4
+England without its cancel tag; 1F3F4+ E0067- E0062- E0065- E006E- E0067-; 1F3F4 \u{e0067} \u{e0062} \u{e0065} \u{e006e} \u{e0067}; 1F3F4; 1F3F4
+a tag after England's cancel tag; 1F3F4+ E0067+ E0062+ E0065+ E006E+ E0067+ E007F+ E0067-; 1F3F4 E0067 E0062 E0065 E006E E0067 E007F \u{e0067}; 1F3F4 E0067 E0062 E0065 E006E E0067 E007F; 1F3F4 E0067 E0062 E0065 E006E E0067 E007F
+England's tags without the flag; E0067- E0062- E0065- E006E- E0067- E007F-; \u{e0067} \u{e0062} \u{e0065} \u{e006e} \u{e0067} \u{e007f};;
+England after a zero width space; 200B- 1F3F4+ E0067+ E0062+ E0065+ E006E+ E0067+ E007F+; \u{200b} 1F3F4 E0067 E0062 E0065 E006E E0067 E007F; 1F3F4 E0067 E0062 E0065 E006E E0067 E007F; 1F3F4 E0067 E0062 E0065 E006E E0067 E007F
+
+# Every other variation selector is written out.
+ideographic selector after Latin a; 0061+ E0100-; 0061 \u{e0100}; 0061; 0061
+ideographic selector after Han; 6F22+ E0100-; 6F22 \u{e0100}; 6F22; 6F22
+Total with an ideographic selector after each letter; 0054+ E0100- 006F+ E0101- 0074+ E0102- 0061+ E0103- 006C+ E0104-; 0054 \u{e0100} 006F \u{e0101} 0074 \u{e0102} 0061 \u{e0103} 006C \u{e0104}; 0054 006F 0074 0061 006C; 0054 006F 0074 0061 006C
+selector one after Latin a; 0061+ FE00-; 0061 \u{fe00}; 0061; 0061
+Mongolian a and a free variation selector; 1820+ 180B-; 1820 \u{180b}; 1820; 1820
+Mongolian vowel separator; 1820+ 180E- 1820+; 1820 \u{180e} 1820; 1820 1820; 1820 1820
+
+# What moves or hides text is written out wherever it stands.
+right-to-left override; 0061+ 202E- 0062+; 0061 \u{202e} 0062; 0061 0062; 0061 0062
+left-to-right isolate and its end; 0061+ 2066- 0062+ 2069-; 0061 \u{2066} 0062 \u{2069}; 0061 0062; 0061 0062
+zero width space; 0061+ 200B- 0062+; 0061 \u{200b} 0062; 0061 0062; 0061 0062
+soft hyphen; 0061+ 00AD- 0062+; 0061 \u{ad} 0062; 0061 0062; 0061 0062
+escape; 001B- 005B+ 0032+ 004A+; \u{1b} 005B 0032 004A; 005B 0032 004A; 005B 0032 004A
+line feed; 0061+ 000A- 0062+; 0061 \n 0062; 0061 0020 0062; 0061 0062
+delete; 0061+ 007F- 0062+; 0061 \u{7f} 0062; 0061 0062; 0061 0062
+carriage return and tab; 0061+ 000D- 0062+ 0009- 0063+; 0061 \r 0062 \t 0063; 0061 0020 0062 0020 0063; 0061 0062 0063
+line and paragraph separators; 0061+ 2028- 0062+ 2029- 0063+; 0061 \u{2028} 0062 \u{2029} 0063; 0061 0020 0062 0020 0063; 0061 0062 0063
+C1 control sequence introducer; 0061+ 009B- 0033+ 0031+ 006D+; 0061 \u{9b} 0033 0031 006D; 0061 0033 0031 006D; 0061 0033 0031 006D
+interlinear annotation; 0061+ FFF9- 0062+ FFFA- 0063+ FFFB- 0064+; 0061 \u{fff9} 0062 \u{fffa} 0063 \u{fffb} 0064; 0061 0062 0063 0064; 0061 0062 0063 0064
+a backslash, u, and braces as typed; 005C+ 0075+ 007B+ 0032+ 0030+ 0032+ 0065+ 007D+; 005C 0075 007B 0032 0030 0032 0065 007D; 005C 0075 007B 0032 0030 0032 0065 007D; 005C 0075 007B 0032 0030 0032 0065 007D

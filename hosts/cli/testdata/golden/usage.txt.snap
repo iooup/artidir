@@ -1,0 +1,36 @@
+---
+source: hosts/cli/tests/usage.rs
+---
+writes kept, 2026-11-12T00:01:00Z to 2026-11-13T02:00:00Z: 6
+       1  in the window (shell)
+       1  in apps, by the user (guest)
+       4  through artidir put (cli)
+       0  through MCP (mcp)
+       0  from a device the user added (device)
+days of use, by week (a week starts on Monday; an app is in daily use on 4 days or more):
+  week of 2026-11-09: 1 app in daily use
+    4 days  main:apps/track  (daily use)
+    1 day   books:.
+  week of 2026-11-02: no app in daily use
+    1 day   main:apps/lab
+  week of 2026-10-26: nothing used
+  week of 2026-10-19: nothing used
+  week of 2026-10-12: nothing used
+places:
+  books:.
+    used on 1 day, last 2026-11-12
+    no writes kept
+  main:.
+    no day of use recorded
+    1 write, last 2026-11-12T00:05:00Z
+           1  shell  last 2026-11-12T00:05:00Z
+  main:apps/lab
+    used on 1 day, last 2026-11-05
+    4 writes, last 2026-11-12T00:06:00Z
+           2  cli lab-agent  last 2026-11-12T00:02:00Z
+           1  cli (no name)  last 2026-11-12T00:03:00Z
+           1  cli labtnega  last 2026-11-12T00:06:00Z
+  main:apps/track
+    used on 4 days, last 2026-11-12
+    1 write, last 2026-11-12T00:04:00Z
+           1  guest  last 2026-11-12T00:04:00Z

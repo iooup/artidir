@@ -1,0 +1,10 @@
+{
+  "arti": 2,
+  "name": "{{NAME}}",
+  "icon": "inbox",
+  "agent": {
+    "fills": ["{{FILE_REF}}"],
+    "where": "this-mac",
+    "runner": "by hand: sh run/run.sh"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://artidir.com/schemas/outbox.v1.schema.json",
+  "title": "Outbox file (v1)",
+  "description": "One thing the user asks of an app's agents: a .json file directly in the folder the app's manifest names as outbox.folder. Normative prose: spec/format.md §3.5, which also requires that id is the file's name without .json, and that an answer's id is the one its item and digest give. It grants nothing, and artidir carries out none. Unknown properties are the app's own.",
+  "type": "object",
+  "required": [
+    "version",
+    "id",
+    "at",
+    "kind"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "at": {
+      "$ref": "#/$defs/time"
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+      "description": "The app's own word for what is asked; answer is the format's"
+    }
+  },
+  "if": {
+    "required": [
+      "kind"
+    ],
+    "properties": {
+      "kind": {
+        "const": "answer"
+      }
+    }
+  },
+  "then": {
+    "description": "An answer to an item of the waiting file",
+    "required": [
+      "item",
+      "digest"
+    ],
+    "properties": {
+      "item": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "The id of the item it answers"
+      },
+      "digest": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "The item's digest as the page showed it"
+      },
+      "allow": {
+        "type": "boolean"
+      },
+      "choice": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "description": "The ids of the options chosen"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 20000
+      }
+    },
+    "oneOf": [
+      {
+        "required": [
+          "allow"
+        ]
+      },
+      {
+        "required": [
+          "choice"
+        ]
+      },
+      {
+        "required": [
+          "text"
+        ]
+      }
+    ]
+  },
+  "allOf": [
+    {
+      "description": "A file named as an answer is one",
+      "if": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "pattern": "^a-[0-9a-f]{32}$"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "answer"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "description": "An outbox file's name without .json"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "RFC 3339 with an offset"
+    }
+  }
+}

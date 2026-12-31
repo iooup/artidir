@@ -1,0 +1,70 @@
+{
+  "id": "A-202",
+  "title": "The app's own page and the shell answer an app that only a window answers",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\", \"answers\": \"window\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+          "data": {
+            "version": 1,
+            "id": "a-72449e00c33658fb97246f6bf6663dd5",
+            "at": "2026-12-19T10:15:00Z",
+            "kind": "answer",
+            "item": "run-42",
+            "digest": "sha256:9f2c",
+            "allow": true
+          },
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "revisionOf": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-5df2ca62a5052583e7c6bc8a1b1b4b45.json",
+        "content": "{\"version\": 1, \"id\": \"a-5df2ca62a5052583e7c6bc8a1b1b4b45\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:0000\", \"allow\": false}\n"
+      },
+      "expect": {
+        "revisionOf": "apps/desk/data/outbox/a-5df2ca62a5052583e7c6bc8a1b1b4b45.json"
+      }
+    }
+  ]
+}

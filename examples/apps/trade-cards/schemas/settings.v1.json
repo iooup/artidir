@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trade Cards: instruments, setups, mistakes, and the months opened ahead of their trades",
+  "type": "object",
+  "required": ["version", "instruments", "setups", "mistakes"],
+  "properties": {
+    "version": { "const": 1 },
+    "instruments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": ["symbol", "tickSize", "tickValue"],
+        "properties": {
+          "symbol": { "type": "string", "minLength": 1, "maxLength": 12 },
+          "name": { "type": "string", "maxLength": 60 },
+          "tickSize": { "type": "number", "exclusiveMinimum": 0 },
+          "tickValue": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "setups": { "type": "array", "maxItems": 30, "items": { "type": "string", "minLength": 1, "maxLength": 40 } },
+    "mistakes": { "type": "array", "maxItems": 30, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+    "months": {
+      "type": "array",
+      "maxItems": 240,
+      "items": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" }
+    },
+    "example": { "type": "boolean" }
+  }
+}

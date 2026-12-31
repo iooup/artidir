@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<form id="typed" style="position:fixed;left:0;top:0;margin:0">
+  <input name="title" required value="milk" style="position:absolute;left:0;top:70px">
+  <button style="position:absolute;left:0;top:0;width:240px;height:60px">Add</button>
+</form>
+<dialog id="dialog"><form method="dialog"><button value="yes">Yes</button></form></dialog>
+<iframe name="inner" srcdoc="<p>inner"></iframe>
+<iframe name="blank"></iframe>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+const H = "http://127.0.0.1:{{http}}";
+const make = (set, inside) => {
+  const f = document.createElement("form");
+  Object.assign(f, { action: H + "/" + (set.method || "get"), method: "get" }, set);
+  f.innerHTML = '<input name="secret" value="s"><button>Go</button>' + (inside || "");
+  document.body.append(f);
+  return f;
+};
+const typed = document.getElementById("typed");
+let clicked;
+const click = new Promise((resolve) => { clicked = resolve; });
+typed.addEventListener("submit", (e) => {
+  e.preventDefault();
+  clicked(new FormData(typed).get("title") + (e.isTrusted ? "" : " untrusted"));
+});
+(async () => {
+  await settle(100);
+  R("ready", "yes");
+  // The user's press, and the page's own request, reach the page's handler.
+  R("press", await Promise.race([click, settle(5000).then(() => "nothing")]));
+  const asked = make({});
+  let fired = "nothing";
+  asked.addEventListener("submit", (e) => { e.preventDefault(); fired = "submit"; });
+  asked.requestSubmit();
+  await settle(50);
+  R("request-submit", fired);
+  // A field the browser finds wrong holds the submit back.
+  typed.elements.title.value = "";
+  let invalid = "nothing";
+  typed.elements.title.addEventListener("invalid", () => { invalid = "invalid"; });
+  typed.requestSubmit();
+  await settle(50);
+  R("required", invalid);
+  const dialog = document.getElementById("dialog");
+  let closed = "nothing";
+  dialog.addEventListener("close", () => { closed = "closed " + dialog.returnValue; });
+  dialog.showModal();
+  dialog.querySelector("button").click();
+  await settle(100);
+  R("dialog", dialog.open ? "open" : closed);
+  // One no handler stops sends nothing and moves no frame, whatever it names.
+  for (const method of ["get", "post"]) {
+    for (const target of ["", "_self", "_blank", "_top", "_parent", "inner", "blank", "new"]) {
+      make({ method, target }).submit();
+      make({ method, target }).requestSubmit();
+      await settle(20);
+    }
+  }
+  const other = make({ action: "" }, `<button id="other" formaction="${H}/formaction" formmethod="post">Go</button>`);
+  other.querySelector("#other").click();
+  make({ action: "" }).requestSubmit();
+  make({ action: "mailto:a@b.example" }).requestSubmit();
+  await settle(300);
+  // Nor does one in a frame the page nests, which its policy covers.
+  const nested = document.createElement("iframe");
+  nested.srcdoc = `<form action="${H}/nested" method="post"><input name="secret" value="s"></form><script>document.forms[0].submit();<\/script>`;
+  document.body.append(nested);
+  await settle(1000);
+  R("stayed", "yes");
+  done();
+})();
+</script>
+</body></html>

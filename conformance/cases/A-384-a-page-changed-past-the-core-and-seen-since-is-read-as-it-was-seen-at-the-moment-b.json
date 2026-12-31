@@ -1,0 +1,85 @@
+{
+  "id": "A-384",
+  "title": "A page changed past the core and seen since is read as it was seen at the moment, by guest.open and arti_read alike",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/bridge.md#9-a-guest-of-the-past"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/tasks/app.html",
+          "text": "<!doctype html><title>Tasks</title><p>changed past the core</p>"
+        }
+      }
+    },
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "contains": [
+          "changed past the core"
+        ]
+      }
+    },
+    {
+      "call": "guest.open",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "$at"
+      },
+      "expect": {
+        "result": {
+          "past": {}
+        },
+        "never": [
+          "changed past the core"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "app.html"
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "app.html"
+        },
+        "never": [
+          "changed past the core"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "id": "A-219",
+  "title": "An item's id is a key and holds no U+0000, its time is bounded, and an answer holds one value",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/api.md#3-methods",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/app.html",
+        "text": "<p>beta</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Beta\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"run-42\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/gamma/app.html",
+        "text": "<p>gamma</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/gamma/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Gamma\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/gamma/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/alpha/data/waiting.json",
+        "content": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"run-42\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}]}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/items/1/id",
+            "keyword": "uniqueItems"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/waiting.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/alpha/data/waiting.json",
+        "content": "{\"version\": 1, \"items\": [{\"id\": \"run\\u000042\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}]}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/items/0/id",
+            "keyword": "pattern"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/waiting.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/alpha/data/waiting.json",
+        "content": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00.1234567891+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}]}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/items/0/since",
+            "keyword": "pattern"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/waiting.json"
+      }
+    },
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/beta",
+              "items": [],
+              "waiting": {
+                "ref": "main:apps/beta/data/waiting.json",
+                "revision": "sha256:0dd2acd2378a63d7e64c479d4f9462a0c7debc4918bf172848e5426f46afdbeb",
+                "state": "schema_mismatch"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/gamma",
+        "item": "pick-1",
+        "digest": "v3",
+        "allow": true,
+        "choice": "main"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        },
+        "fileAbsent": "apps/gamma/data/outbox"
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/gamma",
+        "item": "pick-1",
+        "digest": "v3",
+        "allow": true,
+        "choice": [
+          "main"
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        },
+        "fileAbsent": "apps/gamma/data/outbox"
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/gamma",
+        "item": "pick-1",
+        "digest": "v3"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        },
+        "fileAbsent": "apps/gamma/data/outbox"
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/gamma",
+        "item": "pick-1",
+        "digest": "v3",
+        "choice": [
+          "main"
+        ]
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/gamma/data/outbox/a-f9a3386d3407698685c332d3704a76ba.json"
+        }
+      }
+    }
+  ]
+}

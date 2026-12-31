@@ -1,0 +1,12 @@
+---
+source: hosts/cli/tests/cli.rs
+---
+conformance/fixtures/basic  folder  manifest absent
+conformance/fixtures/basic/apps/broken  folder  manifest ignored
+  error    manifest_json_invalid
+conformance/fixtures/basic/apps/journal  app  manifest absent
+conformance/fixtures/basic/apps/notes  app  manifest valid
+conformance/fixtures/basic/apps/readonly  app  manifest ignored
+  error    manifest_json_invalid
+conformance/fixtures/basic/apps/tasks  app  manifest valid
+2 errors, 0 warnings, 0 advisories

@@ -1,0 +1,30 @@
+{
+  "arti": 2,
+  "name": "Track Notes",
+  "desc": "A year in notes: a month at a time, a note for each day you wrote, a map of the year, and a review your agent writes from them",
+  "icon": "clock",
+  "accent": "#4652d6",
+  "drawing": [
+    { "d": "M70.5 17.5A47 47 0 0 1 81.6 20.4", "line": 12, "value": 0 },
+    { "d": "M92.9 27A47 47 0 0 1 101 35.1", "line": 12, "value": 1 },
+    { "d": "M107.6 46.4A47 47 0 0 1 110.5 57.5", "line": 12, "value": 2 },
+    { "d": "M110.5 70.5A47 47 0 0 1 107.6 81.6", "line": 12, "value": 3 },
+    { "d": "M101 92.9A47 47 0 0 1 92.9 101", "line": 12, "value": 4 },
+    { "d": "M81.6 107.6A47 47 0 0 1 70.5 110.5", "line": 12, "value": 5 },
+    { "d": "M57.5 110.5A47 47 0 0 1 46.4 107.6", "line": 12, "value": 6 },
+    { "d": "M35.1 101A47 47 0 0 1 27 92.9", "line": 12, "value": 7 },
+    { "d": "M20.4 81.6A47 47 0 0 1 17.5 70.5", "line": 12, "value": 8 },
+    { "d": "M17.5 57.5A47 47 0 0 1 20.4 46.4", "line": 12, "value": 9 },
+    { "d": "M27 35.1A47 47 0 0 1 35.1 27", "line": 12, "value": 10 },
+    { "d": "M46.4 20.4A47 47 0 0 1 57.5 17.5", "light": "amber", "line": 12, "value": 11 },
+    { "d": "M46 53L82 53M46 66L82 66", "line": 7 },
+    { "d": "M46 79L66 79", "light": "dim", "line": 7 }
+  ],
+  "tile": { "file": "tile.json", "shape": "curve" },
+  "tags": ["journal", "notes", "months"],
+  "schemas": {
+    "track.json": "schemas/track.v1.json",
+    "tile.json": "schemas/tile.v1.json",
+    "review.json": "schemas/review.v1.json"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "arti": 2,
+  "name": "Today",
+  "icon": "sun",
+  "folders": {
+    "labs": { "desc": "The labs to show on one page", "suggest": "main:apps" },
+    "photos": { "desc": "Pictures to browse" }
+  }
+}

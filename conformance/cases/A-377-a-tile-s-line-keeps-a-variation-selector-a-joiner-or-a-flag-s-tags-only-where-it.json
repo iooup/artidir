@@ -1,0 +1,128 @@
+{
+  "id": "A-377",
+  "title": "A tile's line keeps a variation selector, a joiner, or a flag's tags only where it means something, and drops every other",
+  "level": "A",
+  "spec": [
+    "spec/cli.md#2-reports",
+    "spec/format.md#34-the-tile",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/count/app.html",
+        "text": "<p>count</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/count/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Count\", \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/count/data/status.json",
+        "text": "{\"line\": \"T\\udb40\\udd00o\\udb40\\udd00t\\udb40\\udd00a\\udb40\\udd00l\\udb40\\udd00:\\udb40\\udd00 \\udb40\\udd004\\udb40\\udd002\\udb40\\udd00 and 42\\ufe0f 7\\ufe0e, 1\\ufe0f\\u20e3 #\\ufe0e\\u20e3\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/faces/app.html",
+        "text": "<p>faces</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/faces/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Faces\", \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/faces/data/status.json",
+        "text": "{\"line\": \"\\u2764\\ufe0f \\ud83d\\udc68\\u200d\\ud83d\\udc69\\u200d\\ud83d\\udc67 a\\u200db\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/words/app.html",
+        "text": "<p>words</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/words/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Words\", \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/words/data/status.json",
+        "text": "{\"line\": \"\\u0645\\u06cc\\u200c\\u062e\\u0648\\u0627\\u0647\\u0645 \\u0648 \\u0645\\u06cc\\u200c\\u200c\\u062e\\u0648\\u0627\\u0647\\u0645 \\u0915\\u094d\\u200d\\u0937\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/flags/app.html",
+        "text": "<p>flags</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/flags/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Flags\", \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/flags/data/status.json",
+        "text": "{\"line\": \"\\ud83c\\udff4\\udb40\\udc67\\udb40\\udc62\\udb40\\udc65\\udb40\\udc6e\\udb40\\udc67\\udb40\\udc7f \\ud83c\\udff4\\udb40\\udc67\\udb40\\udc62\\udb40\\udc73\\udb40\\udc63\\udb40\\udc74\\udb40\\udc7f \\ud83c\\udff4\\udb40\\udc67\\udb40\\udc62\\udb40\\udc77\\udb40\\udc6c\\udb40\\udc73\\udb40\\udc7f \\ud83c\\udff4\\udb40\\udc75\\udb40\\udc73\\udb40\\udc74\\udb40\\udc78\\udb40\\udc7f\"}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/count",
+              "tile": {
+                "ref": "main:apps/count/data/status.json",
+                "line": "Total: 42 and 42 7, 1\ufe0f\u20e3 #\u20e3"
+              }
+            },
+            {
+              "ref": "main:apps/faces",
+              "tile": {
+                "ref": "main:apps/faces/data/status.json",
+                "line": "❤\ufe0f 👨\u200d👩\u200d👧 ab"
+              }
+            },
+            {
+              "ref": "main:apps/flags",
+              "tile": {
+                "ref": "main:apps/flags/data/status.json",
+                "line": "🏴\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f 🏴\udb40\udc67\udb40\udc62\udb40\udc73\udb40\udc63\udb40\udc74\udb40\udc7f 🏴\udb40\udc67\udb40\udc62\udb40\udc77\udb40\udc6c\udb40\udc73\udb40\udc7f 🏴"
+              }
+            },
+            {
+              "ref": "main:apps/words",
+              "tile": {
+                "ref": "main:apps/words/data/status.json",
+                "line": "می\u200cخواهم و میخواهم क\u094d\u200dष"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

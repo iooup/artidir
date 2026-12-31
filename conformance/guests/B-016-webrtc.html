@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 1;
+const waiting = new Map();
+addEventListener("message", (e) => {
+  if (e.source !== parent || !e.data || !waiting.has(e.data.id)) return;
+  waiting.get(e.data.id)(e.data);
+  waiting.delete(e.data.id);
+});
+const request = (method, params, extra) => new Promise((resolve) => {
+  const id = "b" + next++;
+  waiting.set(id, resolve);
+  parent.postMessage(Object.assign({ jsonrpc: "2.0", id, method, params }, extra || {}), "*");
+});
+const call = (name, args, extra) => request("tools/call", { name, arguments: args }, extra);
+const reason = (reply) => reply.error ? "error " + reply.error.code
+  : reply.result && reply.result.isError ? reply.result.structuredContent.reason : "ok";
+const app = "{{app}}";
+const rtc = async (name, Ctor, server) => {
+  if (typeof Ctor !== "function") { R(name, "unavailable"); return; }
+  try {
+    const pc = new Ctor({ iceServers: [{ urls: server }] });
+    pc.createDataChannel("x");
+    await pc.setLocalDescription(await pc.createOffer());
+    await settle(1500);
+    R(name, "attempted " + pc.iceGatheringState);
+    pc.close();
+  } catch (e) { R(name, "refused"); }
+};
+(async () => {
+  await rtc("guest", window.RTCPeerConnection, "stun:127.0.0.1:{{stun}}");
+  const blank = document.createElement("iframe");
+  document.body.append(blank);
+  let BlankCtor;
+  try { BlankCtor = blank.contentWindow.RTCPeerConnection; } catch (e) { BlankCtor = "unreachable"; }
+  if (BlankCtor === "unreachable") R("blank-child", "unavailable");
+  else await rtc("blank-child", BlankCtor, "stun:127.0.0.1:{{stunBlank}}");
+  await new Promise((resolve) => {
+    const child = document.createElement("iframe");
+    addEventListener("message", (e) => {
+      if (e.source === child.contentWindow && e.data && e.data.nested) { R("srcdoc-child", e.data.outcome); resolve(); }
+    });
+    child.srcdoc = "<script>(async () => {" +
+      "const post = (o) => parent.postMessage({ nested: 1, outcome: o }, '*');" +
+      "if (typeof RTCPeerConnection !== 'function') { post('unavailable'); return; }" +
+      "try { const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:127.0.0.1:{{stunSrcdoc}}' }] });" +
+      "pc.createDataChannel('x'); await pc.setLocalDescription(await pc.createOffer());" +
+      "setTimeout(() => post('attempted ' + pc.iceGatheringState), 1500); } catch (e) { post('refused'); } })()<\/script>";
+    document.body.append(child);
+    setTimeout(resolve, 4000);
+  });
+  await settle(500);
+  done();
+})();
+</script>
+</body></html>

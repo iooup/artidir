@@ -1,0 +1,22 @@
+[package]
+name = "artidir-fs"
+description = "artidir's secure roots: opening, listing, walking, reading, and the writes they hold, never through a link that leaves a folder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# The counters and the kqueue the core's tests read across this crate's
+# boundary. Only the core's dev-dependency turns it on, so no program is
+# built with it.
+testing = []
+
+[dependencies]
+artidir-base.workspace = true
+cap-std = "4.0.3"
+rustix = { workspace = true, features = ["event", "fs", "process"] }

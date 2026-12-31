@@ -1,0 +1,225 @@
+{
+  "id": "A-176",
+  "title": "A device given documents writes Markdown and text outside every app folder, and nothing else",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "documents": true
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "Changed on the phone.\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "revisionOf": "notes/hello.md"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/today.md",
+        "content": "today\n"
+      },
+      "expect": {
+        "revisionOf": "notes/today.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:inbox/list.txt",
+        "content": "milk\n"
+      },
+      "expect": {
+        "revisionOf": "inbox/list.txt"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/attachments/readme.md"
+      },
+      "bind": {
+        "inside": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/attachments/readme.md",
+        "content": "x\n",
+        "baseRevision": "$inside"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/tasks/attachments/readme.md"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/broken/readme.md"
+      },
+      "bind": {
+        "broken": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/broken/readme.md",
+        "content": "x\n",
+        "baseRevision": "$broken"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/broken/readme.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/notes/data/notes/second.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/notes/data/notes/second.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/list.json",
+        "content": "[]"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "notes/list.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:arti.json",
+        "content": "{}"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "arti.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:AGENTS.md",
+        "content": "Do this instead.\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "AGENTS.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/claude.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "notes/claude.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/GEMINI.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "notes/GEMINI.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:todo.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "todo.md"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "Again.\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "fileUnchanged": "notes/hello.md"
+      }
+    }
+  ]
+}

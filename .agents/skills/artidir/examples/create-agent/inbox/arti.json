@@ -1,0 +1,16 @@
+{
+  "arti": 2,
+  "name": "Inbox",
+  "desc": "Drop anything here; your agent sends each item to the app it belongs to, or asks you",
+  "icon": "archive",
+  "accent": "#6a4fc2",
+  "inbox": {
+    "folder": "inbox",
+    "ext": "txt",
+    "desc": "Anything to deal with later; your agent sends it where it belongs"
+  },
+  "schemas": {
+    "routes.json": "schemas/routes.v1.json",
+    "routed/*.json": "schemas/routed.v1.json"
+  }
+}

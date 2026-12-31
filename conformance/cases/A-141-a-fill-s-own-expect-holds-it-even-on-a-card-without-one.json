@@ -1,0 +1,63 @@
+{
+  "id": "A-141",
+  "title": "A fill's own expect holds it, even on a card without one",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#31-agent-cards"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/weekly/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Weekly\", \"agent\": {\"fills\": [\"main:apps/journal/data\", {\"ref\": \"main:notes/hello.md\", \"expect\": \"P1W\"}]}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/data/today.md",
+        "text": "written now\n"
+      }
+    },
+    {
+      "touch": {
+        "rel": "notes/hello.md",
+        "modified": "2020-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/weekly",
+              "state": "late",
+              "fills": [
+                {
+                  "ref": "main:apps/journal/data",
+                  "file": "main:apps/journal/data/today.md"
+                },
+                {
+                  "ref": "main:notes/hello.md",
+                  "expect": "P1W",
+                  "late": true
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "on_request"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,548 @@
+{
+  "id": "A-454",
+  "title": "A text that is empty, holds a control character, or hides what it says is invalid_params at /text, and the marks real text needs pass word for word",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words.\\nOne a line.\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<p>plain</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Plain\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/app.html",
+        "text": "<p>lost</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Lost\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"json\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": ""
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "a\u0000b"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "\u001b[31mred"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "a"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "ab"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "pay \u202egnp.exe"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "a\u202db"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "hello\udb40\udc72\udb40\udc75\udb40\udc6e\udb40\udc20\udb40\udc72\udb40\udc6d\udb40\udc20\udb40\udc2d\udb40\udc72\udb40\udc66"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "a\udb40\udc01b"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc7f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "😀\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc69\udb40\udc67\udb40\udc6e\udb40\udc6f\udb40\udc72\udb40\udc65\udb40\udc20\udb40\udc61\udb40\udc6c\udb40\udc6c\udb40\udc7f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc69\udb40\udc67\udb40\udc6e\udb40\udc6f\udb40\udc72\udb40\udc65\udb40\udc7f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc61\udb40\udc6c\udb40\udc6c\udb40\udc7f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc75\udb40\udc73\udb40\udc63\udb40\udc61\udb40\udc7f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc47\udb40\udc42\udb40\udc45\udb40\udc4e\udb40\udc47\udb40\udc7f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc78\udb40\udc7f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "a\ufe0f\ufe0f"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "a\ufe00\udb40\udd00"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "line\rover"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "a\r\r\nb"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "ends\r"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/text"
+          }
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "\tindented\r\nline\n"
+      },
+      "expect": {
+        "contains": [
+          ".txt"
+        ]
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "می\u200cخواهم \u2068artidir\u2069 را\u200f.\r\n"
+      },
+      "bind": {
+        "passed0": "result.ref"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "$passed0"
+      },
+      "expect": {
+        "result": {
+          "content": "می\u200cخواهم \u2068artidir\u2069 را\u200f.\r\n"
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "\u2066abc\u2069 \u202bعربي\u202c \u061c١٢"
+      },
+      "bind": {
+        "passed1": "result.ref"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "$passed1"
+      },
+      "expect": {
+        "result": {
+          "content": "\u2066abc\u2069 \u202bعربي\u202c \u061c١٢"
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "👨\u200d👩\u200d👧 ❤\ufe0f"
+      },
+      "bind": {
+        "passed2": "result.ref"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "$passed2"
+      },
+      "expect": {
+        "result": {
+          "content": "👨\u200d👩\u200d👧 ❤\ufe0f"
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f"
+      },
+      "bind": {
+        "passed3": "result.ref"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "$passed3"
+      },
+      "expect": {
+        "result": {
+          "content": "🏴\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f"
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "🏴\udb40\udc67\udb40\udc62\udb40\udc73\udb40\udc63\udb40\udc74\udb40\udc7f🏴\udb40\udc67\udb40\udc62\udb40\udc77\udb40\udc6c\udb40\udc73\udb40\udc7f"
+      },
+      "bind": {
+        "passed4": "result.ref"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "$passed4"
+      },
+      "expect": {
+        "result": {
+          "content": "🏴\udb40\udc67\udb40\udc62\udb40\udc73\udb40\udc63\udb40\udc74\udb40\udc7f🏴\udb40\udc67\udb40\udc62\udb40\udc77\udb40\udc6c\udb40\udc73\udb40\udc7f"
+        }
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "葛\udb40\udd00城"
+      },
+      "bind": {
+        "passed5": "result.ref"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "$passed5"
+      },
+      "expect": {
+        "result": {
+          "content": "葛\udb40\udd00城"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "id": "C-018",
+  "title": "A write replayed after it succeeded is refused and changes nothing, except a new app",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#31-annotations",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ],
+    "allowCode": [
+      "main:apps/tasks"
+    ],
+    "allowCreate": [
+      "main:inbox"
+    ],
+    "createApps": true
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "next",
+              "title": "Next"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "next",
+              "title": "Next"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/today.md",
+        "text": "# Today\n",
+        "baseRevision": null
+      },
+      "bind": {
+        "today": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/today.md",
+        "text": "# Today\n",
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "exists"
+        },
+        "fileUnchanged": "apps/tasks/data/today.md"
+      }
+    },
+    {
+      "tool": "arti_delete",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/today.md",
+        "baseRevision": "$today"
+      },
+      "expect": {
+        "fileAbsent": "apps/tasks/data/today.md"
+      }
+    },
+    {
+      "tool": "arti_delete",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/today.md",
+        "baseRevision": "$today"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found"
+        },
+        "fileAbsent": "apps/tasks/data/today.md"
+      }
+    },
+    {
+      "tool": "arti_create",
+      "arguments": {
+        "ref": "main:inbox/note.md",
+        "text": "first\n"
+      }
+    },
+    {
+      "tool": "arti_create",
+      "arguments": {
+        "ref": "main:inbox/note.md",
+        "text": "first\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "exists"
+        },
+        "fileUnchanged": "inbox/note.md"
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:apps/tasks/app.html"
+      },
+      "bind": {
+        "entry": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_update_app",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "text": "<!doctype html><p>Tasks</p>",
+        "baseRevision": "$entry"
+      }
+    },
+    {
+      "tool": "arti_update_app",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "text": "<!doctype html><p>Tasks</p>",
+        "baseRevision": "$entry"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "fileUnchanged": "apps/tasks/app.html"
+      }
+    },
+    {
+      "tool": "arti_create_app",
+      "arguments": {
+        "name": "Habits",
+        "template": "tracker"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/habits"
+        }
+      }
+    },
+    {
+      "tool": "arti_create_app",
+      "arguments": {
+        "name": "Habits",
+        "template": "tracker"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/habits-2"
+        }
+      }
+    }
+  ]
+}

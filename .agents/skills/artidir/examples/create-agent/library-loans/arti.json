@@ -1,0 +1,12 @@
+{
+  "arti": 2,
+  "name": "Library loans",
+  "icon": "book",
+  "agent": {
+    "fills": ["main:apps/reading/data/board.json"],
+    "expect": "P7D",
+    "where": "this-mac",
+    "runner": "launchd script",
+    "uses": ["Library website"]
+  }
+}

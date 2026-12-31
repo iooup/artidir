@@ -1,0 +1,3 @@
+{
+  "A-178": "a core with no source: given no --source, artidir core takes its sources from machine state and makes the user's default workspace folder main, so the helper is not started for it; the core in-process runs it"
+}

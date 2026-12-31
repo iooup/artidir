@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What the owner asks of the screens: read by the agent at each run, written by the app alone",
+  "type": "object",
+  "required": ["version", "screens"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "screens": {
+      "description": "By the screen's file name in data/screens/. A screen with no entry is the agent's own: its topic's notes, every part, designed again when they change.",
+      "type": "object",
+      "maxProperties": 300,
+      "propertyNames": { "pattern": "^[^./\\\\][^/\\\\]*\\.html$", "maxLength": 120 },
+      "additionalProperties": { "$ref": "#/$defs/screen" }
+    }
+  },
+  "$defs": {
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "dependentRequired": { "created": ["vault", "question", "from", "changed"] },
+      "properties": {
+        "created": { "description": "Only on a screen the owner asked for: when.", "type": "string", "minLength": 1, "maxLength": 40 },
+        "vault": { "description": "The vault it shows in.", "type": "string", "minLength": 1, "maxLength": 255 },
+        "question": { "description": "What the screen answers, and the title of one the owner asked for.", "type": "string", "minLength": 1, "maxLength": 200 },
+        "ask": { "description": "What else the owner asks of its design.", "type": "string", "minLength": 1, "maxLength": 2000 },
+        "from": {
+          "description": "The notes it is made from, in place of its topic's: a folder and all below it (a vault's name is the whole vault), or notes by name. Each begins with its vault's name.",
+          "oneOf": [
+            { "type": "object", "required": ["folder"], "additionalProperties": false, "properties": { "folder": { "type": "string", "minLength": 1, "maxLength": 1024 } } },
+            { "type": "object", "required": ["notes"], "additionalProperties": false, "properties": { "notes": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "string", "minLength": 1, "maxLength": 1024 } } } }
+          ]
+        },
+        "parts": {
+          "description": "The parts of its board that do not show, each false. Without `design` the agent designs nothing for it.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "design": { "const": false }, "tasks": { "const": false }, "quotes": { "const": false }, "notes": { "const": false } }
+        },
+        "update": { "description": "When the agent designs it again: when its notes change (none here), at most once a week, or never.", "enum": ["week", "never"] },
+        "changed": { "description": "When its question, `ask`, or `from` last changed: the agent then designs it again.", "type": "string", "minLength": 1, "maxLength": 40 }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "C-073",
+  "title": "Over MCP no tool sends a request with a key, whatever key the user bound to the app",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<!doctype html><p>w</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "apps": [
+      "main:apps/w"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "list": "tools",
+      "expect": {
+        "include": [
+          {
+            "name": "app_main_w"
+          }
+        ],
+        "exclude": [
+          "arti_send"
+        ],
+        "never": [
+          "arti_send",
+          "work-key"
+        ]
+      }
+    }
+  ]
+}

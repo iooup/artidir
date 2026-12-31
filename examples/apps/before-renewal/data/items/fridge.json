@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "fridge",
+  "kind": "warranty",
+  "name": "Fridge warranty",
+  "party": "The appliance shop",
+  "renews": false,
+  "ends": "2026-12-10",
+  "noticeDays": 0,
+  "ifNot": "Repairs to the compressor and parts are yours to pay",
+  "quote": "The warranty on the compressor and parts ends on December 10, 2026.",
+  "file": "data/documents/fridge.md",
+  "found": "2026-12-20"
+}

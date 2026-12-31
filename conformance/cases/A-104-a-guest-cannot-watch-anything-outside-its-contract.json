@@ -1,0 +1,25 @@
+{
+  "id": "A-104",
+  "title": "A guest cannot watch anything outside its contract",
+  "level": "A",
+  "spec": ["spec/capabilities.md#4-app-contracts", "spec/events.md#1-what-is-watched"],
+  "fixture": "basic",
+  "principal": { "kind": "guest", "app": "apps/tasks" },
+  "steps": [
+    {
+      "call": "watch.subscribe",
+      "params": { "refs": ["main:notes/hello.md"] },
+      "expect": { "error": { "reason": "forbidden" } }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": { "dir": "main:apps" },
+      "expect": { "error": { "reason": "forbidden" } }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": { "dir": "main:apps/tasks/data" },
+      "expect": { "result": { "generation": 0 } }
+    }
+  ]
+}

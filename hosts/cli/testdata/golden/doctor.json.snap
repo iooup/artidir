@@ -1,0 +1,126 @@
+---
+source: hosts/cli/tests/doctor.rs
+---
+{
+  "reportVersion": 1,
+  "tool": {
+    "name": "artidir",
+    "version": "VERSION"
+  },
+  "state": {
+    "present": true,
+    "temporary": [
+      {
+        "folder": ".",
+        "name": ".artidir-tmp-0000000000000011",
+        "kind": "file",
+        "bytes": 3,
+        "modified": "2026-01-02T03:04:05Z"
+      }
+    ],
+    "truncated": false
+  },
+  "workspaceChosen": true,
+  "sources": [
+    {
+      "id": "main",
+      "kind": "main",
+      "available": true,
+      "temporary": [
+        {
+          "folder": ".artidir",
+          "name": ".artidir-tmp-00000000000000cc",
+          "kind": "file",
+          "bytes": 5,
+          "modified": "2026-01-02T03:04:05Z"
+        },
+        {
+          "folder": "apps",
+          "name": ".artidir-tmp-00000000000000bb",
+          "kind": "folder",
+          "bytes": 24,
+          "modified": "2026-01-02T03:04:05Z"
+        },
+        {
+          "folder": "apps/w/data",
+          "name": ".artidir-tmp-00000000000000aa",
+          "kind": "file",
+          "bytes": 12,
+          "modified": "2026-01-02T03:04:05Z"
+        }
+      ],
+      "truncated": false,
+      "entryLinks": [
+        "apps/linked"
+      ]
+    },
+    {
+      "id": "books",
+      "kind": "mounted",
+      "available": true,
+      "temporary": [],
+      "truncated": false,
+      "entryLinks": [
+        "."
+      ]
+    },
+    {
+      "id": "gone",
+      "kind": "mounted",
+      "available": false
+    }
+  ],
+  "watch": "[this machine's watcher]",
+  "skills": [
+    {
+      "place": "agents",
+      "state": "stale"
+    },
+    {
+      "place": "claude",
+      "state": "unmanaged"
+    }
+  ],
+  "issues": [
+    {
+      "code": "temporary_left",
+      "severity": "advisory",
+      "at": "/state/temporary"
+    },
+    {
+      "code": "temporary_left",
+      "severity": "advisory",
+      "at": "/sources/0/temporary"
+    },
+    {
+      "code": "entry_link",
+      "severity": "warning",
+      "at": "/sources/0/entryLinks"
+    },
+    {
+      "code": "entry_link",
+      "severity": "warning",
+      "at": "/sources/1/entryLinks"
+    },
+    {
+      "code": "source_unavailable",
+      "severity": "warning",
+      "at": "/sources/2"
+    },
+    {
+      "code": "skill_stale",
+      "severity": "warning",
+      "at": "/skills/0"
+    },
+    {
+      "code": "skill_unmanaged",
+      "severity": "advisory",
+      "at": "/skills/1"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 4,
+    "advisories": 3
+  }
+}

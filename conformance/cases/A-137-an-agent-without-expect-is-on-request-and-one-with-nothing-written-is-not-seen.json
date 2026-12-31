@@ -1,0 +1,64 @@
+{
+  "id": "A-137",
+  "title": "An agent without expect works on request, and one whose fills hold nothing is not seen",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#31-agent-cards"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/helper/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Helper\", \"agent\": {\"fills\": [\"main:notes/hello.md\"], \"uses\": [\"GitHub\"]}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/waiting/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Waiting\", \"agent\": {\"fills\": [\"main:apps/journal/data/brief.json\", \"main:apps/nowhere\"], \"expect\": \"P1D\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/helper",
+              "state": "on_request",
+              "uses": [
+                "GitHub"
+              ]
+            },
+            {
+              "ref": "main:agents/waiting",
+              "state": "not_seen",
+              "fills": [
+                {
+                  "ref": "main:apps/journal/data/brief.json",
+                  "readable": true,
+                  "app": "main:apps/journal"
+                },
+                {
+                  "ref": "main:apps/nowhere",
+                  "readable": true
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "\"file\":\"main:apps/journal/data/brief.json\""
+        ]
+      }
+    }
+  ]
+}

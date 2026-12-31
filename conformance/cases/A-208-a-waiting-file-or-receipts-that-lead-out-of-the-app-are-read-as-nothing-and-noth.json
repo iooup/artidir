@@ -1,0 +1,133 @@
+{
+  "id": "A-208",
+  "title": "A waiting file or receipts that lead out of the app are read as nothing, and nothing of what they reach is given",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#3-secure-resolution"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "notes/secret.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"SECRET-TITLE\", \"kind\": \"allow\"}]}\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/alpha/data/waiting.json",
+        "target": "../../../notes/secret.json"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/app.html",
+        "text": "<p>beta</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Beta\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "notes/receipts.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"status\": \"done\", \"at\": \"2026-12-19T10:20:00+03:00\"}]}\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/beta/data/receipts.json",
+        "target": "../../../notes/receipts.json"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "items": [],
+              "waiting": {
+                "ref": "main:apps/alpha/data/waiting.json",
+                "state": "unreadable"
+              }
+            },
+            {
+              "app": "main:apps/beta",
+              "items": [
+                {
+                  "id": "run-42"
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "SECRET-TITLE",
+          "sha256:9089a8bf1fff5e2bb3523640488f41e3f3a592615f62b145f46809dcc4ccfe9f",
+          "a-72449e00c33658fb97246f6bf6663dd5"
+        ]
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/alpha",
+        "item": "run-42",
+        "digest": "sha256:9f2c",
+        "allow": true
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "ref": "main:apps/alpha/data/waiting.json"
+          }
+        },
+        "never": [
+          "SECRET-TITLE"
+        ]
+      }
+    },
+    {
+      "call": "waiting.prune",
+      "params": {
+        "app": "main:apps/beta"
+      },
+      "expect": {
+        "result": {
+          "removed": 0
+        }
+      }
+    }
+  ]
+}

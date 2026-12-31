@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أوامر artidir وحدوده</title>
+<meta name="description" content="كل أمر في artidir، والفعل نفسه من النافذة ومن خادم MCP، وتشغيل الوكلاء، ومفاتيح API، وأسباب الأخطاء، والحدود.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-tools">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html" aria-current="page">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#cli">أوامر artidir</a><a href="#hosts">الفعل نفسه في النافذة والأمر والمحادثة</a><a href="#run">برنامج artidir-run</a><a href="#keys">برنامج artidir-keys</a><a href="#errors">أسباب الأخطاء</a><a href="#limits">الحدود</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>سطر الأوامر والحدود</h1>
+  <p class="lead">كل أمر وما يفعله، ومعنى كل خطأ، والحدود. أدوات المحادثة في <a href="mcp.html">خادم MCP</a>، ودوال الصفحة وحقول <code>arti.json</code> في <a href="client.html">صفحتها</a>. وإن اختلفت هذه الصفحة عن <a href="../../spec/README.md">المواصفة</a>، فالمواصفة هي الصحيحة.</p>
+</header>
+<section id="cli">
+  <h2>أوامر <code>artidir</code></h2>
+  <p>يعمل الأمر <code>artidir</code> بلا إنترنت، وبلا أن تكون النافذة مفتوحة. وأوامر كثيرة تقبل <code>--json</code>، فتطبع تقريرًا يقرؤه برنامج، بلا مسارات كاملة من جهازك. والتفاصيل في <a href="../../spec/cli.md">مواصفة الأوامر</a>. وما تراه هنا من مخرجات حقيقي، من مساحة عمل مؤقتة.</p>
+  <h3 id="apps">التطبيقات</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الأمر، وما يفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>artidir contract [&lt;section&gt;…]</code><br>يطبع ما يحتاجه كل تطبيق، وأسماء بقية الأقسام. يقرؤه الوكيل أولًا. ومع اسم قسم، مثل <code>folders</code> أو <code>limits</code>، يطبع ذلك القسم وحده، و<code>--all</code> يطبع العقد كله. وتجده هنا: <a href="../../hosts/cli/testdata/golden/contract.md.snap">العقد كاملًا</a></td></tr>
+      <tr><td><code>artidir scaffold &lt;template&gt; &lt;dest&gt;</code><br>ينشئ تطبيقًا من قالب، في مكان ليس فيه شيء. لا يكتب فوق شيء أبدًا. <code>--name</code> اسم التطبيق، و<code>--dry-run</code> يريك ما سيكتبه ولا يكتبه</td></tr>
+      <tr><td><code>artidir adopt &lt;page&gt; &lt;dest&gt;</code><br>يجعل صفحة HTML تطبيقًا في مجلد جديد. تُنسخ كما هي إلى <code>app.html</code>، ويبقى الأصل مكانه. وما تحفظه في <code>localStorage</code> يصير ملفات في <code>data/storage/</code>، ملفًا لكل اسم تحفظ به</td></tr>
+      <tr><td><code>artidir check &lt;dir or ref&gt;… [--strict]</code><br>يفحص ملف <code>arti.json</code> وبيانات كل تطبيق وقواعد ملفاته، وينبّهك إلى شيفرة لن تعمل في الإطار المعزول. ومع <code>--strict</code> يخرج بالرمز 1 عند أي خطأ</td></tr>
+      <tr><td><code>artidir open &lt;file or ref&gt;</code><br>يطلب من النافذة أن تفتح ملفًا أو تطبيقًا، ثم يعود. لا يعطي إذنًا</td></tr>
+      <tr><td><code>artidir logs &lt;app&gt; [--since &lt;time&gt;]</code><br>يطبع الأخطاء التي سجّلها التطبيق. <code>--since</code> وقت، أو مدة مضت مثل <code>PT5M</code>. و<code>--limit N</code> أقصى عدد</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">ما يقرؤه الوكيل أولًا</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir contract | head -12
+&lt;!-- artidir contract: API 1, format 2, bridge 2 --&gt;
+
+# Writing an artidir app
+
+An app is a folder that contains `app.html`. It needs no manifest, no build
+step, and no copy of a client library: the host injects `window.artidir`.
+
+Start from a template — `artidir scaffold &lt;template&gt; &lt;folder&gt;`, or
+`arti_create_app` with `template` in a chat — rather than from nothing: each
+is a working app with its data in `data/`, a schema for each JSON file, and
+a `README.md` that says what each data file holds. They are listed under
+Templates below. The first section of an app's `README.md` is its brief,</code></pre></figure>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">أنشئ من قالب</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir scaffold tracker apps/habits --name Habits
+created apps/habits/ from tracker:
+  README.md  1140 bytes
+  app.html  11734 bytes
+  arti.json  286 bytes
+  data/habits.json  35 bytes
+  schemas/day.v1.json  393 bytes
+  schemas/habits.v1.json  514 bytes
+$ artidir scaffold tracker apps/habits
+artidir scaffold: apps/habits: it exists already; nothing was written</code></pre></figure>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">افحص تطبيقًا</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir check apps/habits --strict
+apps/habits  app  manifest valid
+0 errors, 0 warnings, 0 advisories
+$ artidir check apps/weather
+apps/weather  app  manifest valid
+  warning  uses_web_storage
+  warning  uses_modal_dialog
+  warning  network_not_declared
+0 errors, 3 warnings, 0 advisories</code></pre></figure>
+  <h3 id="data">البيانات</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الأمر، وما يفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>artidir get &lt;file or ref&gt; [--json]</code><br>يطبع محتوى ملف. ومع <code>--json</code> يطبع معه بصمة المحتوى، <code>revision</code></td></tr>
+      <tr><td><code>artidir put &lt;file or ref&gt; --base &lt;rev&gt;</code><br><code>artidir put &lt;file or ref&gt; --create</code><br>يكتب ملفًا في <code>data/</code>، ويمر بما يمر به حفظ التطبيق: بصمة المحتوى، وقاعدة الملف، والسجل. و<code>&lt;rev&gt;</code> هي البصمة التي قرأتها. يأخذ المحتوى من stdin، أو من <code>--from &lt;path&gt;</code>. و<code>--by</code> اسم الكاتب في السجل، ولا يعطيه إذنًا.<br>ومع <code>--propose --as &lt;name&gt;</code> يقترح التغيير ولا يكتبه، فينتظر قبولك في صفحة <span dir="ltr">Waiting</span>. والاسم لوكيل أعطيته أذونات في <span dir="ltr">Settings › Agents</span></td></tr>
+      <tr><td><code>artidir delete &lt;file or ref&gt; --base &lt;rev&gt;</code><br>يحذف ملفًا في <code>data/</code>، إن لم يتغيّر منذ قرأته. ويبقى المحذوف في السجل. لا يحذف صفحة التطبيق، ولا الملف الذي يكتب فيه <code>take</code> و<code>settle</code>. ويستعمله الوكيل ليحذف ما أخذه من <code>inbox</code></td></tr>
+    </tbody>
+  </table></div>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">اقرأ بصمة المحتوى، ثم اكتب بها</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir get main:apps/habits/data/habits.json --json
+{
+  "content": "{\n  \"version\": 1,\n  \"habits\": []\n}\n",
+  "encoding": "utf8",
+  "ref": "main:apps/habits/data/habits.json",
+  "reportVersion": 1,
+  "revision": "sha256:aa58ad1a3bd5d984fdc7b7446a26943e2332611ded9276860ad7f7daa812d5e9"
+}
+$ printf '{"version":1,"habits":[{"id":"walk","name":"Walk 20 minutes"}]}\n' | artidir put main:apps/habits/data/habits.json --base sha256:aa58ad1a3bd5d984fdc7b7446a26943e2332611ded9276860ad7f7daa812d5e9
+sha256:a07f2a1f5c7cc815cd3e55e12cd6f5bba0acb98f97a559858c6cacf2c31f3875</code></pre></figure>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">بصمة محتوى قديمة لا تُقبل</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code># the same base again: the file has moved on
+$ printf '{"version":1,"habits":[]}\n' | artidir put main:apps/habits/data/habits.json --base sha256:aa58ad1a3bd5d984fdc7b7446a26943e2332611ded9276860ad7f7daa812d5e9
+artidir put: conflict (current={"content":"{\"version\":1,\"habits\":[{\"id\":\"walk\",\"name\":\"Walk 20 minutes\"}]}\n","revision":"sha256:a07f2a1f5c7cc815cd3e55e12cd6f5bba0acb98f97a559858c6cacf2c31f3875"})
+hint: The file changed after that revision. Apply the change to the file as it is now (current, or artidir get --json), then put again with --base set to current.revision.</code></pre></figure>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">أنشئ ملفًا، ولا تكتب فوق ملف</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ printf '{"version":1,"date":"2026-11-30","done":["walk"]}\n' | artidir put main:apps/habits/data/log/2026-11-30.json --create
+sha256:a9a71728646ba164829ae89ab55fe7c42abd99b7e13dc7b54a0f0aa9095c7ca8
+$ printf '{"version":1,"date":"2026-11-30","done":["walk"]}\n' | artidir put main:apps/habits/data/log/2026-11-30.json --create
+artidir put: exists (ref="main:apps/habits/data/log/2026-11-30.json")
+hint: The file exists. Read its revision with artidir get --json, then replace it with --base.</code></pre></figure>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">ما يخالف قاعدة الملف، أو ليس JSON، أو خارج data</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ printf '{"version":1,"date":"yesterday","done":"walk"}\n' | artidir put main:apps/habits/data/log/2026-11-29.json --create
+artidir put: schema_violation (keyword="pattern", pointer="/date")
+$ printf '{"version":1,' | artidir put main:apps/habits/data/log/2026-11-28.json --create
+artidir put: invalid_json (offset=12)
+$ printf 'x' | artidir put main:apps/habits/app.html --create
+artidir put: forbidden (detail="not_granted", op="create", ref="main:apps/habits/app.html")
+hint: artidir put writes only a file inside an app's data/ folder, never its entry.</code></pre></figure>
+  <h3 id="agents">الوكلاء</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الأمر، وما يفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>artidir take &lt;app&gt; [--kind &lt;kind&gt;] [--max-age &lt;duration&gt;]</code><br>لبرنامج تشغّله أنت لينفّذ طلبات تطبيق. يأخذ أقدم طلب ينتظر، ويسجّل أنه بدأ (<code>pending</code>)، ويطبعه. لا يأخذ طلبًا مرتين، ولا ينفّذ شيئًا بنفسه. وما يطبعه بيانات لا أوامر.<br>وإن لم ينتظر طلب، خرج بالرمز 1 و<code>not_found</code></td></tr>
+      <tr><td><code>artidir settle &lt;app&gt; &lt;id&gt; &lt;status&gt; [--note &lt;text&gt;]</code><br>يكتب نتيجة طلب أخذه <code>take</code>: <code>done</code> أو <code>failed</code> أو <code>refused</code> أو <code>expired</code> أو <code>unknown</code>. و<code>--note</code> ملاحظة حتى 500 حرف</td></tr>
+      <tr><td><code>artidir mcp …</code><br>يشغّل خادم MCP: <a href="mcp.html">كيف يصل وكيل المحادثة</a></td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="machine">الجهاز</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الأمر، وما يفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>artidir doctor</code><br>يفحص الجهاز: حال كل مجلد، وملفات مؤقتة بقيت، ومجلدات فيها <code>app.html</code> رابط لا يتبعه artidir، ومراقبة الملفات، وهل ثُبّتت المهارة. لا يكتب شيئًا</td></tr>
+      <tr><td><code>artidir usage</code><br>يقول في أي أيام فُتح كل تطبيق، ومن كتب وأين. يقرأ ما حُفظ على الجهاز، ولا يرسل شيئًا</td></tr>
+      <tr><td><code>artidir serve</code><br>يشغّل المستمع الذي تتصل به الأجهزة، حتى توقفه. هذا <a href="server.html">لخادم بلا شاشة</a></td></tr>
+      <tr><td><code>artidir device …</code><br>يضيف الأجهزة ويغيّرها ويحذفها، بـ <code>list</code> و<code>add</code> و<code>set</code> و<code>renew</code> و<code>remove</code> و<code>on</code> و<code>off</code>. وعلى الـ Mac تفعل ذلك من <b dir="ltr">Settings › Devices</b></td></tr>
+      <tr><td><code>artidir version</code><br>يطبع الإصدار ومعرّف البناء</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="code term"><figcaption><span class="dots"><i></i><i></i><i></i></span><span class="fn">افحص الجهاز</span><span class="spacer"></span></figcaption>
+<pre data-lang="console"><code>$ artidir doctor
+machine state: present
+workspace folder: not chosen yet, so artidir uses the default one
+sources:
+  main  workspace  available
+watching: fsevents, one recursive stream per source; at most 1024 paths per process
+agent skill:
+  agents  ~/.agents/skills  not installed
+  claude  ~/.claude/skills  not installed
+temporary files: none
+0 errors, 0 warnings, 0 advisories</code></pre></figure>
+  <h3 id="refs">المسار والمرجع</h3>
+  <p>تقبل <code>get</code> و<code>put</code> و<code>logs</code> و<code>open</code> مسار ملف في مجلد يعرفه artidir، أو مرجعًا (ref) مثل <code>main:apps/notes/data/today.md</code>. استعمل المرجع في السكربت، فيبقى صحيحًا أينما كانت مساحة العمل.</p>
+  <h3>رموز الخروج</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الرمز</th><th>المعنى</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">0</td><td>نجح الأمر</td></tr>
+      <tr><td class="k">1</td><td>رُفض الطلب، والسبب مطبوع. مثل:<br>خطأ وجده <code>check --strict</code><br>مكان مشغول لـ <code>scaffold</code><br>نافذة لم يجدها <code>open</code><br>رفض من <code>get</code> أو <code>put</code> أو <code>logs</code> أو <code>take</code> أو <code>settle</code> أو <code>device</code></td></tr>
+      <tr><td class="k">2</td><td>الأمر مكتوب خطأ</td></tr>
+      <tr><td class="k">3</td><td>لا يستطيع الأمر أن يعمل هنا. مثل: لا ملفات لـ artidir على هذا الجهاز بعد، أو توقف المستمع وحده في <code>serve</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>متغيرات البيئة</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>المتغير</th><th>ما يغيّره</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>ARTIDIR_WORKSPACE</code></td><td>مكان مساحة العمل الافتراضية، بدل <code>~/ArtidirSpace</code></td></tr>
+      <tr><td><code>ARTIDIR_STATE_DIR</code></td><td>المكان الذي يحفظ فيه artidir إعداداته وسجله. غيّره لتجرّب دون أن تلمس ما عندك</td></tr>
+      <tr><td><code>ARTIDIR_BY</code></td><td>اسم الكاتب في السجل، إن لم تكتب <code>--by</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="hosts">
+  <h2>الفعل نفسه في النافذة والأمر والمحادثة</h2>
+  <p>النافذة لك، والأمر لوكيلك البرمجي، وخادم MCP للمحادثة بما سمحت به. وكلها تمر بالنواة نفسها:</p>
+  <div class="tbl vs">
+<table>
+    <thead>
+<tr><th>لكي</th><th>من النافذة</th><th>بالأمر <code>artidir</code></th><th>في المحادثة</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">تفتح تطبيقًا</td><td>اضغط أيقونته</td><td><code>open</code></td><td><code>app_&lt;source&gt;_&lt;name&gt;</code></td></tr>
+      <tr><td class="k">تقرأ ملفًا</td><td>من <span dir="ltr">Folders</span></td><td><code>get</code></td><td><code>arti_read</code></td></tr>
+      <tr><td class="k">تحفظ في <code>data/</code></td><td>يحفظ التطبيق ما تكتبه</td><td><code>put</code></td><td><code>arti_save</code></td></tr>
+      <tr><td class="k">تنشئ تطبيقًا</td><td>من صفحة، بـ <span dir="ltr">Make It an App…</span></td><td><code>scaffold</code> أو <code>adopt</code></td><td><code>arti_create_app</code></td></tr>
+      <tr><td class="k">تغيّر شيفرته</td><td>—</td><td>يعدّل الوكيل ملفاته بمحرّره</td><td><code>arti_update_app</code></td></tr>
+      <tr><td class="k">تفحصه</td><td>مشكلات <code>arti.json</code> في لوحة التفاصيل</td><td><code>check</code></td><td><code>arti_check</code></td></tr>
+      <tr><td class="k">تقرأ أخطاءه</td><td><span dir="ltr">Show Log…</span></td><td><code>logs</code></td><td><code>arti_diagnostics</code></td></tr>
+      <tr><td class="k">تتراجع عن تغيير</td><td><span dir="ltr">History</span> في لوحة التفاصيل</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="run">
+  <h2>برنامج <code>artidir-run</code></h2>
+  <p>برنامج منفصل يشغّل وكلاءك على هذا الجهاز، ولا يشغّل إلا ما فعّلته أنت. لا يشغّله artidir، ولا يفتح منفذًا، ويعمل بحسابك لا بحساب root.</p>
+  <p>يشغّل الوكيل في ثلاث حالات: حين يأتي موعده، وحين يصل طلب إلى صندوق طلبات تطبيقه، وحين تطلب أنت. ومثال كامل في <a href="schedule.html#every">شغّله في موعده</a>.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الأمر، وما يفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>artidir-run enable &lt;agent folder&gt; [--every &lt;duration&gt;] [--gap &lt;duration&gt;] [--follow [--yes]]</code><br>يضيف الوكيل إلى القائمة، ويحتفظ بنسخة من مجلده. هذه النسخة هي ما يشغّله. ويكتب <code>runner</code> في بطاقة الوكيل.<br><code>--every</code> كل كم يشغّله، مثل <code>PT1H</code><br><code>--gap</code> أقصر مدة بعد آخر تشغيل حتى يشغّله طلب جديد، وأقلها عشر ثوانٍ<br><code>--follow</code> يجعله <a href="#follow">يتبع مجلده</a>. ولا يفعّل شيئًا بلا <code>--yes</code></td></tr>
+      <tr><td><code>artidir-run disable &lt;agent&gt;</code><br>يخرجه من القائمة، ويحذف نسخته. وتقول بطاقته بعدها إنه يعمل باليد، بلا <code>expect</code></td></tr>
+      <tr><td><code>artidir-run start &lt;agent&gt;</code><br>يطلب من الخدمة أن تشغّله، كما كان حين فعّلته. ومع <code>--follow</code>، كما هو مجلده <a href="#follow">حين يعمل</a></td></tr>
+      <tr><td><code>artidir-run status [--json]</code><br>يقول عن كل وكيل: كل كم يعمل، وما يراقبه وما لا يراقبه، وآخر تشغيل. وإن لم يُشغَّل، يقول السبب</td></tr>
+      <tr><td><code>artidir-run install [--yes]</code><br><code>artidir-run uninstall [--yes]</code><br>يريك الخدمة كاملة ولا يغيّر شيئًا. ومع <code>--yes</code> يثبّتها لحسابك، في <code>launchd</code> على الـ Mac أو <code>systemd</code> على Linux، أو يزيلها وتبقى القائمة</td></tr>
+      <tr><td><code>artidir-run serve</code><br>يشغّل الخدمة في الطرفية نفسها، لنظام ليس فيه أحد هذين</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>إن تغيّر مجلد الوكيل بعد أن فعّلته، فلن يعمل.</b> يقارن البرنامج المجلد قبل كل تشغيل بما كان عليه. إن تغيّر ملف، قال <code>status</code> ما تغيّر، وظهر تشغيل فاشل في قسم <span dir="ltr">Agents</span>. إن كان التغيير منك، ففعّله من جديد.</p>
+  <p id="follow"><b>وإن كنت ما زلت تغيّر الوكيل، ففعّله مع <code>--follow</code>.</b> يأخذ كل تشغيل المجلد كما هو، بعد أن يبقى ثلاثين ثانية بلا تغيير. ويقول <code>status</code> متى أخذه، وما تغيّر فيه. ومعناه أن من يستطيع الكتابة في ذلك المجلد يقرّر ما يعمل بحسابك. لذلك يقوله لك أولًا، ولا يفعّله إلا مع <code>--yes</code>. ولتوقفه، فعّل الوكيل من جديد بلا <code>--follow</code>.</p>
+  <details class="acc">
+    <summary>ما يرفضه، وما لا يُحسب تغييرًا</summary>
+    <div class="acc-b">
+      <p>لا يفعّل <code>enable</code> هذه:</p>
+      <ul>
+        <li>مجلد بلا بطاقة، أو بلا <code>run/run.sh</code>.</li>
+        <li>وكيل تقول بطاقته إنه يعمل في السحابة.</li>
+        <li>مجلد فيه رابط (symlink) خارج <code>state/</code> و<code>runs/</code>.</li>
+        <li>ومع <code>--follow</code>: مجلد هو تطبيق، أو داخل تطبيق، أو فيه تطبيق أو مجلد <code>data</code>.</li>
+      </ul>
+      <p>يستطيع الوكيل أن يكتب في <code>state/</code> و<code>runs/</code>، ولا يُحسب ذلك تغييرًا. ولا تُحسب بطاقته، ولا ملف <code>.DS_Store</code> الذي يتركه Finder. هذه كلها تبقى في مجلد الوكيل، ولا تدخل النسخة.</p>
+      <p>وملف يتغيّر في المجلد أثناء تشغيل لا يغيّر ذلك التشغيل، لأنه يعمل من النسخة. وإن تغيّرت النسخة نفسها، لم يشغّل البرنامج شيئًا وقال ذلك. وتفعيل الوكيل من جديد يصنع نسخة جديدة.</p>
+    </div>
+  </details>
+  <p class="src">المصدر: <a href="../../run/README.md"><bdi class="mono" dir="ltr">run/README.md</bdi></a></p>
+</section>
+<section id="keys">
+  <h2>برنامج <code>artidir-keys</code></h2>
+  <p>برنامج منفصل يحفظ مفاتيح API في سلسلة مفاتيح النظام. تعطي كل مفتاح اسمًا، وتربطه بموقع واحد. ثم يرسل البرنامج الطلب إلى ذلك الموقع والمفتاح فيه.</p>
+  <p>يناديه سكربت الوكيل بدل أن يقرأ المفتاح. فلا يكون المفتاح في مساحة العمل، ولا في متغيرات البيئة، ولا في أمر. ومثاله في <a href="schedule.html#keys">احفظ مفاتيح API</a>.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الأمر، وما يفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>artidir-keys add &lt;name&gt; --host &lt;host&gt; [--header '&lt;Name&gt;: &lt;prefix&gt;{}&lt;suffix&gt;'] [--allow-header &lt;name&gt;]...</code><br>يضيف مفتاح API ويربطه بموقع. يسألك عنه في الطرفية مرتين، ولا يُظهر ما تكتبه</td></tr>
+      <tr><td><code>artidir-keys list [--json]</code><br>يسرد الأسماء والمواقع. لا يطبع مفتاحًا أبدًا</td></tr>
+      <tr><td><code>artidir-keys remove &lt;name&gt;</code><br>يحذف المفتاح، ويزيل ربطه</td></tr>
+      <tr><td><code>artidir-keys send &lt;name&gt; &lt;method&gt; &lt;path&gt; [--host &lt;host&gt;] [--for &lt;ref&gt;] [--header '&lt;Name&gt;: &lt;value&gt;']... [--json] &lt; body</code><br>يرسل طلبًا واحدًا بـ <code>https://</code> إلى الموقع المربوط وحده، ويطبع محتوى الجواب</td></tr>
+      <tr><td><code>artidir-keys log [--json]</code><br>يسرد ما أُرسل: الوقت، والاسم، والموقع، والمسار، والنتيجة، ولمن كان. لا يسجّل ترويسة ولا محتوى</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout caution"><span class="lab">انتبه</span>
+<div>أي برنامج يعمل بحسابك يستطيع أن يرسل بأي مفتاح من هذه. ويستطيع أن يقرأه من مكان حفظه، وعلى الـ Mac بلا سؤال. ما يضمنه <code>artidir-keys</code> أضيق: هو نفسه لا يرسل المفتاح إلا إلى موقعه، ولا يعطيه لمن ناداه.</div></div>
+  <details class="acc">
+    <summary>كيف يُحفظ المفتاح</summary>
+    <div class="acc-b">
+      <p>لا يأخذ <code>add</code> المفتاح إلا منك في الطرفية: لا من نص الأمر، ولا من متغيرات البيئة، ولا من برنامج آخر.</p>
+      <p>يحفظه في Keychain على الـ Mac، وفي Secret Service على Linux. وإن لم يعمل أي منهما، حفظه في ملف لحسابك وحدك، وقال لك ذلك.</p>
+      <p>ثم يقرؤه ليتأكد. وإن لم يُحفظ كاملًا، حذفه ولم يربط شيئًا. ولكل مكان أطول مفتاح يقبله.</p>
+      <p><code>--header</code> شكل الترويسة التي يُرسل فيها المفتاح، ومكانه فيها <code>{}</code>. وهي <code>Authorization: Bearer {}</code> إن تركتها. و<code>--allow-header</code> ترويسة أخرى يستطيع السكربت أن يضعها، مع <code>Content-Type</code> و<code>Accept</code>.</p>
+    </div>
+  </details>
+  <details class="acc">
+    <summary>كيف يُرسل الطلب</summary>
+    <div class="acc-b">
+      <p>يرسل البرنامج بـ <code>curl</code> الموجود في النظام. لا يتبع تحويلًا إلى موقع آخر، ولا يستعمل proxy ولا شهادة ولا ملف <code>.curlrc</code> من عند من ناداه. ويرفض مسارًا أو ترويسة قد تغيّر وجهة الطلب.</p>
+      <p>مع <code>--host</code> تذكر الموقع الذي تتوقعه. إن كان المفتاح مربوطًا بغيره، لم يُرسل شيء. وإن كان نص المفتاح في الجواب، لم يُطبع الجواب.</p>
+      <p>يُكتب في سجل الإرسال، وهو ما يطبعه <code>log</code>، سطر قبل الإرسال وسطر بعده، والمسار فيه بلا ما بعد علامة الاستفهام. وإن لم يُكتب السطر الأول، لم يُرسل الطلب.</p>
+      <p>يخرج <code>send</code> بالرمز 0 إن أجاب الموقع بـ 2xx، وبالرمز 4 إن أجاب بغيرها، ويطبع الجواب في الحالتين. ويخرج بالرمز 1 إن رفض، وبالرمز 3 إن لم يستطع، ويقول السبب.</p>
+      <p>لا يفتح البرنامج منفذًا، ولا يعمل بحساب root.</p>
+    </div>
+  </details>
+  <p class="src">المصدر: <a href="../../keys/README.md"><bdi class="mono" dir="ltr">keys/README.md</bdi></a></p>
+</section>
+<section id="errors">
+  <h2>أسباب الأخطاء</h2>
+  <p>حين يُرفض طلب، يعود معه سبب من هذه القائمة. والأسباب نفسها في الصفحة، وفي أدوات MCP، وفي الأوامر. والقائمة كاملة في <a href="../../spec/api.md#5-errors">مواصفة الواجهة</a>.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>السبب</th><th>المعنى</th><th>ما يأتي معه</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>conflict</code></td><td>غيّر كاتب آخر الملف منذ قرأته، فلم يُكتب شيء. اقرأ من جديد، ثم اكتب</td><td><code>current</code></td></tr>
+      <tr><td><code>exists</code></td><td>ما تريد إنشاءه موجود</td><td><code>ref</code></td></tr>
+      <tr><td><code>not_found</code></td><td>لا يوجد ملف بهذا الاسم</td><td><code>ref</code></td></tr>
+      <tr><td><code>forbidden</code></td><td>لا إذن بهذا.<br>أو رابط (symlink) يخرج من المجلد.<br>أو ملف للقراءة فقط: في <code>arti.json</code> خطأ، أو قاعدة ملف مفقودة</td><td><code>ref</code>، <code>op</code>، <code>detail</code></td></tr>
+      <tr><td><code>schema_violation</code></td><td>ملف JSON في <code>data/</code> يخالف قاعدة الملف</td><td><code>pointer</code>، <code>keyword</code></td></tr>
+      <tr><td><code>invalid_json</code></td><td>ملف <code>.json</code> في <code>data/</code> ليس JSON صالحًا</td><td><code>offset</code></td></tr>
+      <tr><td><code>too_large</code></td><td>تجاوز <a href="#limits">حدًّا</a></td><td><code>cap</code>، <code>limit</code>، <code>actual</code></td></tr>
+      <tr><td><code>unavailable</code></td><td>المجلد لا يُفتح، أو ملف iCloud لم يُنزَّل، أو القرص ممتلئ، أو انتهت المهلة</td><td><code>source</code>، <code>detail</code></td></tr>
+      <tr><td><code>invalid_ref</code></td><td>المرجع أو المسار مكتوب خطأ</td><td>—</td></tr>
+      <tr><td><code>unsupported</code></td><td>هذا لا يعمل هنا</td><td>—</td></tr>
+      <tr><td><code>busy</code></td><td>طلبات كثيرة تنتظر من تطبيق واحد</td><td>—</td></tr>
+      <tr><td><code>watch_limit</code></td><td>بلغت مراقبة الملفات حدها</td><td>—</td></tr>
+      <tr><td><code>invalid_request</code> · <code>unknown_method</code> · <code>invalid_params</code></td><td>طلب تالف، أو طلب لا وجود له، أو قيم لا تناسبه</td><td><code>pointer</code></td></tr>
+      <tr><td><code>internal</code></td><td>عطل في artidir، يُسجَّل برقم</td><td><code>correlation</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="limits">
+  <h2>الحدود</h2>
+  <p>هذه أكثر الحدود التي قد تقابلك. وكلها في <a href="../../spec/limits.md">جدول الحدود</a>، ويطبع <code>artidir contract limits</code> حدود النواة.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الحد</th><th>القيمة</th><th>على</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>WriteMaxBytes</code></td><td class="num">10 MiB</td><td>كل حفظ أو إنشاء</td></tr>
+      <tr><td><code>ReadMaxBytes</code></td><td class="num">50 MiB</td><td>القراءة والمعاينة</td></tr>
+      <tr><td><code>MCPReadMaxBytes</code></td><td class="num">1 MiB</td><td><code>arti_read</code> في المحادثة. وتقرأ جزءًا من ملف أكبر بـ <code>pointer</code></td></tr>
+      <tr><td><code>DataMaxFiles</code> / <code>DataMaxDepth</code></td><td class="num">10,000 / 8</td><td>عدد الملفات في <code>data/</code>، ومستويات المجلدات فيه</td></tr>
+      <tr><td><code>NetworkMaxDomains</code></td><td class="num">16</td><td>المواقع في <code>network</code></td></tr>
+      <tr><td><code>KeysRequestMaxBytes</code> / <code>KeysResponseMaxBytes</code> / <code>KeysSendMaxSeconds</code></td><td class="num">1 MiB / 4 MiB / 30 ثانية</td><td>ما يرسله <code>artidir-keys send</code>، وجوابه، ووقته</td></tr>
+      <tr><td><code>FoldersMax</code></td><td class="num">8</td><td>المجلدات في <code>folders</code></td></tr>
+      <tr><td><code>DatabasesMax</code></td><td class="num">8</td><td>قواعد البيانات في <code>databases</code></td></tr>
+      <tr><td><code>QueryRowsMax</code> / <code>QueryResultMaxBytes</code></td><td class="num">10,000 / 8 MiB</td><td>ما يعود من استعلام واحد</td></tr>
+      <tr><td><code>KeysMaxPerApp</code></td><td class="num">8</td><td>مفاتيح API في <code>keys</code></td></tr>
+      <tr><td><code>ListPageMax</code></td><td class="num">1,000</td><td>ما يعود في كل مرة من سرد مجلد</td></tr>
+      <tr><td><code>CreateAppMaxFiles</code> / <code>CreateAppMaxBytes</code></td><td class="num">32 / 20 MiB</td><td><code>arti_create_app</code></td></tr>
+      <tr><td><code>HistoryMaxBytes</code> / <code>HistoryMaxAgeDays</code></td><td class="num">512 MiB / 30 يومًا</td><td>ما يبقى في السجل</td></tr>
+      <tr><td><code>HistoryMaxVersions</code> / <code>HistoryMaxRecords</code></td><td class="num">100 / 40,000</td><td>نسخ الملف الواحد، وعدد التغييرات المسجّلة كلها</td></tr>
+      <tr><td><code>DiagnosticsMaxEntries</code></td><td class="num">200 لكل تطبيق</td><td>الأخطاء التي يسجّلها التطبيق</td></tr>
+      <tr><td><code>BridgeInFlightMax</code></td><td class="num">8 لكل نسخة</td><td>الطلبات التي ترسلها صفحة تطبيق معًا. والباقي ينتظر دوره</td></tr>
+      <tr><td><code>PinsMax</code></td><td class="num">64</td><td>التطبيقات المثبّتة في الشريط</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

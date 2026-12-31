@@ -1,0 +1,26 @@
+{
+  "id": "B-030",
+  "title": "With a private control gone, no guest runs until the user says so",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#21-channels-csp-does-not-close"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-031-an-open-channel.html"
+  },
+  "lacks": {
+    "controls": [
+      "peerConnection"
+    ],
+    "answer": "dont"
+  },
+  "listen": [
+    "preconnect"
+  ],
+  "expect": {
+    "runs": false,
+    "asked": 1
+  }
+}

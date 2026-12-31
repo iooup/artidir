@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "by", "when", "kinds", "start", "due", "pattern"],
+  "properties": {
+    "version": { "const": 1 },
+    "by": { "type": "string" },
+    "when": { "type": "string" },
+    "kinds": { "type": "array" },
+    "start": { "type": "object" },
+    "due": { "type": "array" },
+    "next": { "type": ["string", "null"] },
+    "pattern": { "type": "object" }
+  }
+}

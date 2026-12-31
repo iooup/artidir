@@ -1,0 +1,210 @@
+{
+  "id": "A-382",
+  "title": "A listing of the past gives no folder made since, a bound folder's sub-folder made since is not found, and a folder bound in a source not yet recorded is gone",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/bridge.md#9-a-guest-of-the-past"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "extra": "basic"
+  },
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Tasks\", \"schemas\": {\"board.json\": \"schemas/board.v1.json\"}, \"folders\": {\"labs\": {}, \"far\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at",
+    "folders": {
+      "labs": "main:notes",
+      "far": "extra:notes"
+    }
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "act": {
+        "mkdir": {
+          "rel": "apps/tasks/data/fresh"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/fresh/one.json",
+        "content": "{}"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks/data/fresh/one.json"
+        }
+      }
+    },
+    {
+      "act": {
+        "mkdir": {
+          "rel": "notes/fresh"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/fresh/z.md",
+        "content": "z"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:notes/fresh/z.md"
+        }
+      }
+    },
+    {
+      "act": {
+        "mkdir": {
+          "rel": "notes/empty"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "glob": "data/**"
+        }
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "file": "data/board.json",
+              "kind": "file"
+            }
+          ]
+        },
+        "never": [
+          "fresh"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "labs"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "labs",
+          "entries": [
+            {
+              "file": "hello.md",
+              "kind": "file"
+            }
+          ]
+        },
+        "never": [
+          "fresh",
+          "empty"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "labs",
+          "dir": "fresh"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "labs",
+          "dir": "empty"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "far"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "detail": "gone"
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "folder": "far",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "detail": "gone"
+          }
+        }
+      }
+    }
+  ]
+}

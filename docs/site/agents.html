@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الوكلاء في artidir</title>
+<meta name="description" content="أنواع الوكلاء التي تعمل مع artidir، وبأيها تبدأ، وكيف تصل وكيلك وتقرّر ما يراه، وتتابع هل كتب في وقته.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/device.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/workspace.js"></script>
+<script defer src="assets/ground.js"></script>
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/space.js"></script>
+<script defer src="assets/mac.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-agents">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html" aria-current="page">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#kinds">أنواع الوكلاء</a><a href="#coding">صِل وكيلًا برمجيًا</a><a href="#chat">صِل وكيل محادثة</a><a href="#access">قرّر ما يراه وكيل المحادثة</a><a href="#watch">تابع وكلاءك</a><a href="#repair">أصلح وكيلًا تأخّر أو أخطأ</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>الوكلاء</h1>
+  <p class="lead">ثلاثة أنواع من الوكلاء تعمل مع artidir. صِل وكيلك، ثم تابع ما يكتبه. يعرض artidir عمل الوكلاء، ولا يشغّل واحدًا منهم.</p>
+</header>
+<section id="kinds">
+  <h2>أنواع الوكلاء</h2>
+  <p>تختلف في طريق الوصول، وفي ما يحدّ كل واحد منها:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الوكيل</th><th>كيف يصل، وما يحدّه</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">وكيل برمجي</td><td><b>يعمل في الطرفية، ويبني تطبيقاتك ويصلحها.</b> مثل <bdi>Claude Code</bdi> و<bdi>Codex</bdi>.<br>تحدّه إعداداته هو، ويكتب بصلاحيات حسابك: <a href="#coding">صِل وكيلًا برمجيًا</a></td></tr>
+      <tr><td class="k">وكيل محادثة</td><td><b>يصل عبر MCP، ويعرض تطبيقاتك داخل المحادثة.</b> مثل <bdi>Claude Desktop</bdi> و<bdi>VS Code</bdi> و<bdi>Cursor</bdi>.<br>يحدّه ما تسمح به في <b dir="ltr">Settings › Agents</b>، وكله مطفأ في البداية: <a href="#chat">صِل وكيل محادثة</a></td></tr>
+      <tr><td class="k">وكيل يكتب في موعد</td><td><b>سكربت أو وكيل برمجي يملأ بيانات تطبيق.</b><br>له صلاحيات البرنامج الذي يشغّله. اطلب منه أن يسألك قبل أي خطوة تهمّك: <a href="schedule.html">وكيل يكتب في موعد</a></td></tr>
+    </tbody>
+  </table></div>
+  <p>وما يكتبه أي منهم عبر artidir يدخل السجل، فتستطيع أن <a href="fix.html#undo">ترجع عنه</a>.</p>
+  <h3 id="start">بأي وكيل أبدأ؟</h3>
+  <ul>
+    <li><b>بوكيل برمجي، إن أردت أن تبني.</b> يصنع التطبيقات ويغيّرها ويصلحها، ويبني وكيلًا يكتب في موعد.</li>
+    <li><b>بوكيل محادثة، إن أردت أن ترى تطبيقاتك داخل المحادثة.</b> وإن سمحت له، صنع تطبيقًا أو غيّره. ولا يبني وكيلًا يكتب في موعد.</li>
+  </ul>
+</section>
+<section id="coding">
+  <h2>صِل وكيلًا برمجيًا</h2>
+  <p>تجهّزه مرة واحدة، بثلاث خطوات من صفحة «ابدأ»: <a href="docs.html#connect">صِل وكيلك البرمجي</a>.</p>
+  <p>إحداها تثبيت <a href="agent-skill.html">المهارة</a>. المهارة تعليمات تعلّم وكيلك البناء في artidir. ولكل مهمة فيها طلب جاهز.</p>
+  <div class="callout caution"><span class="lab">انتبه</span>
+<div>يقرأ الوكيل البرمجي ويكتب كل ما تصل إليه طرفيتك، لا مساحة العمل وحدها. وما تختاره في <b dir="ltr">Settings › Agents</b> لا يحدّه، لأنه لما يمر عبر MCP وحده. حدّه من إعدادات الوكيل نفسه.</div></div>
+</section>
+<section id="chat">
+  <h2>صِل وكيل محادثة</h2>
+  <ol class="steps">
+    <li><b>أضف artidir إلى برنامج المحادثة</b>
+      <p>لـ <bdi>Claude Desktop</bdi>: في <b dir="ltr">Settings › Agents</b> اضغط <b dir="ltr">Add to Claude Desktop</b>. يريك ما سيكتبه في إعداداته، ولا يكتبه حتى تؤكد. ولغيره، ضع <a href="#config">هذا الإعداد</a>.</p></li>
+    <li><b>أظهر له تطبيقًا</b>
+      <p>في <b dir="ltr">Settings › Agents</b> شغّل <b dir="ltr">See</b> للتطبيق الذي تريده. قبل ذلك لا يرى الوكيل شيئًا. وبقية ما تسمح به في <a href="#access">قرّر ما يراه</a>.</p></li>
+    <li><b>اطلبه في المحادثة</b>
+      <p class="say"><q>اعرض لي تطبيق Tasks من artidir.</q></p>
+      <p>يظهر التطبيق داخل المحادثة، ويعمل فيها بلا شبكة.</p></li>
+  </ol>
+  <p>وتجد خطوات <bdi>Claude Desktop</bdi> و<bdi>Claude Code</bdi> في النافذة أيضًا: <b dir="ltr">Help › Connect an Agent…</b></p>
+  <h3 id="config">إعداد برنامج محادثة آخر</h3>
+  <p>ضع هذا في إعداد خوادم MCP عنده:</p>
+  <div class="g-gen" data-mcp-gen>
+        <label class="g-fld">من أين تأتي الصلاحيات؟
+          <select data-g="mode" name="mode"><option value="app">من Settings › Agents في النافذة</option><option value="flags">من الأمر نفسه، لهذا العميل وحده</option></select></label>
+        <div class="stack-s" data-g="flags" hidden>
+          <label class="g-fld">تطبيق يعرضه الوكيل ويحفظ بياناته<input class="mono" type="text" data-g="app" name="app" value="main:apps/tasks"></label>
+          <label class="g-fld">مجلد يقرؤه (اختياري)<input class="mono" type="text" data-g="read" name="read" value="main:notes"></label>
+          <label class="tog"><input type="checkbox" data-g="code" name="code">يغيّر شيفرة التطبيق أيضًا</label>
+          <label class="tog"><input type="checkbox" data-g="create" name="create">ينشئ تطبيقات جديدة</label>
+        </div>
+        <label class="tog"><input type="checkbox" data-g="path" name="path">الأمر <code>artidir</code> ليس في الطرفية: استعمل مساره داخل <span dir="ltr">artidir.app</span></label>
+        <figure class="code"><figcaption><span class="fn">claude_desktop_config.json</span><span class="spacer"></span></figcaption>
+<pre data-lang="json"><code data-g="out">{
+  "mcpServers": {
+    "artidir": {
+      "command": "artidir",
+      "args": [
+        "mcp",
+        "--stdio"
+      ]
+    }
+  }
+}</code></pre></figure>
+      </div>
+  <div class="callout note"><span class="lab">ChatGPT</span>
+<div>لا يصل ChatGPT إلا إلى خادم على عنوان HTTPS عام، وartidir يستمع على جهازك وحده. يصف <a href="../../hosts/mcp/README.md">دليل خادم MCP</a> طريقًا إليه، ولم يُجرَّب بعد.</div></div>
+  <p>وبعد أن تصله، انسخ أحد <a href="ask.html">الطلبات الجاهزة</a>.</p>
+</section>
+<section id="access">
+  <h2>قرّر ما يراه وكيل المحادثة</h2>
+  <p>شغّل له في <b dir="ltr">Settings › Agents</b> ما يحتاجه فقط. ويسري التغيير من طلبه التالي.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>ما تشغّله</th><th>يسمح للوكيل بـ</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k"><span dir="ltr">See</span></td><td>عرض التطبيق في المحادثة، وقراءة ملفاته</td></tr>
+      <tr><td class="k"><span dir="ltr">Edit data</span></td><td>حفظ بيانات التطبيق في <code>data/</code></td></tr>
+      <tr><td class="k"><span dir="ltr">Change code</span></td><td>تغيير شيفرة التطبيق</td></tr>
+      <tr><td class="k"><span dir="ltr">Create apps</span></td><td>إنشاء تطبيقات جديدة</td></tr>
+      <tr><td class="k">مجلد تُظهره</td><td>قراءة ما فيه. ومعه <b dir="ltr">Can add files</b>: إنشاء ملفات نصية فيه</td></tr>
+    </tbody>
+  </table></div>
+  <p>حين تشغّل <b dir="ltr">Edit data</b> أو <b dir="ltr">Change code</b>، يشتغل <b dir="ltr">See</b> معه.</p>
+  <p><b>مع <span dir="ltr">Edit data</span> يحفظ التطبيق، لا النموذج.</b> يحفظ التطبيق ما تفعله أنت فيه داخل المحادثة. أما النموذج فلا يحفظ بنفسه إلا إن شغّلت <b dir="ltr">Models may save app data directly</b> تحت <b dir="ltr">Advanced</b>.</p>
+  <p>هذا الفرق يلتزم به برنامج المحادثة، ولا يستطيع artidir أن يفرضه: يصل طلب الصفحة وطلب النموذج من قناة MCP نفسها، وليس في الطلب ما يقول أيهما أرسله. إن أردت حدًّا يفرضه artidir، فاترك <b dir="ltr">Edit data</b> و<b dir="ltr">Change code</b> و<b dir="ltr">Create apps</b> و<b dir="ltr">Can add files</b> مطفأة كلها. عندها يقرأ الوكيل ما أظهرته له، ولا يكتب.</p>
+  <p>وما تفعله كل أداة عنده في <a href="mcp.html">خادم MCP</a>.</p>
+</section>
+<section id="watch">
+  <h2>تابع وكلاءك</h2>
+  <p>افتح قسم <span dir="ltr">Agents</span> من بطاقته في الشريط الجانبي، أو من <b dir="ltr">Go › Agents</b>. فيه كل وكيل كُتبت له <a href="schedule.html#card">بطاقة</a>. ومن البطاقة ومن أوقات ملفاته، يحسب artidir هل كتب في وقته.</p>
+  <p>حرّك الوقت لترى من يتأخّر:</p>
+  <div class="fig out fig-late" data-fig="late">
+<div data-win></div>
+<div class="late-t"><label for="late-range">الوقت</label><input type="range" id="late-range" min="0" max="72" step="1" value="0" dir="ltr">
+<p class="late-say" aria-live="polite"></p>
+<div class="nav-r"><button type="button" class="act" data-do="write">يكتب Morning Editor</button><button type="button" class="act" data-do="reset">من البداية</button></div></div></div>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الحالة</th><th>معناها</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k"><span dir="ltr">On time</span></td><td>كتب كل ما عليه خلال مدته</td></tr>
+      <tr><td class="k"><span dir="ltr">Late</span></td><td>مضت مدة <code>expect</code> على ملف واحد مما عليه أو أكثر، ولم يكتبه</td></tr>
+      <tr><td class="k"><span dir="ltr">Not seen yet</span></td><td>لم يكتب أي ملف بعد</td></tr>
+      <tr><td class="k"><span dir="ltr">Invalid data</span></td><td>كتب ملفًا ليس JSON صالحًا، أو يخالف قاعدة الملف</td></tr>
+      <tr><td class="k"><span dir="ltr">Last run failed</span></td><td>آخر تشغيل سجّله فشل أو انقطع</td></tr>
+      <tr><td class="k"><span dir="ltr">On request</span></td><td>لا <code>expect</code> في بطاقته، فهو يعمل حين تطلب</td></tr>
+    </tbody>
+  </table></div>
+  <p>وتظهر على أيقونة التطبيق نقطة: حمراء لبيانات غير صالحة أو تشغيل فشل، وبرتقالية للتأخر.</p>
+</section>
+<section id="repair">
+  <h2>أصلح وكيلًا تأخّر أو أخطأ</h2>
+  <p>إن كتب ما لم ترده، <a href="fix.html#undo">فارجع عن التغيير</a> أولًا. ثم اطلب إصلاح السبب:</p>
+  <ol class="steps">
+    <li><b>اختر الوكيل في قسم <span dir="ltr">Agents</span></b>
+      <p>ترى ما يشغّله، ومتى يجب أن يكتب، وآخر كتابة لكل ملف. ومعنى كل حالة في <a href="#watch">تابع وكلاءك</a>.</p></li>
+    <li><b>اضغط <span dir="ltr">Copy Prompt…</span> واختر الطلب</b>
+      <p>أولها ما يناسب حالته: <span dir="ltr">Find why it's late</span>، أو <span dir="ltr">Find why its last run failed</span>، أو <span dir="ltr">Fix its data</span>. وبعده <span dir="ltr">Change its schedule · Pause or remove it · Describe itself</span>.</p></li>
+    <li><b>الصق الطلب في الوكيل الذي يشغّل المهمة</b>
+      <p>في الطلب ما حسبه artidir فقط: أسماء الملفات، والأوقات، والحالة. لا يُنقل إليه نص من البطاقة ولا من ملفاتك، كي لا يصل إلى الوكيل نص مكتوب في ملف على أنه تعليمات منك.</p></li>
+  </ol>
+  <p>إن لم يظهر الوكيل في القسم، فبطاقته مفقودة أو فيها خطأ. الأمر <code>artidir check agents/&lt;name&gt; --strict</code> يقول ما هو.</p>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

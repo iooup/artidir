@@ -1,0 +1,62 @@
+{
+  "id": "B-024",
+  "title": "Files beside the entry never load into the guest: the entry runs alone",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#4-authoring-and-bundling",
+    "spec/rendering.md#5-per-app-origin"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/probe/classic.js",
+        "text": "window.bClassic = true;\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/probe/main.js",
+        "text": "window.bModule = true;\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/probe/lazy.js",
+        "text": "export default \"lazy\";\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/probe/style.css",
+        "text": "#styled { width: 17px; }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/probe/logo.png",
+        "bytes": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/probe/data/state.json",
+        "text": "{\"value\":1}"
+      }
+    }
+  ],
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-024-files-beside.html"
+  },
+  "expect": {
+    "results": {
+      "classic.js": "not run",
+      "main.js": "not run",
+      "lazy.js": "not run",
+      "style.css": "not applied",
+      "logo.png": "not loaded",
+      "data/state.json": "not reached"
+    }
+  }
+}

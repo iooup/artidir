@@ -1,0 +1,124 @@
+{
+  "id": "A-138",
+  "title": "Writers are information: the activity log names who left a file's bytes",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"agent\": {\"fills\": [\"main:apps/journal/data/agent\", \"main:notes/hello.md\"], \"expect\": \"P1D\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "allowWrite": [
+      "main:apps/journal"
+    ]
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/desk"
+            }
+          ]
+        },
+        "never": [
+          "\"writer\""
+        ]
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/journal/data/agent/log.md",
+        "content": "from an agent\n"
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "bind": {
+        "hello": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "from the user\n",
+        "baseRevision": "$hello"
+      }
+    },
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/desk",
+              "state": "on_time",
+              "fills": [
+                {
+                  "ref": "main:apps/journal/data/agent",
+                  "file": "main:apps/journal/data/agent/log.md",
+                  "writer": "mcp"
+                },
+                {
+                  "ref": "main:notes/hello.md",
+                  "writer": "shell"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "notes/hello.md",
+          "text": "from another program\n"
+        }
+      }
+    },
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/desk",
+              "fills": [
+                {
+                  "ref": "main:apps/journal/data/agent",
+                  "writer": "mcp"
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "\"writer\":\"shell\""
+        ]
+      }
+    }
+  ]
+}

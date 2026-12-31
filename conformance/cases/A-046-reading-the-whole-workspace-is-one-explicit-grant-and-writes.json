@@ -1,0 +1,54 @@
+{
+  "id": "A-046",
+  "title": "Reading the whole workspace is one explicit grant and writes nothing",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "readAll": true
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "revisionOf": "notes/hello.md"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "bind": {
+        "jrev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/journal",
+          "file": "data/entries.json",
+          "data": [
+            "x"
+          ],
+          "baseRevision": "$jrev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/journal/data/entries.json"
+      }
+    }
+  ]
+}

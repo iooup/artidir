@@ -1,0 +1,86 @@
+{
+  "id": "C-004",
+  "title": "A view's resource declares no connectDomains, even for an app the user let reach the network",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/format.md#4-network"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/web/app.html",
+        "text": "<!doctype html><p>web</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/web/arti.json",
+        "text": "{ \"arti\": 2, \"name\": \"Web\", \"network\": [\"api.example.com\"] }"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/web"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/web"
+      },
+      "as": "shell"
+    },
+    {
+      "read": "ui://artidir/main/apps/web/app.html",
+      "expect": {
+        "result": {
+          "contents": [
+            {
+              "uri": "ui://artidir/main/apps/web/app.html",
+              "mimeType": "text/html;profile=mcp-app",
+              "_meta": {
+                "ui": {
+                  "csp": {}
+                }
+              }
+            }
+          ]
+        },
+        "never": [
+          "connectDomains",
+          "api.example.com"
+        ]
+      }
+    },
+    {
+      "list": "resources",
+      "expect": {
+        "include": [
+          {
+            "uri": "ui://artidir/main/apps/web/app.html",
+            "_meta": {
+              "ui": {
+                "csp": {}
+              }
+            }
+          }
+        ],
+        "never": [
+          "connectDomains",
+          "api.example.com"
+        ]
+      }
+    },
+    {
+      "read": "ui://artidir/main/apps/tasks/app.html",
+      "expect": {
+        "error": true
+      }
+    }
+  ]
+}

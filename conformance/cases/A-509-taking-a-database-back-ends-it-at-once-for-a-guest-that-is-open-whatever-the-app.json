@@ -1,0 +1,105 @@
+{
+  "id": "A-509",
+  "title": "Taking a database back ends it at once for a guest that is open, whatever the app's manifest says by then",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"databases\": {\"readings\": {\"file\": \"readings.db\"}, \"ledger\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/readings.db",
+        "text": "SQLite format 3\u0000 and pages\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "lab/ledger.db",
+        "text": "SQLite format 3\u0000 and pages\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "databases": {
+      "ledger": "main:lab/ledger.db"
+    }
+  },
+  "steps": [
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "refs": [
+          "main:lab/ledger.db"
+        ]
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/desk/arti.json",
+          "text": "{\"arti\": 2, \"databases\": {\"readings\": {\"file\": \"readings.db\"}}}\n"
+        }
+      }
+    },
+    {
+      "call": "consent.unbindDatabase",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "ledger"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "refs": [
+          "main:lab/ledger.db"
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_query",
+        "arguments": {
+          "app": "main:apps/desk",
+          "database": "ledger",
+          "sql": "select 1"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "refs": [
+          "main:apps/desk/data/readings.db"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "C-076",
+  "title": "After an agent's save over MCP, the state of a moment before it holds the file as it was",
+  "level": "C",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "next",
+              "title": "Next"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "file": "data/board.json"
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "$at"
+      },
+      "expect": {
+        "result": {
+          "writable": false,
+          "files": [
+            {
+              "file": "data/board.json",
+              "revision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

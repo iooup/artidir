@@ -1,0 +1,170 @@
+{
+  "id": "C-020",
+  "title": "A view reads no bound folder: over MCP the folder form is unsupported, and the app's own file is never read or written in its place",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<!doctype html><p>desk</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{ \"arti\": 2, \"folders\": { \"labs\": {} } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/board.json",
+        "text": "{ \"whose\": \"its own\" }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "notes/data/board.json",
+        "text": "{ \"whose\": \"the bound folder's\" }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/desk"
+    ],
+    "allowWrite": [
+      "main:apps/desk"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.bind",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:notes"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/desk",
+        "folder": "labs",
+        "file": "data/board.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "never": [
+          "its own",
+          "the bound folder's"
+        ]
+      }
+    },
+    {
+      "tool": "arti_read_many",
+      "arguments": {
+        "app": "main:apps/desk",
+        "folder": "labs",
+        "files": [
+          "data/board.json"
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "never": [
+          "its own",
+          "the bound folder's"
+        ]
+      }
+    },
+    {
+      "tool": "arti_list",
+      "arguments": {
+        "app": "main:apps/desk",
+        "folder": "labs"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/desk",
+        "folder": "labs",
+        "file": "data/new.json",
+        "data": {
+          "x": 1
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "fileAbsent": "apps/desk/data/new.json"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/desk",
+        "folder": "labs",
+        "file": "data/new.json",
+        "data": {
+          "x": 1
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "fileAbsent": "notes/data/new.json"
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/desk",
+        "file": "data/board.json"
+      },
+      "expect": {
+        "result": {
+          "file": "data/board.json",
+          "content": {
+            "whose": "its own"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "A-266",
+  "title": "A list given to one app is that app's alone: another app that asks, a copy of the app, and the app under a new name hold none",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#36-lists-a-page-may-be-given"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/hall/app.html",
+        "text": "<p>hall</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/hall/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/hall"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/copy/app.html",
+          "text": "<p>room</p>\n"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/copy/arti.json",
+          "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/copy"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/copy"
+      },
+      "expect": {
+        "result": {
+          "catalog": [
+            {
+              "name": "waiting",
+              "granted": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "act": {
+        "rename": {
+          "from": "apps/room",
+          "to": "apps/moved"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/moved"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "A-167",
+  "title": "An app's count of its data files never counts where its data folder links out of it",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#2-check"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/peek/app.html",
+        "text": "<p>peek</p>\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/peek/data",
+        "target": "../tasks/data"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "data": {
+              "ref": "main:apps/tasks/data",
+              "files": 1,
+              "truncated": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/peek"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "data": {
+              "ref": "main:apps/peek/data",
+              "files": 0,
+              "truncated": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

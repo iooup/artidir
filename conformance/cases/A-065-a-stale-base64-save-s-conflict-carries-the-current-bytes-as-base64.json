@@ -1,0 +1,83 @@
+{
+  "id": "A-065",
+  "title": "A stale base64 save's conflict carries the current bytes as base64, even when they are text",
+  "level": "A",
+  "spec": [
+    "spec/api.md#5-errors",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/data/blob.bin",
+        "bytes": "AAEC/w=="
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/blob.bin"
+        }
+      },
+      "bind": {
+        "rev": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "encoding": "base64",
+          "content": "AAEC/w=="
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/blob.bin",
+          "base64": "aGVsbG8K",
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "data/blob.bin"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/blob.bin",
+          "base64": "AAAA",
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict",
+          "data": {
+            "current": {
+              "content": "aGVsbG8K"
+            }
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/blob.bin"
+      }
+    }
+  ]
+}

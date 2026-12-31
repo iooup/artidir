@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الفكرة: ما هو artidir ولماذا</title>
+<meta name="description" content="لماذا بُني artidir، ومبادئه الأربعة، وطريقا الكتابة في الملف، وأبوابه الثلاثة: النافذة والأمر والمحادثة، وما ليس هو.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-idea">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html" aria-current="page">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#why">مكان واحد لما يصنعه وكلاؤك</a><a href="#principles">أربعة مبادئ</a><a href="#paths">للملف طريقان</a><a href="#doors">ثلاثة أبواب</a><a href="#not">ما ليس artidir</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>الفكرة</h1>
+  <p class="lead">لماذا بُني artidir، وكيف يعمل، وما الذي يتركه لغيره.</p>
+</header>
+<section id="why">
+  <h2>مكان واحد لما يصنعه وكلاؤك</h2>
+  <p>يصنع لك الوكيل تقريرًا أو لوحة أو أداة في دقائق، ثم تبقى في محادثة، أو في مجلد تنساه، أو على خدمة ليست لك. يجمعها artidir في مجلد على جهازك، ويفتح كل واحدة تطبيقًا يعمل، ويحفظ ما تكتبه فيها.</p>
+  <p><b>كيف يعمل:</b> يكتب وكيلك ملفًا، فيعرضه التطبيق. وتكتب أنت في التطبيق، فيُحفظ في ملف يقرؤه وكيلك.</p>
+</section>
+<section id="principles">
+  <h2>أربعة مبادئ</h2>
+  <ul>
+    <li><b>الملف هو الأصل.</b> ما تراه يُقرأ منه، ويفتحه أي برنامج.</li>
+    <li><b>الوكيل وكيلك.</b> ليس في artidir نموذج، ويعمل مع وكيل أي شركة.</li>
+    <li><b>الإذن منك.</b> ما زاد على مجلد التطبيق يطلبه منك بالاسم.</li>
+    <li><b>عمل واحد.</b> يعرض الملفات ويحفظها، ويترك المزامنة والجدولة والنشر لأدواتك.</li>
+  </ul>
+</section>
+<section id="paths">
+  <h2>للملف طريقان</h2>
+  <p>يصل ما يُكتب إلى الملف بأحد طريقين، ويظهر في التطبيق في الحالين:</p>
+  <ul>
+    <li><b>عبر artidir.</b> يُفحص ما يُكتب، ولا يمحو ما كتبه غيره، وتستعيد نسخته السابقة. هكذا يحفظ التطبيق ما تكتبه فيه، وهكذا يكتب الوكيل <a href="schedule.html#fill">بالأمر <code>artidir put</code></a>.</li>
+    <li><b>مباشرة على القرص،</b> من محرّرك أو من وكيل في الطرفية. لا يُفحص، ولا تدخل بياناته السجل.</li>
+  </ul>
+  <p>أما صفحة التطبيق وملفاته الأخرى خارج <code>data/</code>، فيحفظ artidir نسخها السابقة ما دام مفتوحًا، ولو تغيّرت على القرص مباشرة: <a href="fix.html#kept">ما يحفظه السجل</a>.</p>
+</section>
+<section id="doors">
+  <h2>ثلاثة أبواب</h2>
+  <p>تصل إلى التطبيقات نفسها من ثلاثة أبواب، لكل باب من يستعمله:</p>
+  <div class="tbl vs">
+<table>
+    <thead>
+<tr><th>الباب</th><th>لمن</th><th>ما يفعله منه</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">النافذة</td><td>لك</td><td>تفتح التطبيقات وتكتب فيها، وتعطي الأذونات، وترجع عن تغيير: <a href="usage.html">تطبيق Mac</a></td></tr>
+      <tr><td class="k">الأمر <code>artidir</code></td><td>لوكيلك البرمجي، ولسكربتاتك</td><td>يصنع التطبيقات ويفحصها، ويكتب بياناتها: <a href="agents.html#coding">صِل وكيلًا برمجيًا</a></td></tr>
+      <tr><td class="k">المحادثة، عبر MCP</td><td>لوكيل المحادثة</td><td>يعرض تطبيقاتك داخل المحادثة. ولا يرى إلا ما سمحت به: <a href="agents.html#chat">صِل وكيل محادثة</a></td></tr>
+    </tbody>
+  </table></div>
+  <p>وراء الأبواب كلها نواة واحدة، تفحص كل ما يُكتب منها بالطريقة نفسها. وما يقابل كل فعل في كل باب: <a href="tools.html#hosts">الفعل نفسه في النافذة والأمر والمحادثة</a>. والهاتف يفتح تطبيقات الـ Mac نفسها، بعد أن <a href="connect-phone.html">تربطه</a>.</p>
+</section>
+<section id="not">
+  <h2>ما ليس artidir</h2>
+  <p>يشبه artidir أدوات تعرفها، ولا يحل محلها:</p>
+  <div class="tbl vs">
+<table>
+    <thead>
+<tr><th>هل هو…</th><th>الجواب</th><th>كيف يعملان معًا</th></tr>
+</thead>
+    <tbody>
+      <tr><td class="k">إطار لبناء الوكلاء؟</td><td>لا. الإطار يبني الوكيل ويشغّله. وartidir لا يشغّل وكيلًا ولا يجدوله</td><td>ابنِ الوكيل بأي إطار، واجعله يكتب في تطبيقك <a href="schedule.html#fill">بأمر واحد</a>. و<a href="schedule.html#card">بطاقته</a> تريك هل كتب في موعده</td></tr>
+      <tr><td class="k">تطبيق محادثة؟</td><td>لا. ليس فيه نموذج، ولا اشتراك في نموذج</td><td>تطلب من وكيلك في محادثته، وتفتح هنا ما صنعه. و<a href="agents.html#chat">وكيل المحادثة</a> لا يرى إلا ما سمحت به</td></tr>
+      <tr><td class="k">منصة نشر؟</td><td>لا. ليس للتطبيق رابط ولا خادم</td><td>إن أردت رابطًا يفتحه غيرك، فانشر تطبيق ويب: <a href="compare.html#other">ما يناسبه غير artidir</a></td></tr>
+      <tr><td class="k">مدير ملفات؟</td><td>لا. يعرض مجلداتك، لكن المجلد الذي فيه <code>app.html</code> يفتح تطبيقًا يعمل</td><td>تبقى الملفات نفسها في Finder وفي محرّرك</td></tr>
+    </tbody>
+  </table></div>
+  <p>وإن كنت تختار بينه وبين تطبيق ويب أو تطبيق Mac، فاقرأ <a href="compare.html">متى تختار artidir</a>. وإن اخترته، <a href="docs.html">فابدأ</a>.</p>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

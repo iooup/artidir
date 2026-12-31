@@ -1,0 +1,39 @@
+{
+  "id": "A-102",
+  "title": "The core's own write is self for other subscribers and nothing for its writer",
+  "level": "A",
+  "spec": ["spec/events.md#3-self-write-echo"],
+  "fixture": "basic",
+  "principal": { "kind": "guest", "app": "apps/tasks" },
+  "steps": [
+    {
+      "call": "watch.subscribe",
+      "params": { "refs": ["main:apps/tasks/data/board.json"] },
+      "bind": { "sub": "result.subscription" }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": { "ref": "main:apps/tasks/data/board.json" },
+      "bind": { "rev": "result.revision" }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": { "ref": "main:apps/tasks/data/board.json", "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n", "baseRevision": "$rev" },
+      "bind": { "rev": "result.revision" }
+    },
+    {
+      "await": {
+        "notifications": [
+          { "method": "watch.invalidated", "params": { "subscription": "$sub", "generation": 1, "refs": ["main:apps/tasks/data/board.json"], "reason": "self" } }
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": { "name": "arti_save", "arguments": { "app": "main:apps/tasks", "file": "data/board.json", "data": { "version": 1, "columns": [] }, "baseRevision": "$rev" } }
+    },
+    { "await": { "notifications": [] } }
+  ]
+}

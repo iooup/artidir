@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "editionTitle": "The Morning Paper",
+  "deliveryTime": "06:30",
+  "tone": "analytical",
+  "maxItemsPerSection": 3,
+  "topics": [
+    {
+      "id": "city",
+      "name": "City",
+      "focus": "Transport, the harbour, what closes and what opens",
+      "active": true
+    },
+    {
+      "id": "science",
+      "name": "Science",
+      "focus": "One or two results, with how they were checked",
+      "active": true
+    },
+    {
+      "id": "books",
+      "name": "Books",
+      "focus": "Prizes, the library, the book club’s next pick",
+      "active": true
+    },
+    {
+      "id": "football",
+      "name": "كرة القدم",
+      "focus": "النتائج فقط، بلا أخبار انتقالات",
+      "active": false
+    }
+  ],
+  "mutedTerms": [
+    "celebrity",
+    "horoscope"
+  ],
+  "sourcesNote": "Three minutes at most. Name the source of each story, and leave a section out when nothing in it is worth a morning."
+}

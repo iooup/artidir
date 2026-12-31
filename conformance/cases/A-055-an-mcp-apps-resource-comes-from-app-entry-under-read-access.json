@@ -1,0 +1,41 @@
+{
+  "id": "A-055",
+  "title": "An MCP Apps resource comes from app.entry under read access",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/mcp.md#4-mcp-apps-resources"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/journal"
+    ]
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/journal/app.html"
+        },
+        "revisionOf": "apps/journal/app.html"
+      }
+    },
+    {
+      "call": "app.entry",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

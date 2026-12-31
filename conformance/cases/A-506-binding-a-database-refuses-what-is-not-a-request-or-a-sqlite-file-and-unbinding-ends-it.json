@@ -1,0 +1,201 @@
+{
+  "id": "A-506",
+  "title": "Binding a database refuses what is not a request, one of the app's own, and a file that is no SQLite database; unbinding ends it",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"databases\": {\"readings\": {\"file\": \"readings.db\", \"desc\": \"What the sensors wrote\"}, \"ledger\": {\"suggest\": \"main:lab/ledger.db\"}, \"gone\": {\"suggest\": \"main:nowhere.db\"}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/readings.db",
+        "text": "SQLite format 3\u0000 and pages\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "lab/ledger.db",
+        "text": "SQLite format 3\u0000 and pages\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "ledger-link",
+        "target": "lab/ledger.db"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.bindDatabase",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "nope",
+        "file": "main:lab/ledger.db"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bindDatabase",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "readings",
+        "file": "main:lab/ledger.db"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bindDatabase",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "ledger",
+        "file": "main:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "consent.bindDatabase",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "ledger",
+        "file": "main:lab"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "consent.bindDatabase",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "ledger",
+        "file": "main:lab/absent.db"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found"
+        }
+      }
+    },
+    {
+      "call": "consent.bindDatabase",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "ledger",
+        "file": "main:ledger-link"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "databases": [
+              {
+                "name": "gone",
+                "consent": "required"
+              },
+              {
+                "name": "ledger",
+                "consent": "granted",
+                "file": "main:lab/ledger.db"
+              },
+              {
+                "name": "readings",
+                "consent": "not_needed"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "databases": [
+            {
+              "name": "gone",
+              "granted": false
+            },
+            {
+              "name": "ledger",
+              "granted": true
+            },
+            {
+              "name": "readings",
+              "granted": true
+            }
+          ]
+        },
+        "never": [
+          "main:lab"
+        ]
+      }
+    },
+    {
+      "call": "consent.unbindDatabase",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "ledger"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "databases": [
+              {
+                "name": "gone",
+                "consent": "required"
+              },
+              {
+                "name": "ledger",
+                "consent": "required"
+              },
+              {
+                "name": "readings",
+                "consent": "not_needed"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

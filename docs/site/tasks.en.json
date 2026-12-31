@@ -1,0 +1,12 @@
+{
+ "keep": [],
+ "pairs": [
+  ["مهامك في لوحة أو قائمة، ولكل مهمة خطواتها. جرّبه في الصفحة على بيانات تجريبية، وانظر الملف الذي يتغيّر.", "Your tasks on a board or in a list, each with its own checklist. Try it on the page with sample data, and see the file that changes."],
+  ["وضع الوكيل سطرين في الوارد، فصارا مهمتين.", "The agent put two lines in the inbox, and they became two tasks."],
+  ["الأعمدة، والمهام بترتيبها وخطواتها.", "The columns, and the tasks in their order with their steps."],
+  ["كل سطر يوضع هنا يصير مهمة، ثم يُحذف الملف.", "Each line put here becomes a task, and the file is then deleted."],
+  ["أضف مواعيد", "Add due dates"],
+  ["حوّل تطبيق <b dir=\"ltr\">Tasks</b> في artidir إلى العربية: كل كلمة في صفحته، وتواريخه وأعداده، واجعل الصفحة تُقرأ من اليمين. ولا تلمس ما في <bdi>data/</bdi>.", "Put the <b dir=\"ltr\">Tasks</b> app in artidir into my language: every word of its page, its dates and numbers, and the side the page reads from. Leave everything in <bdi>data/</bdi> alone."],
+  ["أعد تطبيق <b dir=\"ltr\">Tasks</b> إلى artidir: نزّل <span dir=\"ltr\">https://artidir.com/apps/tasks.zip</span>، وضع المجلد الذي فيه داخل <bdi>apps/</bdi> في مساحة العمل. إن كان هناك مجلد باسمه فلا تلمسه واسألني. ثم شغّل <bdi>artidir check --strict</bdi> عليه وافتحه لي.", "Bring the <b dir=\"ltr\">Tasks</b> app back to artidir: download <span dir=\"ltr\">https://artidir.com/apps/tasks.zip</span>, and put the folder in it inside <bdi>apps/</bdi> in the workspace. If a folder of that name is there, leave it alone and ask me. Then run <bdi>artidir check --strict</bdi> on it and open it for me."]
+ ]
+}

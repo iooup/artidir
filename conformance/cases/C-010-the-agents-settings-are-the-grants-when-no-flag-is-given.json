@@ -1,0 +1,85 @@
+{
+  "id": "C-010",
+  "title": "The Agents settings are the grants when no flag is given",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "settings": {
+      "version": 1,
+      "folders": [
+        {
+          "ref": "main:notes"
+        }
+      ],
+      "apps": [
+        {
+          "ref": "main:apps/tasks",
+          "visible": true,
+          "edit": true
+        },
+        {
+          "ref": "gone:apps/far",
+          "visible": true
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "content": "hello\n"
+        }
+      }
+    },
+    {
+      "list": "tools",
+      "expect": {
+        "include": [
+          {
+            "name": "app_main_tasks"
+          },
+          {
+            "name": "arti_save",
+            "_meta": {
+              "ui": {
+                "visibility": [
+                  "app"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "arti_sources",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "access": [
+            {
+              "ref": "main:notes"
+            },
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": true
+            }
+          ]
+        },
+        "never": [
+          "gone:"
+        ]
+      }
+    }
+  ]
+}

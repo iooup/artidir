@@ -1,0 +1,47 @@
+{
+  "id": "C-016",
+  "title": "arti_inspect on an app lists the cards that fill it",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/format.md#31-agent-cards"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/importer/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Board importer\", \"agent\": {\"fills\": [\"main:apps/tasks/data/board.json\"], \"expect\": \"PT6H\", \"where\": \"cloud\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true
+  },
+  "steps": [
+    {
+      "tool": "arti_inspect",
+      "arguments": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "agents": [
+            {
+              "ref": "main:agents/importer",
+              "name": "Board importer",
+              "fills": [
+                "main:apps/tasks/data/board.json"
+              ],
+              "expect": "PT6H",
+              "where": "cloud",
+              "uses": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

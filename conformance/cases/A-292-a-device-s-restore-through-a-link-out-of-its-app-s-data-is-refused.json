@@ -1,0 +1,78 @@
+{
+  "id": "A-292",
+  "title": "A device's restore through a link put where its app's file was, out of its data, is refused and writes nothing there",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "before": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{\"version\": 1, \"columns\": []}\n",
+        "baseRevision": "$before"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "bind": {
+        "hello": "result.revision"
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/tasks/data/board.json"
+        }
+      }
+    },
+    {
+      "act": {
+        "symlink": {
+          "at": "apps/tasks/data/board.json",
+          "target": "../../../notes/hello.md"
+        }
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "revision": "$before",
+        "baseRevision": "$hello"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileEquals": {
+          "rel": "notes/hello.md",
+          "text": "hello\n"
+        }
+      }
+    }
+  ]
+}

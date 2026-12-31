@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git add -A)",
+      "Bash(git add -A .)",
+      "Bash(git add --all)",
+      "Bash(git add .)",
+      "Bash(git commit -a *)",
+      "Bash(git commit -am *)",
+      "Bash(git commit --all *)",
+      "Bash(git stash)",
+      "Bash(git stash -u *)",
+      "Bash(git stash --include-untracked *)",
+      "Bash(git reset --hard *)",
+      "Bash(git checkout .)",
+      "Bash(git checkout -- .)",
+      "Bash(git restore .)",
+      "Bash(git clean *)"
+    ]
+  }
+}

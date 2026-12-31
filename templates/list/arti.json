@@ -1,0 +1,18 @@
+{
+  "arti": 2,
+  "name": "List",
+  "icon": "check",
+  "accent": "#2f6f5e",
+  "inbox": {
+    "folder": "inbox",
+    "ext": "txt",
+    "desc": "Items, one a line"
+  },
+  "tile": {
+    "file": "items.json",
+    "shape": "grid"
+  },
+  "schemas": {
+    "items.json": "schemas/items.v1.json"
+  }
+}

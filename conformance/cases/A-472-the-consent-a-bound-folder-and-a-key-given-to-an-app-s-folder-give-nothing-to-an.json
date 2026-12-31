@@ -1,0 +1,210 @@
+{
+  "id": "A-472",
+  "title": "The consent, a bound folder, and a key given to an app's folder give nothing to another folder made at its Ref, and come back with it",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#33-folders",
+    "spec/format.md#39-keys"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } }, \"folders\": { \"labs\": {} } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/w"
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "labs",
+        "folder": "main:notes"
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "bind": {
+        "old": "result.instance"
+      }
+    },
+    {
+      "act": {
+        "rename": {
+          "from": "apps/w",
+          "to": "apps/away"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/w/app.html",
+          "text": "<p>new</p>\n"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/w/arti.json",
+          "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } }, \"folders\": { \"labs\": {} } }\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "required"
+            },
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "required"
+              }
+            ],
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key",
+          "main:notes\""
+        ]
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$old",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "bind": {
+        "new": "result.instance"
+      },
+      "expect": {
+        "contains": [
+          "connect-src 'none'"
+        ]
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$new",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/w"
+        }
+      }
+    },
+    {
+      "act": {
+        "rename": {
+          "from": "apps/away",
+          "to": "apps/w"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            },
+            "folders": [
+              {
+                "name": "labs",
+                "consent": "granted",
+                "folder": "main:notes"
+              }
+            ],
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "granted",
+                "key": "work-key"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$old",
+        "name": "summaries"
+      },
+      "expect": {
+        "result": {
+          "key": "work-key"
+        }
+      }
+    }
+  ]
+}

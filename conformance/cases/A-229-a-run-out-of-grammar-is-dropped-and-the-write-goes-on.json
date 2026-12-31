@@ -1,0 +1,58 @@
+{
+  "id": "A-229",
+  "title": "A run out of the grammar is dropped, and the write goes on",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/cli.md#1-verbs"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "cli",
+    "put": "apps/tasks/data/board.json",
+    "run": "Nightly 7"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "revisionOf": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "cli"
+            }
+          ]
+        },
+        "never": [
+          "\"run\""
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="776" viewBox="0 0 960 776" role="img" aria-labelledby="t d">
+<title id="t">Web apps and artidir apps, side by side</title>
+<desc id="d">Three web apps each have a page, access rules, tables, and a deploy, on a server that stays on. Three artidir apps are three folders on one core. Under them, how each runs, is built, scales, is maintained, and how big it is.</desc>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#eceef1}
+.h{font-size:22px;font-weight:600}
+.l{font-size:18px;font-weight:600}
+.r{font-size:18px}
+.w{font-size:18px;fill:#b8bdc6}
+.s{font-size:14.5px;fill:#b8bdc6}
+.p{font-size:14.5px;fill:#d5d8de}
+.m{font-size:14.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.bg{fill:#0f1114}
+.web{fill:#171a1f;stroke:#ffffff1f}
+.art{fill:#151c2b;stroke:#8bb8fa66}
+.pill{fill:#23272e;stroke:#ffffff1f}
+.base{fill:#23272e;stroke:#ffffff33}
+.core{fill:#22345a;stroke:#8bb8fa99}
+.folder{fill:#2a4478;stroke:#8bb8fa99}
+.file{fill:#101522}
+.line{stroke:#ffffff17}
+.wire{stroke:#ffffff40;stroke-width:1.5}
+.wire2{stroke:#8bb8fa99;stroke-width:1.5}
+</style>
+<rect x="0" y="0" width="960" height="776" rx="18" class="bg"/>
+<rect x="172.5" y="20.5" width="372" height="735" rx="14" class="web"/>
+<rect x="560.5" y="20.5" width="380" height="735" rx="14" class="art"/>
+<text x="194" y="57" class="h">Web apps</text>
+<text x="582" y="57" class="h">artidir apps</text>
+<text x="28" y="176" class="l">Three apps</text>
+<rect x="194.5" y="80.5" width="102" height="26" rx="6" class="pill"/>
+<text x="245" y="98.5" class="p" text-anchor="middle">page</text>
+<rect x="194.5" y="111.5" width="102" height="26" rx="6" class="pill"/>
+<text x="245" y="129.5" class="p" text-anchor="middle">access</text>
+<rect x="194.5" y="142.5" width="102" height="26" rx="6" class="pill"/>
+<text x="245" y="160.5" class="p" text-anchor="middle">tables</text>
+<rect x="194.5" y="173.5" width="102" height="26" rx="6" class="pill"/>
+<text x="245" y="191.5" class="p" text-anchor="middle">deploy</text>
+<path d="M245 200.500V222" class="wire"/>
+<rect x="307.5" y="80.5" width="102" height="26" rx="6" class="pill"/>
+<text x="358" y="98.5" class="p" text-anchor="middle">page</text>
+<rect x="307.5" y="111.5" width="102" height="26" rx="6" class="pill"/>
+<text x="358" y="129.5" class="p" text-anchor="middle">access</text>
+<rect x="307.5" y="142.5" width="102" height="26" rx="6" class="pill"/>
+<text x="358" y="160.5" class="p" text-anchor="middle">tables</text>
+<rect x="307.5" y="173.5" width="102" height="26" rx="6" class="pill"/>
+<text x="358" y="191.5" class="p" text-anchor="middle">deploy</text>
+<path d="M358 200.500V222" class="wire"/>
+<rect x="420.5" y="80.5" width="102" height="26" rx="6" class="pill"/>
+<text x="471" y="98.5" class="p" text-anchor="middle">page</text>
+<rect x="420.5" y="111.5" width="102" height="26" rx="6" class="pill"/>
+<text x="471" y="129.5" class="p" text-anchor="middle">access</text>
+<rect x="420.5" y="142.5" width="102" height="26" rx="6" class="pill"/>
+<text x="471" y="160.5" class="p" text-anchor="middle">tables</text>
+<rect x="420.5" y="173.5" width="102" height="26" rx="6" class="pill"/>
+<text x="471" y="191.5" class="p" text-anchor="middle">deploy</text>
+<path d="M471 200.500V222" class="wire"/>
+<rect x="194.5" y="222.5" width="328" height="54" rx="10" class="base"/>
+<text x="358" y="246" class="r" text-anchor="middle">A server or a platform</text>
+<text x="358" y="266" class="s" text-anchor="middle">stays on for all of them</text>
+<path d="M582.5 96a8 8 0 0 1 8-8h26l10 12h52a8 8 0 0 1 8 8v80a8 8 0 0 1-8 8h-88a8 8 0 0 1-8-8z" class="folder"/>
+<rect x="591" y="112" width="87" height="30" rx="5" class="file"/>
+<text x="634.5" y="132" class="m" text-anchor="middle">app.html</text>
+<rect x="591" y="150" width="87" height="30" rx="5" class="file"/>
+<text x="634.5" y="170" class="m" text-anchor="middle">data/</text>
+<path d="M634 196V222" class="wire2"/>
+<path d="M698.5 96a8 8 0 0 1 8-8h26l10 12h52a8 8 0 0 1 8 8v80a8 8 0 0 1-8 8h-88a8 8 0 0 1-8-8z" class="folder"/>
+<rect x="707" y="112" width="87" height="30" rx="5" class="file"/>
+<text x="750.5" y="132" class="m" text-anchor="middle">app.html</text>
+<rect x="707" y="150" width="87" height="30" rx="5" class="file"/>
+<text x="750.5" y="170" class="m" text-anchor="middle">data/</text>
+<path d="M750 196V222" class="wire2"/>
+<path d="M814.5 96a8 8 0 0 1 8-8h26l10 12h52a8 8 0 0 1 8 8v80a8 8 0 0 1-8 8h-88a8 8 0 0 1-8-8z" class="folder"/>
+<rect x="823" y="112" width="87" height="30" rx="5" class="file"/>
+<text x="866.5" y="132" class="m" text-anchor="middle">app.html</text>
+<rect x="823" y="150" width="87" height="30" rx="5" class="file"/>
+<text x="866.5" y="170" class="m" text-anchor="middle">data/</text>
+<path d="M866 196V222" class="wire2"/>
+<rect x="582.5" y="222.5" width="336" height="54" rx="10" class="core"/>
+<text x="750" y="246" class="r" text-anchor="middle" font-weight="600">artidir</text>
+<text x="750" y="266" class="s" text-anchor="middle">one core for all of them</text>
+<path d="M28 296.5h128" class="line"/>
+<path d="M194 296.5h328" class="line"/>
+<path d="M582 296.5h336" class="line"/>
+<text x="28" y="336" class="l">Running</text>
+<text x="194" y="336" class="w">A server or a platform</text>
+<text x="582" y="336" class="r">Nothing runs for an app</text>
+<text x="194" y="361" class="w">stays on.</text>
+<text x="582" y="361" class="r">that is closed.</text>
+<path d="M28 386.5h128" class="line"/>
+<path d="M194 386.5h328" class="line"/>
+<path d="M582 386.5h336" class="line"/>
+<text x="28" y="426" class="l">Building</text>
+<text x="194" y="426" class="w">A page, tables, and access rules,</text>
+<text x="582" y="426" class="r">One page, written by your agent.</text>
+<text x="194" y="451" class="w">then a build and a deploy.</text>
+<text x="582" y="451" class="r">No build, and no deploy.</text>
+<path d="M28 476.5h128" class="line"/>
+<path d="M194 476.5h328" class="line"/>
+<path d="M582 476.5h336" class="line"/>
+<text x="28" y="516" class="l">Scaling</text>
+<text x="194" y="516" class="w">Each app adds its own tables,</text>
+<text x="582" y="516" class="r">Each app adds one folder.</text>
+<text x="194" y="541" class="w">access rules, and deploy.</text>
+<text x="582" y="541" class="r">The core stays the same.</text>
+<path d="M28 566.5h128" class="line"/>
+<path d="M194 566.5h328" class="line"/>
+<path d="M582 566.5h336" class="line"/>
+<text x="28" y="606" class="l">Maintenance</text>
+<text x="194" y="606" class="w">An edit, then another deploy.</text>
+<text x="582" y="606" class="r">Your agent edits the page.</text>
+<text x="194" y="631" class="w">The server needs updates too.</text>
+<text x="582" y="631" class="r">The data stays as it is.</text>
+<path d="M28 656.5h128" class="line"/>
+<path d="M194 656.5h328" class="line"/>
+<path d="M582 656.5h336" class="line"/>
+<text x="28" y="696" class="l">Size</text>
+<text x="194" y="696" class="w">The page, its libraries, and</text>
+<text x="582" y="696" class="r">A template’s page is 5.8 to 26 KB,</text>
+<text x="194" y="721" class="w">what it needs on the server.</text>
+<text x="582" y="721" class="r">in 3 to 6 files.</text>
+</svg>

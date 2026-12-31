@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "columns": [
+    {
+      "id": "next",
+      "title": "Next"
+    },
+    {
+      "id": "doing",
+      "title": "Doing"
+    },
+    {
+      "id": "done",
+      "title": "Done"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "passport",
+      "title": "Renew the passport",
+      "column": "next",
+      "notes": "It runs out in March; the office wants six weeks.",
+      "tags": [
+        "errands"
+      ],
+      "checklist": [
+        {
+          "text": "Fill in the form",
+          "done": false
+        },
+        {
+          "text": "Two photos, plain background",
+          "done": false
+        },
+        {
+          "text": "Pay the fee",
+          "done": false
+        }
+      ],
+      "created": "2026-09-24"
+    },
+    {
+      "id": "dentist",
+      "title": "Book the dentist for October",
+      "column": "next",
+      "tags": [
+        "health"
+      ],
+      "created": "2026-09-26"
+    },
+    {
+      "id": "garden",
+      "title": "Get the garden ready for winter",
+      "column": "doing",
+      "notes": "Bulbs go in before the first frost.",
+      "tags": [
+        "home"
+      ],
+      "checklist": [
+        {
+          "text": "Order tulip bulbs",
+          "done": true
+        },
+        {
+          "text": "Clear the east bed",
+          "done": false
+        },
+        {
+          "text": "Bring the chairs into the shed",
+          "done": false
+        }
+      ],
+      "created": "2026-09-20"
+    },
+    {
+      "id": "photos",
+      "title": "ترتيب صور الرحلة",
+      "column": "doing",
+      "notes": "ألبوم صغير للعائلة قبل العيد.",
+      "tags": [
+        "عائلة"
+      ],
+      "checklist": [
+        {
+          "text": "اختيار أفضل عشرين صورة",
+          "done": true
+        },
+        {
+          "text": "طباعة ألبوم صغير",
+          "done": false
+        }
+      ],
+      "created": "2026-09-22"
+    },
+    {
+      "id": "taxes",
+      "title": "Send the quarterly tax estimate",
+      "column": "done",
+      "tags": [
+        "money"
+      ],
+      "checklist": [
+        {
+          "text": "Add up the invoices",
+          "done": true
+        },
+        {
+          "text": "Pay before the 30th",
+          "done": true
+        }
+      ],
+      "created": "2026-09-15"
+    },
+    {
+      "id": "door",
+      "title": "Fix the squeaky back door",
+      "column": "done",
+      "tags": [
+        "home"
+      ],
+      "created": "2026-09-18"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "A-494",
+  "title": "`app.state` with `at` gives the files of the moment, each with its revision then, and nothing writable",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/bridge.md#2-handshake"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{\"version\": 1, \"columns\": [{\"id\": \"next\", \"title\": \"Next\"}]}",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks/data/board.json"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json",
+        "content": "{}"
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "$at"
+      },
+      "expect": {
+        "result": {
+          "writable": false,
+          "truncated": false,
+          "files": [
+            {
+              "file": "data/board.json",
+              "revision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee",
+              "state": "valid",
+              "writable": false
+            }
+          ]
+        },
+        "never": [
+          "new.json",
+          "proposes"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "id": "C-037",
+  "title": "A device undoes an agent's run where it may write, is refused another app's data, and undoes its undo",
+  "level": "C",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "allowWrite": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "device": {
+      "name": "Kitchen phone",
+      "writes": [
+        "main:apps/tasks"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "next",
+              "title": "Next"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/journal",
+        "file": "data/entries.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/journal",
+        "file": "data/entries.json",
+        "data": [
+          {
+            "day": 1
+          }
+        ],
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "run": "entries.0.run"
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            },
+            {
+              "ref": "main:apps/journal/data/entries.json",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "write"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "bind": {
+        "undo": "run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            },
+            {
+              "ref": "main:apps/journal/data/entries.json",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "write"
+              }
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [] }\n"
+        },
+        "fileUnchanged": "apps/journal/data/entries.json"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "device",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "undone"
+            },
+            {
+              "ref": "main:apps/journal/data/entries.json",
+              "state": "restore"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "device",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            }
+          ]
+        },
+        "fileUnchanged": "apps/journal/data/entries.json"
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "expect": {
+        "result": {
+          "content": {
+            "version": 1,
+            "columns": [
+              {
+                "id": "next",
+                "title": "Next"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

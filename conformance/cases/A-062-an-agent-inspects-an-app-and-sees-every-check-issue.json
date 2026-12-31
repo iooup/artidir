@@ -1,0 +1,103 @@
+{
+  "id": "A-062",
+  "title": "An agent inspects an app and sees its schemas' Refs and every check issue",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/web/app.html",
+        "text": "<!doctype html><script>indexedDB.open('x')</script>"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks",
+      "main:apps/web"
+    ]
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_inspect",
+        "arguments": {
+          "ref": "main:apps/tasks"
+        }
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks",
+          "kind": "app",
+          "manifest": {
+            "state": "valid"
+          },
+          "contract": {
+            "schemas": [
+              {
+                "match": "board.json",
+                "schema": "main:apps/tasks/schemas/board.v1.json",
+                "state": "valid"
+              }
+            ]
+          },
+          "issues": []
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_inspect",
+        "arguments": {
+          "ref": "main:apps/web"
+        }
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "issues": [
+            {
+              "code": "uses_web_storage",
+              "severity": "warning"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_inspect",
+        "arguments": {
+          "ref": "main:apps/tasks/data/board.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "kind": "file",
+          "issues": []
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_inspect",
+        "arguments": {
+          "ref": "main:notes"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

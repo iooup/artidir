@@ -1,0 +1,65 @@
+{
+  "id": "A-140",
+  "title": "An agent is late when any fill it holds to an expect is, though another was just written",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#31-agent-cards"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/mixed/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Mixed\", \"agent\": {\"fills\": [\"main:apps/journal/data\", \"main:notes/hello.md\"], \"expect\": \"P1D\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/data/today.md",
+        "text": "written now\n"
+      }
+    },
+    {
+      "touch": {
+        "rel": "notes/hello.md",
+        "modified": "2020-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/mixed",
+              "expect": "P1D",
+              "state": "late",
+              "fills": [
+                {
+                  "ref": "main:apps/journal/data",
+                  "file": "main:apps/journal/data/today.md",
+                  "expect": "P1D",
+                  "late": false
+                },
+                {
+                  "ref": "main:notes/hello.md",
+                  "file": "main:notes/hello.md",
+                  "modified": "2020-01-01T00:00:00Z",
+                  "expect": "P1D",
+                  "late": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "B-021",
+  "title": "A new folder under data/ is announced, then watched like the rest",
+  "level": "B",
+  "spec": [
+    "spec/bridge.md#5-artidir-extensions",
+    "spec/events.md#4-consumers"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/probe/data/notes.md",
+        "text": "first"
+      }
+    }
+  ],
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-021-new-folder.html"
+  },
+  "acts": [
+    {
+      "after": "ready",
+      "act": {
+        "write": {
+          "rel": "apps/probe/data/week/monday.md",
+          "text": "one"
+        }
+      }
+    },
+    {
+      "after": "watching",
+      "act": {
+        "write": {
+          "rel": "apps/probe/data/week/monday.md",
+          "text": "two"
+        }
+      }
+    },
+    {
+      "after": "deep",
+      "act": {
+        "write": {
+          "rel": "apps/probe/data/week/notes/a.md",
+          "text": "one"
+        }
+      }
+    },
+    {
+      "after": "deeper",
+      "act": {
+        "write": {
+          "rel": "apps/probe/data/week/notes/a.md",
+          "text": "two"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "results": {
+      "folder": "data/week",
+      "listed": "data/week/monday.md",
+      "inner": "data/week/monday.md",
+      "nested": "data/week/notes",
+      "deep-file": "data/week/notes/a.md"
+    }
+  }
+}

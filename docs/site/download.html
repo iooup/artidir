@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نزّل artidir</title>
+<meta name="description" content="تطبيق artidir لـ Mac وiPhone وiPad، وأمر تثبيته على خادم Linux، وما يحتاجه كل واحد.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/figures.css">
+<link rel="stylesheet" href="assets/download.css">
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/download.js"></script>
+</head>
+<body class="p-download">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="g-window" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/></symbol><symbol id="g-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol><symbol id="g-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol></svg>
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a></nav><!-- language --><a class="btn line" href="download.html" aria-current="page">نزّل artidir</a></header>
+<main id="main">
+<section class="hero">
+<h1>نزّل artidir</h1>
+</section>
+<div class="ways">
+<section class="way" data-os="mac">
+<svg class="g" aria-hidden="true"><use href="#g-window"/></svg>
+<div><h2><bdi>Mac</bdi></h2><span class="this" hidden>جهازك هذا</span>
+<p><span><bdi>macOS 15</bdi> أو أحدث، بمعالج <bdi>Apple silicon</bdi></span><a href="mac.html#get">خطوات التثبيت</a></p></div>
+<a class="btn" href="https://releases.artidir.com/mac/artidir.dmg">نزّل لـ <bdi>Mac</bdi></a>
+<div class="or"><p>أو بهذين الأمرين، إن كان عندك <bdi>Homebrew</bdi>:</p>
+<div class="cmd" dir="ltr"><code>brew tap iooup/artidir https://github.com/iooup/artidir</code><button type="button" data-copy>نسخ</button></div>
+<div class="cmd" dir="ltr"><code>brew install --cask iooup/artidir/artidir</code><button type="button" data-copy>نسخ</button></div></div>
+</section>
+<section class="way" data-os="ios">
+<svg class="g" aria-hidden="true"><use href="#g-phone"/></svg>
+<div><h2><bdi>iPhone</bdi> و<bdi>iPad</bdi></h2><span class="this" hidden>جهازك هذا</span>
+<p><span><bdi>iOS 27</bdi> أو أحدث، من TestFlight</span><a href="iphone.html#get">خطوات التثبيت</a></p></div>
+<a class="btn" href="https://testflight.apple.com/join/ygD1Ydrk">جرّبه عبر TestFlight</a>
+</section>
+<section class="way" data-os="linux">
+<svg class="g" aria-hidden="true"><use href="#g-server"/></svg>
+<div><h2>خادم <bdi>Linux</bdi></h2><span class="this" hidden>جهازك هذا</span>
+<p><span><bdi dir="ltr">x86_64</bdi> أو <bdi dir="ltr">aarch64</bdi>، بلا نافذة</span><a href="linux.html#get">خطوات التثبيت</a></p></div>
+<div class="or"><div class="cmd" dir="ltr"><code>curl -fsSL https://releases.artidir.com/install.sh | sh</code><button type="button" data-copy>نسخ</button></div></div>
+</section>
+</div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

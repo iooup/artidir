@@ -1,0 +1,65 @@
+{
+  "id": "A-048",
+  "title": "An agent replaces an app's entry with a base revision",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowCode": [
+      "main:apps/journal"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/journal/app.html"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_update_app",
+        "arguments": {
+          "app": "main:apps/journal",
+          "text": "<!doctype html>\n<p>Journal, version 2.</p>\n",
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "revisionOf": "apps/journal/app.html",
+        "fileEquals": {
+          "rel": "apps/journal/app.html",
+          "text": "<!doctype html>\n<p>Journal, version 2.</p>\n"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_update_app",
+        "arguments": {
+          "app": "main:apps/journal",
+          "text": "<!doctype html>\n<p>stale</p>\n",
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "fileEquals": {
+          "rel": "apps/journal/app.html",
+          "text": "<!doctype html>\n<p>Journal, version 2.</p>\n"
+        }
+      }
+    }
+  ]
+}

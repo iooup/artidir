@@ -1,0 +1,9 @@
+{
+  "arti": 2,
+  "name": "الأسعار",
+  "icon": "tag",
+  "accent": "#4fb286",
+  "schemas": {
+    "list.json": "schemas/list.v1.json"
+  }
+}

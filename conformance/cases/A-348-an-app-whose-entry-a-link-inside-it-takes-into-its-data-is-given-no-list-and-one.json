@@ -1,0 +1,110 @@
+{
+  "id": "A-348",
+  "title": "An app whose entry a link inside it takes into its data/ is given no list, and one whose manifest names its entry in data/ may be",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/format.md#36-lists-a-page-may-be-given",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"entry\": \"web/index.html\", \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/data/index.html",
+        "text": "<p>a page its data grants write</p>\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/room/web",
+        "target": "data"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/named/arti.json",
+        "text": "{\"arti\": 2, \"entry\": \"data/index.html\", \"catalog\": {\"waiting\": {}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/named/data/index.html",
+        "text": "<p>a page named in data</p>\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "link",
+            "ref": "main:apps/room/web/index.html"
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required",
+                "refused": "link"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/named",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        },
+        "never": [
+          "\"refused\""
+        ]
+      },
+      "as": "shell"
+    }
+  ]
+}

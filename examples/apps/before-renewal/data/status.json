@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "at": "2026-12-24T07:00:00+03:00",
+  "sampleDay": "2026-12-24",
+  "files": [
+    "data/documents/car-insurance.md",
+    "data/documents/cloud.md",
+    "data/documents/design-trial.md",
+    "data/documents/domain.md",
+    "data/documents/fridge.md",
+    "data/documents/gym.md",
+    "data/documents/laptop.md",
+    "data/documents/lease.md",
+    "data/documents/passport.md",
+    "data/documents/phone.md"
+  ]
+}

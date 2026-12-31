@@ -1,0 +1,249 @@
+{
+  "id": "A-153",
+  "title": "A file in a bound folder is named below it, a link out of it is forbidden, and no error says where the folder is",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/refs-and-storage.md#3-secure-resolution"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {\"desc\": \"The labs to show on one page\", \"suggest\": \"main:apps\"}, \"notes\": {}}}\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/tasks/data/out.md",
+        "target": "../../../notes/hello.md"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/tasks/elsewhere",
+        "target": "../../notes"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "labs": "main:apps/tasks"
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "../notes/hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "/etc/hosts"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "dir": ".."
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "data/out.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "folder": "labs"
+          }
+        },
+        "never": [
+          "main:",
+          "\"ref\""
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "nowhere",
+          "file": "data/board.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "folder": "nowhere"
+          }
+        },
+        "never": [
+          "main:",
+          "\"ref\""
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "dir": "elsewhere"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "folder": "labs"
+          }
+        },
+        "never": [
+          "main:",
+          "\"ref\""
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "data/absent.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "folder": "labs"
+          }
+        },
+        "never": [
+          "main:",
+          "\"ref\""
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "dir": "absent"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found",
+          "data": {
+            "folder": "labs"
+          }
+        },
+        "never": [
+          "main:",
+          "\"ref\""
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_list",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "dir": "data"
+        }
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "file": "data/board.json",
+              "kind": "file"
+            }
+          ]
+        },
+        "never": [
+          "out.md"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "data/board.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "labs",
+          "file": "data/board.json"
+        }
+      }
+    }
+  ]
+}

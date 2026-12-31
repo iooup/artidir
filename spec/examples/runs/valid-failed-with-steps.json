@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "start": "2026-10-06T20:15:04Z",
+  "end": "2026-10-06T20:15:32.250Z",
+  "outcome": "failed",
+  "job": "eod",
+  "note": "The quotes did not come; the board keeps yesterday's",
+  "steps": [
+    { "step": "Statistics", "ok": true, "note": "2 opened, 2 closed" },
+    { "step": "Quotes", "ok": false, "note": "the feed answered 503" }
+  ],
+  "wrote": [
+    { "ref": "main:apps/options-lab/data/status.json", "revision": "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef" }
+  ]
+}

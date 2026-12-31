@@ -1,0 +1,110 @@
+{
+  "id": "A-287",
+  "title": "A device's undo leaves a file changed since the run that made it",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json",
+        "content": "{\"n\": 1}\n"
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "by": "Kitchen phone",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "bind": {
+        "shell": "result.run"
+      }
+    },
+    {
+      "call": "history.undo",
+      "params": {
+        "run": "$shell"
+      },
+      "bind": {
+        "undo": "result.run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/new.json",
+              "state": "restore"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json",
+        "content": "{\"n\": 2}\n",
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "call": "history.plan",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/new.json",
+              "state": "changed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/new.json",
+              "state": "changed"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/new.json",
+          "text": "{\"n\": 2}\n"
+        }
+      }
+    }
+  ]
+}

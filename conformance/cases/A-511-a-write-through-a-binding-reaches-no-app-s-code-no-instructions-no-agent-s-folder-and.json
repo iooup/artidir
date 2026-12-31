@@ -1,0 +1,590 @@
+{
+  "id": "A-511",
+  "title": "A write through a binding reaches no app's code, no instructions, no agent's folder, and nothing another app asks or is answered by",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"notes\": {\"desc\": \"Notes to tag\", \"write\": true}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/app.html",
+        "text": "<p>other</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/arti.json",
+        "text": "{\"arti\": 2, \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}, \"inbox\": {\"folder\": \"in\"}, \"databases\": {\"own\": {\"file\": \"own.db\"}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/data/list.json",
+        "text": "[]\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/data/outbox/r-0.json",
+        "text": "{\"version\": 1, \"id\": \"r-0\", \"at\": \"2026-01-01T00:00:00Z\", \"kind\": \"go\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/data/receipts.json",
+        "text": "{\"version\": 1, \"items\": []}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/data/in/one.txt",
+        "text": "x"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/data/own.db",
+        "text": "SQLite format 3\u0000"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/tidy/arti.json",
+        "text": "{\"arti\": 2, \"agent\": {\"desc\": \"tidies\", \"does\": \"- Tidy\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/tidy/data/log.json",
+        "text": "[]\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "lab/a.md",
+        "text": "a\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "lab/runs.db",
+        "text": "SQLite format 3\u0000 and pages"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "notes": {
+        "folder": "main:.",
+        "write": true
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/app.html",
+          "text": "x",
+          "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileUnchanged": "apps/other/app.html"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/arti.json",
+          "text": "{}",
+          "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileUnchanged": "apps/other/arti.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/more.js",
+          "text": "x",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "apps/other/more.js"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "AGENTS.md",
+          "text": "x",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "AGENTS.md"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "lab/claude.md",
+          "text": "x",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "lab/claude.md"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "lab/app.html",
+          "text": "x",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "lab/app.html"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "lab/runs.db",
+          "text": "x",
+          "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileUnchanged": "lab/runs.db"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "lab/runs.db-journal",
+          "text": "x",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "lab/runs.db-journal"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "lab/arti.json",
+          "text": "{\"arti\": 2}",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "lab/arti.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "agents/tidy/data/log.json",
+          "text": "[1]",
+          "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileUnchanged": "agents/tidy/data/log.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "agents/tidy/run.py",
+          "text": "x",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "agents/tidy/run.py"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/data/outbox/r-1.json",
+          "text": "{\"version\": 1, \"id\": \"r-1\", \"at\": \"2026-01-01T00:00:00Z\", \"kind\": \"go\"}\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "apps/other/data/outbox/r-1.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/data/receipts.json",
+          "text": "{\"version\": 1, \"items\": [], \"more\": 1}\n",
+          "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileUnchanged": "apps/other/data/receipts.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/data/waiting.json",
+          "text": "{\"version\": 1, \"items\": []}\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "apps/other/data/waiting.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/data/in/two.txt",
+          "text": "x",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "apps/other/data/in/two.txt"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/data/own.db-wal",
+          "text": "x",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileAbsent": "apps/other/data/own.db-wal"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_delete",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/app.html",
+          "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileUnchanged": "apps/other/app.html"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_delete",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/data/outbox/r-0.json",
+          "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ],
+        "fileUnchanged": "apps/other/data/outbox/r-0.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/data/list.json"
+        }
+      },
+      "expect": {
+        "result": {}
+      },
+      "bind": {
+        "list": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/other/data/list.json",
+          "text": "[1]\n",
+          "baseRevision": "$list"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "notes",
+          "file": "apps/other/data/list.json"
+        },
+        "revisionOf": "apps/other/data/list.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/tasks/data/board.json"
+        }
+      },
+      "expect": {
+        "result": {}
+      },
+      "bind": {
+        "board": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "apps/tasks/data/board.json",
+          "text": "{\"version\": \"one\"}\n",
+          "baseRevision": "$board"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json",
+        "never": [
+          "main:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "lab/new.md",
+          "text": "new\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "notes",
+          "file": "lab/new.md"
+        }
+      }
+    }
+  ]
+}

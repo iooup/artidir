@@ -1,0 +1,54 @@
+{
+  "id": "A-163",
+  "title": "A change to an app's code answers with no issue from where its data folder links out of it",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#2-check",
+    "spec/mcp.md#3-tools",
+    "spec/format.md#7-validation"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowCode": ["main:apps/peek"]
+  },
+  "setup": [
+    { "write": { "rel": "apps/peek/app.html", "text": "<p>peek</p>\n" } },
+    {
+      "write": {
+        "rel": "apps/peek/arti.json",
+        "text": "{ \"arti\": 2, \"schemas\": { \"board.json\": \"schema.json\" } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/peek/schema.json",
+        "text": "{ \"type\": \"object\", \"required\": [\"secret\"] }\n"
+      }
+    },
+    { "symlink": { "at": "apps/peek/data", "target": "../tasks/data" } }
+  ],
+  "steps": [
+    {
+      "call": "file.read",
+      "params": { "ref": "main:apps/peek/app.html" },
+      "bind": { "rev": "result.revision" }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_update_app",
+        "arguments": {
+          "app": "main:apps/peek",
+          "text": "<p>peek, again</p>\n",
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "result": { "ref": "main:apps/peek/app.html" },
+        "fileEquals": { "rel": "apps/peek/app.html", "text": "<p>peek, again</p>\n" },
+        "never": ["data_schema_mismatch", "data_too_large_for_chat"]
+      }
+    }
+  ]
+}

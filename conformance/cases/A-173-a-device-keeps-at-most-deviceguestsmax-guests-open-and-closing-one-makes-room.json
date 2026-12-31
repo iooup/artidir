@@ -1,0 +1,120 @@
+{
+  "id": "A-173",
+  "title": "A device keeps at most DeviceGuestsMax guests open, and closing one makes room",
+  "level": "A",
+  "spec": [
+    "spec/api.md#1-transport-neutral-envelope",
+    "spec/limits.md"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device"
+  },
+  "steps": [
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "bind": {
+        "g1": "result.instance"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "bind": {
+        "g2": "result.instance"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "bind": {
+        "g3": "result.instance"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "bind": {
+        "g4": "result.instance"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "bind": {
+        "g5": "result.instance"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "bind": {
+        "g6": "result.instance"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "bind": {
+        "g7": "result.instance"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "bind": {
+        "g8": "result.instance"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "expect": {
+        "error": {
+          "reason": "busy"
+        }
+      }
+    },
+    {
+      "call": "guest.close",
+      "params": {
+        "instance": "$g8"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "kind": "app"
+          }
+        }
+      }
+    }
+  ]
+}

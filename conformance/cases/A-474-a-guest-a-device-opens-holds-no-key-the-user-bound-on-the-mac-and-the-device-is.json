@@ -1,0 +1,125 @@
+{
+  "id": "A-474",
+  "title": "A guest a device opens holds no key the user bound on the Mac, and the device is never told which",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/bridge.md#2-handshake"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "device"
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "bind": {
+        "inst": "result.instance"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key",
+          "\"granted\""
+        ]
+      }
+    },
+    {
+      "call": "guest.key",
+      "as": "shell",
+      "params": {
+        "instance": "$inst",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$inst",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "keys": [
+            {
+              "name": "summaries",
+              "granted": false
+            }
+          ]
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    }
+  ]
+}

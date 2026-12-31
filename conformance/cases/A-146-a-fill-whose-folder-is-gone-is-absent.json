@@ -1,0 +1,51 @@
+{
+  "id": "A-146",
+  "title": "A fill whose folder is gone is absent; one whose file is not written yet is not",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#31-agent-cards"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/stale/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Stale\", \"agent\": {\"fills\": [\"main:apps/reports/data\", \"main:apps/journal/data/brief.json\"]}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/stale",
+              "fills": [
+                {
+                  "ref": "main:apps/reports/data",
+                  "readable": true,
+                  "absent": true
+                },
+                {
+                  "ref": "main:apps/journal/data/brief.json",
+                  "readable": true,
+                  "app": "main:apps/journal"
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "\"absent\":true,\"app\":\"main:apps/journal\""
+        ]
+      }
+    }
+  ]
+}

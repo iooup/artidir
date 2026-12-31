@@ -1,0 +1,63 @@
+{
+  "id": "A-038",
+  "title": "History keeps deleted bytes and restores them",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "fileAbsent": "notes/hello.md"
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "delete",
+              "principal": "shell",
+              "available": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "revision": "$rev"
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "notes/hello.md",
+          "text": "hello\n"
+        }
+      }
+    }
+  ]
+}

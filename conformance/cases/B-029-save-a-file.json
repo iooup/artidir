@@ -1,0 +1,42 @@
+{
+  "id": "B-029",
+  "title": "A page saves a file it made only where the user chooses, once for each press, and never one at an address",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#1-guest-container",
+    "spec/bridge.md#6-other-mcp-apps-requests-in-the-desktop-host"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-029-save-a-file.html"
+  },
+  "listen": [
+    "http"
+  ],
+  "user": [
+    { "after": "link", "click": [40, 20], "save": true },
+    { "after": "cancel", "click": [40, 100] },
+    { "after": "bytes", "click": [40, 100], "save": true },
+    { "after": "name", "click": [40, 100], "save": true },
+    { "after": "address", "click": [40, 100], "save": true }
+  ],
+  "expect": {
+    "results": {
+      "unasked": "refused",
+      "again": "refused",
+      "named": "saved {}",
+      "address-link": "error -32602",
+      "two": "error -32602"
+    },
+    "saves": [
+      { "name": "report.csv", "text": "a,b\n1,\u0663\n" },
+      { "name": "notes.txt" },
+      { "name": "hi.bin", "text": "hi" },
+      { "name": "run.command", "text": "x" }
+    ],
+    "silent": [
+      "http"
+    ]
+  }
+}

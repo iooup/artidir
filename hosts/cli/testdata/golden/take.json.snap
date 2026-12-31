@@ -1,0 +1,10 @@
+---
+source: hosts/cli/tests/take.rs
+---
+{
+  "content": "{\n  \"at\": \"2026-12-19T12:50:00+03:00\",\n  \"id\": \"m-2\",\n  \"kind\": \"message\",\n  \"text\": \"Run the tests again\",\n  \"version\": 1\n}\n",
+  "id": "m-2",
+  "ref": "main:apps/desk/data/outbox/m-2.json",
+  "reportVersion": 1,
+  "revision": "sha256:9813f6bf0d575b31ed3d3305d627958967327fd233563823a49b49bbd9dce0a2"
+}

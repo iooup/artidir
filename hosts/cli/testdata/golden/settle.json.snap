@@ -1,0 +1,10 @@
+---
+source: hosts/cli/tests/take.rs
+---
+{
+  "id": "m-2",
+  "ref": "main:apps/desk/data/receipts.json",
+  "reportVersion": 1,
+  "revision": "sha256:19dfd965eedb870452ece2bb224e7ae4f39a3cfdd86ef0d3b64d99f32ac90ef4",
+  "status": "done"
+}

@@ -1,0 +1,101 @@
+{
+  "id": "A-060",
+  "title": "A manifest's fields without a meaning gain nothing",
+  "level": "A",
+  "spec": [
+    "spec/format.md#3-manifest-optional"
+  ],
+  "fixture": "inert",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/inert"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/inert"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "valid",
+            "issues": [
+              {
+                "code": "field_inert",
+                "severity": "advisory",
+                "at": "/type"
+              },
+              {
+                "code": "field_inert",
+                "severity": "advisory",
+                "at": "/data"
+              },
+              {
+                "code": "field_inert",
+                "severity": "advisory",
+                "at": "/live"
+              },
+              {
+                "code": "field_inert",
+                "severity": "advisory",
+                "at": "/protocol"
+              },
+              {
+                "code": "field_inert",
+                "severity": "advisory",
+                "at": "/include"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/read.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/inert/log.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/inert/log.json",
+        "content": "{ \"entries\": [1] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/inert/log.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/inert/data/log.json",
+        "content": "{ \"entries\": [] }\n"
+      },
+      "expect": {
+        "revisionOf": "apps/inert/data/log.json"
+      }
+    }
+  ]
+}

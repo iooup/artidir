@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "date": "2026-09-29",
+  "trades": [
+    {
+      "id": "20260929-1",
+      "kind": "trade",
+      "symbol": "MES",
+      "side": "short",
+      "time": "10:15",
+      "setup": "fade",
+      "entry": 6031,
+      "stop": 6036,
+      "target": 6021,
+      "exit": 6036,
+      "qty": 2,
+      "plan": false,
+      "grade": "C",
+      "mistakes": [
+        "Early entry"
+      ],
+      "notes": "دخلت قبل أن تُغلق الشمعة.\nالدرس: أنتظر الإغلاق، ولو فاتتني الصفقة.",
+      "tags": [
+        "انتظار"
+      ],
+      "shots": [
+        "shots/2026-09-29-10.18.42.webp"
+      ],
+      "createdAt": "2026-09-29T21:01:00.000Z",
+      "updatedAt": "2026-09-29T21:01:00.000Z"
+    },
+    {
+      "id": "20260929-2",
+      "kind": "skip",
+      "symbol": "MCL",
+      "side": "long",
+      "time": "11:05",
+      "setup": "pullback",
+      "qty": 1,
+      "notes": "Skipped: the inventory report was ten minutes away.",
+      "createdAt": "2026-09-29T21:02:00.000Z",
+      "updatedAt": "2026-09-29T21:02:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "id": "A-505",
+  "title": "A page writes in no database of its app's own, nor in a file SQLite keeps beside one, and queries none the user has not chosen",
+  "level": "A",
+  "spec": [
+    "spec/format.md#311-databases",
+    "spec/bridge.md#4-tools",
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"databases\": {\"readings\": {\"file\": \"readings.db\", \"desc\": \"What the sensors wrote\"}, \"ledger\": {\"suggest\": \"main:lab/ledger.db\"}, \"gone\": {\"suggest\": \"main:nowhere.db\"}}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/readings.db",
+        "text": "SQLite format 3\u0000 and pages\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "lab/ledger.db",
+        "text": "SQLite format 3\u0000 and pages\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/desk/data/readings.db"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/readings.db",
+          "text": "mine\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/READINGS.db-wal",
+          "text": "mine\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/readings.db-shm",
+          "text": "mine\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/readings.db-journal",
+          "text": "mine\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_delete",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/readings.db",
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileEquals": {
+          "rel": "apps/desk/data/readings.db",
+          "text": "SQLite format 3\u0000 and pages\n"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/readings.db.md",
+          "text": "mine\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "data/readings.db.md"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_query",
+        "arguments": {
+          "app": "main:apps/desk",
+          "database": "ledger",
+          "sql": "select 1"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "database": "ledger"
+          }
+        },
+        "never": [
+          "main:lab"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_query",
+        "arguments": {
+          "app": "main:apps/desk",
+          "database": "other",
+          "sql": "select 1"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "database": "other"
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_query",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "database": "readings",
+          "sql": "select 1"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_query",
+        "arguments": {
+          "app": "main:apps/desk",
+          "database": "readings",
+          "sql": "select ?",
+          "params": [
+            [
+              1
+            ]
+          ]
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/arguments/params"
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_query",
+        "arguments": {
+          "app": "main:apps/desk",
+          "database": "readings"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/arguments/sql"
+          }
+        }
+      }
+    }
+  ]
+}

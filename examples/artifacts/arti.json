@@ -1,0 +1,7 @@
+{
+  "arti": 2,
+  "name": "Artifacts",
+  "desc": "Single files your agents made for you to keep, a folder for each project",
+  "icon": "spark",
+  "sort": "modified"
+}

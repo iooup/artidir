@@ -1,0 +1,21 @@
+{
+  "arti": 2,
+  "name": "Desk",
+  "desc": "Ask the agent, see what it did, answer what it waits for",
+  "icon": "inbox",
+  "tile": {
+    "file": "status.json",
+    "line": "/line",
+    "count": "/waiting",
+    "shape": "bars",
+    "values": "/week"
+  },
+  "outbox": {
+    "folder": "outbox",
+    "receipts": "receipts.json"
+  },
+  "waiting": {
+    "file": "waiting.json",
+    "answers": "window"
+  }
+}

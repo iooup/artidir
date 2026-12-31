@@ -1,0 +1,132 @@
+{
+  "id": "A-275",
+  "title": "An app an agent makes from the room template asks for the list, which the agent cannot give it and the user can",
+  "level": "A",
+  "spec": [
+    "spec/format.md#36-lists-a-page-may-be-given",
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "createApps": true,
+    "readAll": true
+  },
+  "steps": [
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Room",
+        "template": "room"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/room"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "required",
+                "desc": "Every app's questions, on one page"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_waiting",
+        "arguments": {
+          "app": "main:apps/room"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "catalog": [
+            {
+              "name": "waiting",
+              "granted": false
+            }
+          ]
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "catalog": [
+            {
+              "name": "waiting",
+              "granted": true
+            }
+          ]
+        }
+      },
+      "as": "shell"
+    }
+  ]
+}

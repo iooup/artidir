@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (test) => {
+  for (let i = 0; i < 200; i++) { if (await test()) return true; await settle(50); }
+  return false;
+};
+const text = (file) => artidir.read(file).then((r) => r.content, (e) => e.reason || "error");
+const events = [];
+addEventListener("storage", (e) => events.push(e));
+// The page is the kind a chat makes: it reads and writes localStorage as
+// any browser gives it, at load and with nothing awaited.
+R("theme", localStorage.getItem("theme"));
+R("length", localStorage.length);
+localStorage.setItem("theme", "light");
+localStorage.count = "3";
+localStorage.removeItem("old");
+(async () => {
+  const saved = await until(async () => (await text("data/storage/theme.txt")) === "light"
+    && (await text("data/storage/old.txt")) === "not_found");
+  R("saved", saved ? "yes" : "no");
+  // Its own saves would have come back by now.
+  await settle(1500);
+  R("ready", "yes");
+  const heard = await until(() => events.some((e) => e.key === "theme"));
+  const e = events.find((e) => e.key === "theme") || {};
+  R("event", heard ? e.key + ": " + e.oldValue + " > " + e.newValue : "nothing");
+  R("event-area", e.storageArea === localStorage ? "localStorage" : "other");
+  R("after", localStorage.getItem("theme"));
+  R("session", (sessionStorage.setItem("s", "1"), sessionStorage.getItem("s")));
+  done();
+})();
+</script>
+</body></html>

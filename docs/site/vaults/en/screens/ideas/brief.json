@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "made_by": "Notes agent",
+  "updated": "{{ago:180}}",
+  "vaults": [
+    "Ideas"
+  ],
+  "notes": [
+    {
+      "note": "Ideas/Why I think about freelancing.md",
+      "revision": "{{rev:Why I think about freelancing.md}}",
+      "line": "You want to know who gets some use out of what you make."
+    },
+    {
+      "note": "Ideas/My three fears.md",
+      "revision": "{{rev:My three fears.md}}",
+      "line": "Income, working alone, and selling."
+    },
+    {
+      "note": "Ideas/The first client.md",
+      "revision": "{{rev:The first client.md}}",
+      "line": "The owner asked for the price before you named it."
+    },
+    {
+      "note": "Ideas/I asked someone who did it.md",
+      "revision": "{{rev:I asked someone who did it.md}}",
+      "line": "Do not leave until a client who does not know you asks for you."
+    },
+    {
+      "note": "Ideas/Four hours every Saturday.md",
+      "revision": "{{rev:Four hours every Saturday.md}}",
+      "line": "Three clients in two months."
+    },
+    {
+      "note": "Ideas/What I need in a month.md",
+      "revision": "{{rev:What I need in a month.md}}",
+      "line": "A quarter less than you thought."
+    },
+    {
+      "note": "Ideas/A ladder, not a leap.md",
+      "revision": "{{rev:A ladder, not a leap.md}}",
+      "line": "One day, then two, then you decide."
+    }
+  ],
+  "topics": [
+    {
+      "title": "Freelancing",
+      "name": "Freelancing",
+      "vault": "Ideas",
+      "line": "One decision over nine months.",
+      "notes": [
+        "Ideas/Why I think about freelancing.md",
+        "Ideas/My three fears.md",
+        "Ideas/The first client.md",
+        "Ideas/Four hours every Saturday.md",
+        "Ideas/A ladder, not a leap.md"
+      ]
+    },
+    {
+      "title": "Start or wait?",
+      "name": "Start or wait?",
+      "vault": "Ideas",
+      "line": "What you wrote for each side, and what you have not written yet.",
+      "notes": [
+        "Ideas/The first client.md",
+        "Ideas/Four hours every Saturday.md",
+        "Ideas/What I need in a month.md",
+        "Ideas/I asked someone who did it.md",
+        "Ideas/My three fears.md"
+      ]
+    }
+  ],
+  "quotes": [
+    {
+      "text": "I want to know who gets some use out of what I make.",
+      "note": "Ideas/Why I think about freelancing.md"
+    },
+    {
+      "text": "I used to see it as a leap: a job or no job.",
+      "note": "Ideas/A ladder, not a leap.md"
+    }
+  ]
+}

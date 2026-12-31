@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "date": "2026-10-06",
+  "number": 10,
+  "title": "The Morning Paper",
+  "subtitle": "A sample issue: the city, the people, and every story in it are invented.",
+  "publishedAt": "2026-10-06T06:30:00+03:00",
+  "by": "Morning Editor",
+  "readMinutes": 3,
+  "pulse": [
+    {
+      "label": "Selma Bay",
+      "value": "26°",
+      "delta": "clear",
+      "tone": "flat"
+    },
+    {
+      "label": "Harbour tram",
+      "value": "Normal",
+      "delta": "all day",
+      "tone": "up"
+    },
+    {
+      "label": "Library loans",
+      "value": "2 due Friday"
+    },
+    {
+      "label": "Book club",
+      "value": "Thursday 19:30"
+    }
+  ],
+  "lead": {
+    "id": "grain-store",
+    "section": "City",
+    "headline": "The old grain store opens as a market under one roof",
+    "deck": "Sixty stalls move indoors on Saturday, and the square outside goes back to being a square.",
+    "body": [
+      "The grain store by the harbour has stood empty for eleven years. On Saturday it opens with sixty stalls, a repair bench, and a long table anyone may sit at without buying.",
+      "Rents are set by the metre and capped for two years, which is what brought the vegetable growers back from the edge of town."
+    ],
+    "takeaway": "The Saturday market is indoors from this week, at the same hours.",
+    "source": {
+      "label": "The Harbour Courier"
+    }
+  },
+  "sections": [
+    {
+      "id": "science",
+      "title": "Science",
+      "kicker": "One idea, checked",
+      "items": [
+        {
+          "id": "owl-count",
+          "headline": "Owls came back to the park when the lamps were turned down",
+          "summary": "A three-year count found four pairs nesting where there were none, after the park lit its paths from knee height.",
+          "tag": "Nature",
+          "whyItMatters": "The lamps cost less to run as well, so two other parks will copy them.",
+          "source": {
+            "label": "Selma Field Club"
+          }
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "title": "Books",
+      "kicker": "For Thursday",
+      "items": [
+        {
+          "id": "lighthouse",
+          "headline": "The book club picks a novel told by a lighthouse",
+          "summary": "It is short, funny, and has no villain. Chapters run about ten minutes each.",
+          "tag": "Reading",
+          "whyItMatters": "Two evenings are enough before Thursday.",
+          "source": {
+            "label": "The Lantern Review"
+          }
+        }
+      ]
+    }
+  ],
+  "sourcesRead": [
+    {
+      "name": "The Harbour Courier",
+      "ok": true
+    },
+    {
+      "name": "Selma Field Club",
+      "ok": true
+    },
+    {
+      "name": "The Lantern Review",
+      "ok": true
+    }
+  ]
+}

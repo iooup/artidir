@@ -1,0 +1,43 @@
+{
+  "id": "A-027",
+  "title": "MCP reads are capped by MCPReadMaxBytes",
+  "level": "A",
+  "spec": [
+    "spec/limits.md",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "generate": {
+        "rel": "notes/big.txt",
+        "size": 1048577
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "read": [
+      "main:notes"
+    ]
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "ref": "main:notes/big.txt"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "too_large",
+          "data": {
+            "cap": "MCPReadMaxBytes"
+          }
+        }
+      }
+    }
+  ]
+}

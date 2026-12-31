@@ -1,0 +1,74 @@
+{
+  "id": "A-289",
+  "title": "A device restores a kept revision of its app's data, recorded as its own restore",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "before": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{\"version\": 1, \"columns\": [{\"id\": \"a\", \"title\": \"A\"}]}\n",
+        "baseRevision": "$before"
+      },
+      "bind": {
+        "after": "result.revision"
+      }
+    },
+    {
+      "call": "history.restore",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "revision": "$before",
+        "baseRevision": "$after"
+      },
+      "expect": {
+        "revisionOf": "apps/tasks/data/board.json",
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [] }\n"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "limit": 1
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "restore",
+              "principal": "device",
+              "by": "Kitchen phone"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

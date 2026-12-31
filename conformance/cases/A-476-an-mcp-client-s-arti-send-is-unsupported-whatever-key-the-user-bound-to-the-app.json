@@ -1,0 +1,91 @@
+{
+  "id": "A-476",
+  "title": "An MCP client's arti_send is unsupported, whatever key the user bound to the app",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<!doctype html><p>w</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "apps": [
+      "main:apps/w"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_send",
+        "arguments": {
+          "app": "main:apps/w",
+          "key": "summaries",
+          "method": "POST",
+          "path": "/v1/summaries",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{}"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    }
+  ]
+}

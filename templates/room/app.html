@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control room</title>
+<style id="look">
+  /* The template's own look. `artidir scaffold --style kit` puts the house
+     style here instead; the layout below uses only these properties. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #212326);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#686c72, #9da0a6);
+    --line: light-dark(#e2dfd9, #35383c);
+    --accent: light-dark(#8a3b8f, #e0a6e4);
+    --on-accent: light-dark(#ffffff, #121416);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  h1, h2 { font-weight: 600; line-height: 1.25; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  h1 { font-size: 22px; margin-block: 0 4px; }
+  h2 { font-size: 15px; margin-block: 24px 8px; }
+  /* A list item's own `match-parent` would align right-to-left text in it
+     by the list's direction; `start` aligns each block by its own. */
+  li { text-align: start; }
+  .muted { color: var(--muted); }
+  .notice { border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  .notice p { margin-block: 0 8px; }
+  main { max-inline-size: 44rem; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .item {
+    display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 8px; padding-block: 10px; padding-inline: 12px;
+  }
+  .item .head { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .item .app { color: var(--accent); font-weight: 600; }
+  .item .title { font-weight: 600; overflow-wrap: anywhere; }
+  .item .detail { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 10em; overflow-y: auto; }
+  .item .options { padding-inline-start: 20px; list-style: disc; display: block; }
+  .item .foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .answered .title { color: var(--muted); }
+  #trouble li { color: var(--danger); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Control room</h1>
+  <p id="count" class="muted"></p>
+  <div id="ask" class="notice" hidden>
+    <p id="why"></p>
+    <button id="again" type="button">Check again</button>
+  </div>
+  <ul id="waiting"></ul>
+  <h2 id="answeredHead" hidden>Answered</h2>
+  <ul id="answered"></ul>
+  <h2 id="seeHead" hidden>Only to see</h2>
+  <ul id="see"></ul>
+  <h2 id="troubleHead" hidden>Not read</h2>
+  <ul id="trouble"></ul>
+  <p id="more" class="muted" hidden>More waits than one list holds: artidir's own list shows the rest.</p>
+</main>
+<p id="status" class="muted" role="status"></p>
+<script>
+  // Runs on window.artidir, the client the host injects. The list is every
+  // app's, given by the user to this app alone: the page keeps nothing of
+  // it, shows every text in it as text, and answers nothing.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const when = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+  // The app is called what its manifest says, so a renamed copy says so.
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+
+  const KINDS = { allow: "Asks to allow", choose: "Asks you to choose", text: "Asks for words", see: "For you to see" };
+  // How an answer ended, as its receipt says; none yet: not taken.
+  const ENDS = {
+    pending: "Answered, being carried out", done: "Answered, done", failed: "Answered, failed",
+    refused: "Answered, refused by the agent", expired: "Answered, expired",
+    unknown: "Answered, begun with no end known",
+  };
+  const STATES = {
+    invalid_json: "its waiting file is not JSON", schema_mismatch: "its waiting file has another shape",
+    unreadable: "its waiting file cannot be read", too_large: "its waiting file is too large to read",
+  };
+
+  // An app is named by its folder: the list gives its Ref and no name.
+  const nameOf = (ref) => ref.slice(Math.max(ref.lastIndexOf("/"), ref.indexOf(":")) + 1) || ref;
+  const timeOf = (item) => { const t = Date.parse(item.since); return Number.isNaN(t) ? -Infinity : t; };
+
+  // A page opens what its own folder holds: an app in a mounted folder
+  // opens none of the workspace's apps, and the user opens it in artidir.
+  function open(ref) {
+    artidir.open({ ref }).catch((error) =>
+      error.reason === "unsupported" ? say("Only artidir on the Mac opens an app from here.")
+        : error.reason === "forbidden" ? say("Open " + nameOf(ref) + " in artidir: this page opens only the apps beside it.")
+        : fail("Could not open it (" + error.reason + ")."));
+  }
+
+  function row(app, item) {
+    const node = make("li", "item" + (item.answer ? " answered" : ""));
+    const head = make("div", "head");
+    const name = make("span", "app", nameOf(app.app));
+    name.dir = "auto";
+    head.append(name, make("span", "", KINDS[item.kind] || ""));
+    const time = timeOf(item);
+    if (time > -Infinity) head.append(make("span", "", when.format(new Date(time))));
+    const title = make("div", "title", item.title);
+    title.dir = "auto";
+    node.append(head, title);
+    if (item.detail) {
+      const detail = make("div", "detail", item.detail);
+      detail.dir = "auto";
+      node.append(detail);
+    }
+    if (item.options && item.options.length) {
+      const options = make("ul", "options");
+      for (const option of item.options) {
+        const one = make("li", "", option.text);
+        one.dir = "auto";
+        options.append(one);
+      }
+      node.append(options);
+    }
+    const foot = make("div", "foot");
+    foot.append(make("span", "muted", item.answer ? ENDS[item.answer.status] || "Answered, not taken yet"
+      : asks(item) ? "Waits for your answer" : "Asks no answer"));
+    const button = make("button", asks(item) ? "primary" : "", "Open " + nameOf(app.app));
+    button.type = "button";
+    button.addEventListener("click", () => open(app.app));
+    foot.append(button);
+    node.append(foot);
+    return node;
+  }
+
+  // In the order artidir's own Waiting page gives: those that take an
+  // answer and have none, then those answered, then those only to see,
+  // each newest first by the time it was asked, one with no time last.
+  // The sort is stable, so items asked at one time keep the list's order.
+  const asks = (item) => item.kind !== "see" && !item.answer;
+  const GROUPS = [
+    ["waiting", null, asks],
+    ["answered", "answeredHead", (item) => !!item.answer],
+    ["see", "seeHead", (item) => item.kind === "see" && !item.answer],
+  ];
+
+  function show(list) {
+    $("ask").hidden = true;
+    say("");
+    const all = [];
+    const trouble = [];
+    for (const app of list.apps || []) {
+      const state = app.waiting && app.waiting.state;
+      if (state && state !== "valid" && !app.items.length) trouble.push(make("li", "", nameOf(app.app) + ": " + (STATES[state] || state)));
+      for (const item of app.items) all.push({ app, item });
+    }
+    all.sort((a, b) => timeOf(b.item) - timeOf(a.item) || 0);
+    for (const [id, head, keeps] of GROUPS) {
+      const some = all.filter((one) => keeps(one.item));
+      $(id).replaceChildren(...some.map((one) => row(one.app, one.item)));
+      if (head) $(head).hidden = !some.length;
+    }
+    $("trouble").replaceChildren(...trouble);
+    $("troubleHead").hidden = !trouble.length;
+    $("more").hidden = !list.truncated;
+    // The count is of the items that take an answer and have none.
+    const waiting = all.filter((one) => asks(one.item));
+    const apps = new Set(waiting.map((one) => one.app.app)).size;
+    $("count").textContent = waiting.length
+      ? waiting.length + (waiting.length === 1 ? " waits" : " wait") + " for your answer, in " + apps + (apps === 1 ? " app." : " apps.")
+      : "Nothing waits for your answer.";
+  }
+
+  // What the page says it needs, and where the user gives it.
+  function refused(error) {
+    const reason = error && error.reason;
+    for (const id of ["waiting", "answered", "see", "trouble"]) $(id).replaceChildren();
+    for (const id of ["answeredHead", "seeHead", "troubleHead", "more"]) $(id).hidden = true;
+    $("count").textContent = "";
+    if (reason === "forbidden") {
+      $("why").textContent = "This page shows every app's questions once you give it the list of what waits. "
+        + "Give it to this app in artidir on the Mac.";
+    } else if (reason === "unsupported") {
+      $("why").textContent = "Only artidir on the Mac gives a page the list of what waits: open this app there.";
+    } else {
+      $("why").textContent = "Could not read the list (" + (reason || "unknown") + ").";
+      console.error("Could not read the list (" + (reason || error) + ").");
+    }
+    $("ask").hidden = false;
+  }
+
+  // The list's handler hears it again each time what waits changes, and
+  // the error when the list is taken back. What it hears is newer than a
+  // read under way, whose answer is then dropped: an older list never
+  // follows it.
+  let latest = 0;
+  const hear = (list, error) => {
+    latest += 1;
+    list ? show(list) : refused(error);
+  };
+  const read = (first) => {
+    if (typeof artidir.waiting !== "function") return refused({ reason: "unsupported" });
+    const n = ++latest;
+    const mine = (f) => (x) => n === latest && f(x);
+    (first ? artidir.waiting(hear) : artidir.waiting()).then(mine(show), mine(refused));
+  };
+  $("again").addEventListener("click", () => read(false));
+  read(true);
+</script>
+</body>
+</html>

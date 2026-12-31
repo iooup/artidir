@@ -1,0 +1,74 @@
+{
+  "id": "C-007",
+  "title": "A view's log reaches its app's diagnostics, and the model reads them",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/refs-and-storage.md#9-diagnostics"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_log",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "level": "error",
+        "message": "cards is undefined",
+        "source": "app.html",
+        "line": 3
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "tool": "arti_diagnostics",
+      "arguments": {
+        "app": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "level": "error",
+              "message": "cards is undefined",
+              "source": "app.html",
+              "line": 3
+            }
+          ]
+        },
+        "text": "main:apps/tasks: 1 reports"
+      }
+    },
+    {
+      "tool": "arti_diagnostics",
+      "arguments": {
+        "app": "main:apps/journal"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "tool": "arti_log",
+      "arguments": {
+        "app": "main:apps/journal",
+        "level": "error",
+        "message": "x"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

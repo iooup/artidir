@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "How the user left each screen's board",
+  "type": "object",
+  "required": ["version", "boards"],
+  "properties": {
+    "version": { "const": 1 },
+    "boards": {
+      "description": "By the screen's file name in data/screens/.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "near": { "description": "How large the whole board shows, 1 as it is.", "type": "number", "minimum": 0.25, "maximum": 3 },
+          "panels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "folded": { "type": "boolean" },
+                "wide": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

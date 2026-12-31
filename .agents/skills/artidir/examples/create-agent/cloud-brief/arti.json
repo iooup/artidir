@@ -1,0 +1,12 @@
+{
+  "arti": 2,
+  "name": "Morning brief",
+  "icon": "cloud",
+  "agent": {
+    "fills": ["main:apps/notebook/data/briefs/morning-brief.html"],
+    "expect": "P1DT6H",
+    "where": "cloud",
+    "runner": "a Claude Code routine every morning at 7; pulled by launchd: run/run.sh every 15 minutes",
+    "uses": ["Web search", "Git host"]
+  }
+}

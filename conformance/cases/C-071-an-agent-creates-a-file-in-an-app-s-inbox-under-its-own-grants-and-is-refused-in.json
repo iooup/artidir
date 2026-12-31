@@ -1,0 +1,75 @@
+{
+  "id": "C-071",
+  "title": "An agent creates a file in an app's inbox under its own grants, and is refused in an app it may not edit",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/mcp.md#2-grants",
+    "spec/format.md#38-what-an-app-takes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/desk",
+      "main:apps/drafts"
+    ],
+    "allowWrite": [
+      "main:apps/desk"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_create",
+      "arguments": {
+        "ref": "main:apps/desk/data/inbox/from-agent.txt",
+        "text": "From the agent\n"
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/desk/data/inbox/from-agent.txt",
+          "text": "From the agent\n"
+        }
+      }
+    },
+    {
+      "tool": "arti_create",
+      "arguments": {
+        "ref": "main:apps/drafts/data/drafts/from-agent.md",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/drafts/data/drafts/from-agent.md"
+      }
+    }
+  ]
+}

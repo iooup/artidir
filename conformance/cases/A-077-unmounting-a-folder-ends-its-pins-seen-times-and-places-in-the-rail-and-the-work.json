@@ -1,0 +1,171 @@
+{
+  "id": "A-077",
+  "title": "Unmounting a folder ends its pins, seen times, days of use, and places in the rail, and the workspace stays",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#1-sources"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "extra": "basic"
+  },
+  "machine": true,
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "source.mount",
+      "params": {
+        "path": "$folder_extra"
+      },
+      "expect": {
+        "result": {
+          "source": {
+            "id": "extra",
+            "name": "extra",
+            "kind": "mounted",
+            "available": true
+          }
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "pins": [
+            "extra:apps/notes",
+            "main:apps/notes"
+          ],
+          "seen": [
+            {
+              "ref": "extra:apps/notes",
+              "at": "2026-11-04T10:00:00Z"
+            },
+            {
+              "ref": "main:apps/notes",
+              "at": "2026-11-04T09:00:00Z"
+            }
+          ],
+          "layout": [
+            {
+              "group": "Mixed",
+              "apps": [
+                "extra:apps/notes"
+              ]
+            },
+            {
+              "ref": "main:apps/notes"
+            }
+          ],
+          "days": [
+            {
+              "day": "2026-11-04",
+              "used": [
+                "extra:apps/notes",
+                "main:apps/notes"
+              ]
+            },
+            {
+              "day": "2026-11-03",
+              "used": [
+                "extra:."
+              ]
+            }
+          ]
+        },
+        "baseRevision": null
+      }
+    },
+    {
+      "call": "source.unmount",
+      "params": {
+        "id": "extra"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "state.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "state": {
+            "pins": [
+              "main:apps/notes"
+            ],
+            "seen": [
+              {
+                "ref": "main:apps/notes",
+                "at": "2026-11-04T09:00:00Z"
+              }
+            ],
+            "layout": [
+              {
+                "ref": "main:apps/notes"
+              }
+            ],
+            "days": [
+              {
+                "day": "2026-11-04",
+                "used": [
+                  "main:apps/notes"
+                ]
+              }
+            ]
+          }
+        },
+        "never": [
+          "extra:",
+          "Mixed"
+        ]
+      }
+    },
+    {
+      "call": "source.list",
+      "params": {},
+      "expect": {
+        "result": {
+          "sources": [
+            {
+              "id": "main",
+              "kind": "main"
+            }
+          ]
+        },
+        "never": [
+          "\"extra\""
+        ]
+      }
+    },
+    {
+      "call": "source.unmount",
+      "params": {
+        "id": "main"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "workspace"
+          }
+        }
+      }
+    },
+    {
+      "call": "source.unmount",
+      "params": {
+        "id": "extra"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found"
+        }
+      }
+    }
+  ]
+}

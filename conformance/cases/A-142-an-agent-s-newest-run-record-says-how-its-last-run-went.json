@@ -1,0 +1,88 @@
+{
+  "id": "A-142",
+  "title": "An agent's newest run record says how its last run went, and a failed run asks for attention",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#32-run-records"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/importer/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Importer\", \"agent\": {\"fills\": [\"main:apps/journal/data\"], \"expect\": \"P1D\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/data/today.md",
+        "text": "written now\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/importer/runs/20261005T060000Z-import.json",
+        "text": "{\"version\": 1, \"start\": \"2026-10-05T09:00:00+03:00\", \"end\": \"2026-10-05T09:00:40+03:00\", \"outcome\": \"ok\", \"job\": \"import\", \"steps\": [{\"step\": \"Read the export\", \"ok\": true}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/importer/runs/20261006T060000Z-import.json",
+        "text": "{\"version\": 1, \"start\": \"2026-10-06T09:00:00+03:00\", \"end\": \"2026-10-06T09:00:05+03:00\", \"outcome\": \"failed\", \"job\": \"import\", \"note\": \"The export was empty\", \"wrote\": []}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/importer/runs/latest.json",
+        "text": "{\"version\": 1, \"start\": \"2026-10-05T09:00:00+03:00\", \"end\": \"2026-10-05T09:00:40+03:00\", \"outcome\": \"ok\", \"job\": \"import\", \"steps\": [{\"step\": \"Read the export\", \"ok\": true}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/importer/runs/README.md",
+        "text": "What the runs hold.\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/importer",
+              "state": "failed",
+              "runs": [
+                {
+                  "ref": "main:agents/importer/runs/20261006T060000Z-import.json",
+                  "valid": true,
+                  "start": "2026-10-06T09:00:00+03:00",
+                  "end": "2026-10-06T09:00:05+03:00",
+                  "outcome": "failed",
+                  "job": "import",
+                  "note": "The export was empty"
+                },
+                {
+                  "ref": "main:agents/importer/runs/20261005T060000Z-import.json",
+                  "valid": true,
+                  "outcome": "ok"
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "latest.json",
+          "README.md",
+          "Read the export"
+        ]
+      }
+    }
+  ]
+}

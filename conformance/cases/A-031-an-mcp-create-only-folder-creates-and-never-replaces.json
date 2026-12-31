@@ -1,0 +1,101 @@
+{
+  "id": "A-031",
+  "title": "An MCP create-only folder is readable, creates, and never replaces",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/refs-and-storage.md#52-create"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowCreate": [
+      "main:inbox"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:inbox/readme.md"
+      },
+      "expect": {
+        "revisionOf": "inbox/readme.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:inbox/report.html",
+        "content": "<!doctype html>\n<h1>Report</h1>\n"
+      },
+      "expect": {
+        "revisionOf": "inbox/report.html"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:inbox/report.html",
+        "content": "again\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "exists"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:inbox/arti.json",
+        "content": "{ \"arti\": 2, \"type\": \"app\" }"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "inbox/arti.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:inbox/app.html",
+        "content": "<!doctype html>\n<p>not an app</p>\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "inbox/app.html"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:inbox/sub/x.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "inbox/sub/x.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/new.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "notes/new.md"
+      }
+    }
+  ]
+}

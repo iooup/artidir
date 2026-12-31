@@ -1,0 +1,39 @@
+{
+  "id": "A-073",
+  "title": "app.state gives an app's data files with their revisions and states, never their content",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/bridge.md#2-handshake"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/notes"
+      },
+      "expect": {
+        "result": {
+          "app": "main:apps/notes",
+          "writable": true,
+          "truncated": false,
+          "files": [
+            {
+              "file": "data/notes/first.md",
+              "revision": "sha256:9deb94158e91742ee59a098729128779da85eef76b28890b6c0cb64401537a29",
+              "state": "valid",
+              "writable": true
+            }
+          ]
+        },
+        "never": [
+          "# First"
+        ]
+      }
+    }
+  ]
+}

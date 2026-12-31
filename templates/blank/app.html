@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blank</title>
+<style id="look">
+  /* The template's own look. `artidir scaffold --style kit` puts the house
+     style here instead; the layout below uses only these properties. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #212326);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#686c72, #9da0a6);
+    --line: light-dark(#e2dfd9, #35383c);
+    --accent: light-dark(#5b5bd6, #a5a6f6);
+    --on-accent: light-dark(#ffffff, #121416);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  h1, h2 { font-weight: 600; line-height: 1.25; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  h1 { font-size: 22px; margin-block: 0 4px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; min-inline-size: 0; }
+  .notice { border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  main { max-inline-size: 40rem; }
+  #count { font-size: 40px; min-inline-size: 5ch; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Blank</h1>
+  <p class="muted">A blank app: it keeps one number in data/state.json. Ask an agent to make it yours.</p>
+  <button id="count" type="button" class="primary" aria-label="Add one">0</button>
+</main>
+<p id="choice" class="notice" hidden>
+  <span id="what">This changed elsewhere.</span>
+  <button id="theirs" type="button">Show theirs</button>
+  <button id="mine" type="button">Keep mine</button>
+</p>
+<p id="status" class="muted" role="status"></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const dateOf = (d) =>
+    d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => dateOf(new Date());
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const onEnter = (input, act) => input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); act(); }
+  });
+
+  // The app is called what its manifest says, so a renamed copy says so.
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+  const FILE = "data/state.json";
+  const EMPTY = () => ({ version: 1, count: 0 });
+  let state = EMPTY();
+  function render() { $("count").textContent = String(state.count); }
+
+  let ready = false;
+  // Whether what is on screen is not in its file yet.
+  let unsaved = false;
+  function setUnsaved(on) { unsaved = on; artidir.setDirty(on); }
+
+  async function load() {
+    try {
+      const { content } = await artidir.read(FILE);
+      state = content;
+    } catch (error) {
+      if (error.reason !== "not_found") { fail("Could not read " + FILE + " (" + error.reason + ")."); return; }
+      state = EMPTY();
+    }
+    ready = true;
+    $("choice").hidden = true;
+    say("");
+    render();
+  }
+
+  // Saves what is on screen; an error keeps it there, never called saved.
+  async function save() {
+    setUnsaved(true);
+    try {
+      await artidir.save(FILE, state);
+      setUnsaved(false);
+      say("");
+      return true;
+    } catch (error) {
+      if (error.reason === "conflict") $("choice").hidden = false;
+      else fail("Not saved (" + error.reason + ").");
+      return false;
+    }
+  }
+
+  function change(act) {
+    act();
+    render();
+    return save();
+  }
+
+  $("theirs").addEventListener("click", () => { setUnsaved(false); load(); });
+  $("mine").addEventListener("click", async () => {
+    const mine = state;
+    await artidir.read(FILE).catch(() => {});
+    state = mine;
+    $("choice").hidden = true;
+    save();
+  });
+  artidir.onStale((changed) => { if (changed === FILE) $("choice").hidden = false; });
+  // The page is about to end: a save that failed is tried again.
+  artidir.onTeardown(() => { if (unsaved) return save(); });
+
+  $("count").addEventListener("click", () => change(() => { state.count += 1; }));
+  artidir.onChange((changed) => { if (changed === FILE) load(); });
+  load();
+</script>
+</body>
+</html>

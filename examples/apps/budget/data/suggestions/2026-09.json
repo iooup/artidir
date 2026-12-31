@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "month": "2026-09",
+  "by": "Budget sorter",
+  "at": "2026-09-30T07:00:14+03:00",
+  "suggestions": [
+    { "for": "2609-34", "category": "kids", "match": "Bookstore", "why": "School supplies, like the school books already under School and kids." },
+    { "for": "2609-35", "category": "transport", "match": "تاكسي", "why": "أجرة مشوار تاكسي، مثل مشوار المطار في التنقل." }
+  ],
+  "passed": ["2609-30", "2609-32"]
+}

@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://artidir.com/schemas/usage.v1.schema.json",
+  "title": "artidir usage report v1",
+  "description": "Path-free report emitted by `artidir usage --json`. Normative prose: spec/cli.md §2.3.",
+  "type": "object",
+  "required": [
+    "reportVersion",
+    "tool",
+    "to",
+    "writes",
+    "weeks",
+    "places"
+  ],
+  "$defs": {
+    "day": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "A calendar day"
+    },
+    "ref": {
+      "type": "string",
+      "description": "A place: an app, by its folder's Ref, or the top of a source, `<id>:.`. Never a native path"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "An RFC 3339 time in UTC, to the second"
+    }
+  },
+  "properties": {
+    "reportVersion": {
+      "const": 1
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "artidir"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "from": {
+      "$ref": "#/$defs/time",
+      "description": "When the oldest change counted was made; absent when none is kept"
+    },
+    "to": {
+      "$ref": "#/$defs/time",
+      "description": "When the report was made"
+    },
+    "writes": {
+      "type": "object",
+      "description": "The changes counted, by the principal kind that made them",
+      "required": [
+        "shell",
+        "guest",
+        "cli",
+        "mcp",
+        "device"
+      ],
+      "properties": {
+        "shell": {
+          "type": "integer"
+        },
+        "guest": {
+          "type": "integer"
+        },
+        "cli": {
+          "type": "integer"
+        },
+        "mcp": {
+          "type": "integer"
+        },
+        "device": {
+          "type": "integer",
+          "description": "Writes from a device the user added on the Mac (decision 40)"
+        }
+      }
+    },
+    "weeks": {
+      "type": "array",
+      "description": "The newest week and the four before it, newest first; empty while no day of use is recorded",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "used",
+          "daily"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "#/$defs/day",
+            "description": "The week's Monday"
+          },
+          "used": {
+            "type": "array",
+            "description": "The places used in the week, the one used on most days first",
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "count"
+              ],
+              "properties": {
+                "ref": {
+                  "$ref": "#/$defs/ref"
+                },
+                "count": {
+                  "type": "integer",
+                  "description": "On how many of the week's days it was used"
+                }
+              }
+            }
+          },
+          "daily": {
+            "type": "array",
+            "description": "The apps in daily use: used on four or more of the week's days",
+            "items": {
+              "$ref": "#/$defs/ref"
+            }
+          }
+        }
+      }
+    },
+    "places": {
+      "type": "array",
+      "description": "Every place used or changed, by Ref",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "days",
+          "writes",
+          "writers"
+        ],
+        "properties": {
+          "ref": {
+            "$ref": "#/$defs/ref"
+          },
+          "days": {
+            "type": "array",
+            "description": "The days it was used, newest first",
+            "items": {
+              "$ref": "#/$defs/day"
+            }
+          },
+          "writes": {
+            "type": "integer",
+            "description": "The changes counted in it"
+          },
+          "last": {
+            "$ref": "#/$defs/time",
+            "description": "When the newest of them was made; absent without one"
+          },
+          "writers": {
+            "type": "array",
+            "description": "Who made them, the one who made most first",
+            "items": {
+              "type": "object",
+              "required": [
+                "principal",
+                "writes",
+                "last"
+              ],
+              "properties": {
+                "principal": {
+                  "enum": [
+                    "shell",
+                    "guest",
+                    "cli",
+                    "mcp",
+                    "device"
+                  ]
+                },
+                "by": {
+                  "type": "string",
+                  "description": "The name a `cli` or `mcp` writer declared, or the name the user gave a `device` that wrote, or opened the `guest` that wrote, as history keeps it in the newest change of those whose names have one key (spec/refs-and-storage.md §8); absent when there is none"
+                },
+                "writes": {
+                  "type": "integer"
+                },
+                "last": {
+                  "$ref": "#/$defs/time"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

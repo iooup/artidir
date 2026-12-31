@@ -1,0 +1,138 @@
+---
+source: hosts/cli/tests/cli.rs
+---
+{
+  "reportVersion": 1,
+  "tool": {
+    "name": "artidir",
+    "version": "VERSION"
+  },
+  "results": [
+    {
+      "root": "conformance/fixtures/basic",
+      "artifacts": [
+        {
+          "rel": ".",
+          "kind": "folder",
+          "manifest": {
+            "state": "absent"
+          },
+          "issues": []
+        },
+        {
+          "rel": "apps/broken",
+          "kind": "folder",
+          "manifest": {
+            "state": "ignored"
+          },
+          "issues": [
+            {
+              "code": "manifest_json_invalid",
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "rel": "apps/journal",
+          "kind": "app",
+          "manifest": {
+            "state": "absent"
+          },
+          "contract": {
+            "entry": "app.html",
+            "data": {
+              "writable": true,
+              "files": 1
+            },
+            "schemas": [],
+            "network": {
+              "hosts": []
+            }
+          },
+          "issues": []
+        },
+        {
+          "rel": "apps/notes",
+          "kind": "app",
+          "manifest": {
+            "arti": 2,
+            "state": "valid"
+          },
+          "contract": {
+            "entry": "app.html",
+            "data": {
+              "writable": true,
+              "files": 1
+            },
+            "schemas": [
+              {
+                "match": "cards/*.json",
+                "schema": "schemas/card.v1.json",
+                "state": "valid"
+              }
+            ],
+            "network": {
+              "hosts": []
+            }
+          },
+          "issues": []
+        },
+        {
+          "rel": "apps/readonly",
+          "kind": "app",
+          "manifest": {
+            "state": "ignored"
+          },
+          "contract": {
+            "entry": "app.html",
+            "data": {
+              "writable": false,
+              "files": 1
+            },
+            "schemas": [],
+            "network": {
+              "hosts": []
+            }
+          },
+          "issues": [
+            {
+              "code": "manifest_json_invalid",
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "rel": "apps/tasks",
+          "kind": "app",
+          "manifest": {
+            "arti": 2,
+            "state": "valid"
+          },
+          "contract": {
+            "entry": "app.html",
+            "data": {
+              "writable": true,
+              "files": 1
+            },
+            "schemas": [
+              {
+                "match": "board.json",
+                "schema": "schemas/board.v1.json",
+                "state": "valid"
+              }
+            ],
+            "network": {
+              "hosts": []
+            }
+          },
+          "issues": []
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "errors": 2,
+    "warnings": 0,
+    "advisories": 0
+  }
+}

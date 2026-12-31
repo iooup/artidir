@@ -1,0 +1,243 @@
+{
+  "id": "A-231",
+  "title": "A run is planned and undone file by file, and the undo is a run of its own",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "allowWrite": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "by": "lab",
+    "run": "night-1"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/data/extra.json",
+        "content": "{}\n"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "bind": {
+        "entries": "result.revision"
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json",
+        "baseRevision": "$entries"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "history.plan",
+      "params": {
+        "run": "night-1"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "params": {
+        "run": "night-1"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "run": "night-1"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            },
+            {
+              "ref": "main:apps/journal/data/entries.json",
+              "state": "restore"
+            },
+            {
+              "ref": "main:apps/tasks/data/extra.json",
+              "state": "remove"
+            }
+          ],
+          "truncated": false
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n"
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "night-1"
+      },
+      "bind": {
+        "undo": "result.run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            },
+            {
+              "ref": "main:apps/journal/data/entries.json",
+              "state": "restore"
+            },
+            {
+              "ref": "main:apps/tasks/data/extra.json",
+              "state": "remove"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [] }\n"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/extra.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/journal/data/entries.json"
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/journal/data/entries.json",
+          "text": "[]\n"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "run": "$undo"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "op": "restore",
+              "principal": "shell"
+            },
+            {
+              "ref": "main:apps/journal/data/entries.json",
+              "op": "restore",
+              "principal": "shell"
+            },
+            {
+              "ref": "main:apps/tasks/data/extra.json",
+              "op": "delete",
+              "principal": "shell"
+            }
+          ]
+        },
+        "never": [
+          "\"by\""
+        ]
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "night-1"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "undone"
+            },
+            {
+              "ref": "main:apps/journal/data/entries.json",
+              "state": "undone"
+            },
+            {
+              "ref": "main:apps/tasks/data/extra.json",
+              "state": "undone"
+            }
+          ]
+        },
+        "never": [
+          "\"restore\"",
+          "\"remove\""
+        ]
+      }
+    }
+  ]
+}

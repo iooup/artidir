@@ -1,0 +1,48 @@
+{
+  "id": "A-009",
+  "title": "A guest cannot create a file outside its data folder",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts",
+    "spec/format.md#2-what-an-app-may-do"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/new.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        },
+        "fileAbsent": "notes/new.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/new.json",
+        "content": "{}"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        },
+        "fileAbsent": "apps/tasks/new.json"
+      }
+    }
+  ]
+}

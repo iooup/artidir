@@ -1,0 +1,293 @@
+{
+  "id": "A-186",
+  "title": "A guest opens a file in a bound folder by its name, never a folder or a page, and no answer says where the folder is",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/capabilities.md#4-app-contracts"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "extra": "basic"
+  },
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {}, \"mine\": {}}}\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/tasks/data/out.md",
+        "target": "../../../notes/hello.md"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/tasks/data/report.html",
+        "text": "<p>report</p>\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/tasks/data/page.md",
+        "target": "../app.html"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "labs": "extra:apps",
+      "mine": "main:apps/tasks"
+    }
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "tasks/data/board.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "folder": "labs",
+          "file": "tasks/data/board.json"
+        },
+        "never": [
+          "extra:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "tasks/data"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "never": [
+          "extra:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "journal/app.html"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "never": [
+          "extra:",
+          "main:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "mine",
+          "file": "data/report.html"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "never": [
+          "extra:",
+          "main:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "mine",
+          "file": "data/page.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "never": [
+          "extra:",
+          "main:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "tasks/data/missing.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "not_found"
+        },
+        "never": [
+          "extra:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "../notes/hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        },
+        "never": [
+          "extra:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "labs",
+          "file": "tasks/data/board.json",
+          "ref": "extra:apps/tasks/data/board.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "mine",
+          "file": "data/out.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "folder": "notes",
+          "file": "hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:",
+          "extra:"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "ref": "extra:apps/tasks/data/board.json"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "ref": "extra:notes/hello.md"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_open",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "app.html"
+        }
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/desk/app.html"
+        }
+      }
+    }
+  ]
+}

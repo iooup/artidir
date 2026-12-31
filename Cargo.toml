@@ -1,0 +1,51 @@
+[workspace]
+resolver = "3"
+members = ["base", "fs", "core", "hosts/channel", "hosts/cli", "hosts/mcp", "conformance/runner", "run", "keys", "query", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Each dependency's version, once; a crate names the features it uses.
+[workspace.dependencies]
+artidir-base = { path = "base" }
+artidir-channel = { path = "hosts/channel" }
+artidir-conformance = { path = "conformance/runner" }
+artidir-core = { path = "core" }
+artidir-fs = { path = "fs" }
+artidir-mcp = { path = "hosts/mcp" }
+hyper = "1.11.0"
+insta = "1.48.0"
+proptest = { version = "1.11.0", default-features = false, features = ["std"] }
+regex = "1.13.1"
+rmcp = { version = "=3.11.0", default-features = false }
+rusqlite = { version = "0.44.0", default-features = false, features = ["bundled"] }
+rustix = "1.1.6"
+serde = "1.0.229"
+serde_json = "1.0.151"
+sha2 = "0.11.0"
+tokio = "1.53.3"
+
+[workspace.lints.rust]
+# Unsafe code is denied everywhere; only fs/src/sys may allow it,
+# which `cargo xtask check` enforces (ARCHITECTURE.md §4).
+unsafe_code = "deny"
+# `cargo fuzz` sets `--cfg fuzzing` for the targets in core/fuzz.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+# A debug build on macOS keeps its debug information in object files
+# (`unpacked`), which each rebuild names anew and none removes: target/debug/deps
+# grew to half a million of them, and a test binary run from there took seconds
+# to start a file watcher. `off` keeps none and rebuilds as fast. A panic still
+# names where it happened; a backtrace names our functions without their lines,
+# which `CARGO_PROFILE_DEV_SPLIT_DEBUGINFO=packed` gives back for one build.
+[profile.dev]
+split-debuginfo = "off"

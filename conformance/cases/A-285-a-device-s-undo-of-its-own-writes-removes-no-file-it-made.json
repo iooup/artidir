@@ -1,0 +1,91 @@
+{
+  "id": "A-285",
+  "title": "A device's undo of its own writes removes no file it made itself: no run made it",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "writes": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/data/new.json",
+        "content": "{\"n\": 1}\n"
+      }
+    },
+    {
+      "call": "history.plan",
+      "params": {
+        "by": "Kitchen phone",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/new.json",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "delete"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "params": {
+        "by": "Kitchen phone",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/new.json",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "delete"
+              }
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/new.json",
+          "text": "{\"n\": 1}\n"
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "by": "Kitchen phone",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/new.json",
+              "state": "remove"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

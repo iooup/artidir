@@ -1,0 +1,182 @@
+{
+  "id": "A-354",
+  "title": "A create-only folder takes no file in or below a folder whose manifest is there and not valid, and says the walk cannot tell; under a valid manifest that names an entry or holds an agent's card it takes one only in that folder's data/, and under one that only names the folder it takes it",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#1-model",
+    "spec/mcp.md#2-grants",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/z/arti.json",
+        "text": "{ not a manifest\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/z/inbox/.keep",
+        "text": ""
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/v/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Inbox\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/v/inbox/.keep",
+        "text": ""
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/p/arti.json",
+        "text": "{\"arti\": 2, \"entry\": \"page.html\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/p/inbox/.keep",
+        "text": ""
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/p/data/inbox/.keep",
+        "text": ""
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/lab/arti.json",
+        "text": "{\"arti\": 2, \"agent\": {\"fills\": [\"main:apps/tasks/data\"]}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/lab/inbox/.keep",
+        "text": ""
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/lab/data/inbox/.keep",
+        "text": ""
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "allowCreate": [
+      "main:apps/z/inbox",
+      "main:apps/v/inbox",
+      "main:apps/p/inbox",
+      "main:apps/p/data/inbox",
+      "main:agents/lab/inbox",
+      "main:agents/lab/data/inbox"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/z/inbox/index.html",
+        "content": "<p>z</p>\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "entry_unknown"
+          }
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/z/inbox/note.md",
+        "content": "a note\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "entry_unknown"
+          }
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/v/inbox/note.md",
+        "content": "a note\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/v/inbox/note.md"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/p/inbox/note.md",
+        "content": "a note\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/p/data/inbox/note.md",
+        "content": "a note\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/p/data/inbox/note.md"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:agents/lab/inbox/note.md",
+        "content": "a note\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:agents/lab/data/inbox/note.md",
+        "content": "a note\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:agents/lab/data/inbox/note.md"
+        }
+      }
+    }
+  ]
+}

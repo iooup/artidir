@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://artidir.com/schemas/doctor.v1.schema.json",
+  "title": "artidir doctor report v1",
+  "description": "Path-free report emitted by `artidir doctor --json`. Normative prose: spec/cli.md §2.1.",
+  "type": "object",
+  "required": [
+    "reportVersion",
+    "tool",
+    "state",
+    "workspaceChosen",
+    "sources",
+    "watch",
+    "issues",
+    "summary"
+  ],
+  "$defs": {
+    "temporary": {
+      "type": "object",
+      "required": [
+        "folder",
+        "name",
+        "kind",
+        "bytes"
+      ],
+      "properties": {
+        "folder": {
+          "type": "string",
+          "description": "The folder that holds it, relative to its source or to machine state; `.` for the top. Never absolute"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^\\.artidir-tmp-"
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "folder"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "modified": {
+          "type": "string",
+          "description": "RFC 3339, UTC"
+        }
+      }
+    },
+    "temporaries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/temporary"
+      }
+    }
+  },
+  "properties": {
+    "reportVersion": {
+      "const": 1
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "artidir"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": [
+        "present"
+      ],
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "temporary": {
+          "$ref": "#/$defs/temporaries"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "workspaceChosen": {
+      "type": "boolean"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "available"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+          },
+          "kind": {
+            "enum": [
+              "main",
+              "mounted"
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "overlaps": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+            "description": "The earlier source whose folder this one's is, is inside, or is around: this one is not available while it does"
+          },
+          "temporary": {
+            "$ref": "#/$defs/temporaries"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "entryLinks": {
+            "type": "array",
+            "description": "The folders whose entry is a link the core does not follow: one that leaves the source, loops, or reaches nothing. Each refuses the writes of a create-only folder and of a device's documents grant in it and below it. Each is a rel, `.` for the top, in rel order, at most `EntryLinksMax`; absent when there is none (spec/cli.md §2.1)",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "description": "Relative to the source; `.` for the top. Never absolute"
+            }
+          },
+          "entryLinksMore": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many more such folders there are than `entryLinks` names; absent when none"
+          }
+        }
+      }
+    },
+    "watch": {
+      "type": "object",
+      "required": [
+        "backend",
+        "recursive",
+        "maxPaths"
+      ],
+      "properties": {
+        "backend": {
+          "enum": [
+            "fsevents",
+            "inotify"
+          ]
+        },
+        "recursive": {
+          "type": "boolean"
+        },
+        "maxPaths": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "system": {
+          "type": "object",
+          "required": [
+            "maxUserWatches",
+            "maxUserInstances"
+          ],
+          "properties": {
+            "maxUserWatches": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxUserInstances": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "skills": {
+      "description": "artidir's skill in each place agents read skills from (spec/cli.md §2.1); empty without a home folder",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "place",
+          "state"
+        ],
+        "properties": {
+          "place": {
+            "enum": [
+              "agents",
+              "claude"
+            ]
+          },
+          "state": {
+            "enum": [
+              "absent",
+              "current",
+              "stale",
+              "unmanaged"
+            ]
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "at"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "state_absent",
+              "state_unopened",
+              "sources_invalid",
+              "source_unavailable",
+              "source_overlaps",
+              "source_machine_state",
+              "temporary_left",
+              "scan_truncated",
+              "entry_link",
+              "watch_limit_low",
+              "skill_stale",
+              "skill_unmanaged"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "advisory"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "description": "A JSON Pointer into this report"
+          },
+          "hint": {
+            "type": "string",
+            "description": "Where the issue says a start would stop: the hint that start's refusal gives, a fixed English sentence naming the next step"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "errors",
+        "warnings",
+        "advisories"
+      ],
+      "properties": {
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "advisories": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

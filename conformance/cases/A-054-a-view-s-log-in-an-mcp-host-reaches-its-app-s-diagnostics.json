@@ -1,0 +1,64 @@
+{
+  "id": "A-054",
+  "title": "A view's log in an MCP host reaches its app's diagnostics",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/refs-and-storage.md#9-diagnostics"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_log",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "level": "error",
+          "message": "boom at startup"
+        }
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "diagnostics.list",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "level": "error",
+              "message": "boom at startup"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_log",
+        "arguments": {
+          "app": "main:apps/journal",
+          "level": "error",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

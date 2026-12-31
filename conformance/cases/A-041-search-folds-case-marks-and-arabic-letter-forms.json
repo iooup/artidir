@@ -1,0 +1,81 @@
+{
+  "id": "A-041",
+  "title": "Search folds case, marks, and Arabic letter forms",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "notes/people.md",
+        "text": "# أحمد\n\nمكتبة المدينة\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "notes/coffee.md",
+        "text": "Notes from the Café\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.search",
+      "params": {
+        "query": "احمد",
+        "content": true
+      },
+      "expect": {
+        "result": {
+          "results": [
+            {
+              "ref": "main:notes/people.md",
+              "match": "content",
+              "line": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "catalog.search",
+      "params": {
+        "query": "مكتبه",
+        "content": true
+      },
+      "expect": {
+        "result": {
+          "results": [
+            {
+              "ref": "main:notes/people.md",
+              "match": "content",
+              "line": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "catalog.search",
+      "params": {
+        "query": "CAFE",
+        "content": true
+      },
+      "expect": {
+        "result": {
+          "results": [
+            {
+              "ref": "main:notes/coffee.md",
+              "match": "content"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

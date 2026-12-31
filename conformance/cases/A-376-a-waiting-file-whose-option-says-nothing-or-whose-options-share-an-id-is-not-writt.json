@@ -1,0 +1,80 @@
+{
+  "id": "A-376",
+  "title": "A waiting file whose option says nothing, or whose options share an id, is not written",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"good\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:12:00+03:00\", \"title\": \"Pick for good\", \"kind\": \"choose\", \"options\": [{\"id\": \"a\", \"text\": \"Postgres\"}, {\"id\": \"b\", \"text\": \"SQLite\"}]}, {\"id\": \"yes\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:10:00+03:00\", \"title\": \"Run it\", \"kind\": \"allow\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/desk/data/waiting.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/desk/data/waiting.json",
+        "content": "{\"version\": 1, \"items\": [{\"id\": \"good\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:12:00+03:00\", \"title\": \"Pick for good\", \"kind\": \"choose\", \"options\": [{\"id\": \"a\", \"text\": \"Postgres\"}, {\"id\": \"b\", \"text\": \"SQLite\"}]}, {\"id\": \"empty\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:12:00+03:00\", \"title\": \"Pick for empty\", \"kind\": \"choose\", \"options\": [{\"id\": \"a\", \"text\": \"Hidden option one\"}, {\"id\": \"b\", \"text\": \"\"}]}]}\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/items/1/options/1/text",
+            "keyword": "minLength"
+          }
+        },
+        "fileUnchanged": "apps/desk/data/waiting.json"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/desk/data/waiting.json",
+        "content": "{\"version\": 1, \"items\": [{\"id\": \"good\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:12:00+03:00\", \"title\": \"Pick for good\", \"kind\": \"choose\", \"options\": [{\"id\": \"a\", \"text\": \"Postgres\"}, {\"id\": \"b\", \"text\": \"SQLite\"}]}, {\"id\": \"twice\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:12:00+03:00\", \"title\": \"Pick for twice\", \"kind\": \"choose\", \"options\": [{\"id\": \"a\", \"text\": \"Hidden option two\"}, {\"id\": \"a\", \"text\": \"Hidden option three\"}]}]}\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/items/1/options/1/id",
+            "keyword": "uniqueItems"
+          }
+        },
+        "fileUnchanged": "apps/desk/data/waiting.json"
+      }
+    }
+  ]
+}

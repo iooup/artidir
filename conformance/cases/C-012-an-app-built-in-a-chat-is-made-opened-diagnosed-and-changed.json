@@ -1,0 +1,130 @@
+{
+  "id": "C-012",
+  "title": "An app built in a chat is made, opened, diagnosed, and changed without losing its data",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "createApps": true
+  },
+  "steps": [
+    {
+      "tool": "arti_contract",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "apiVersion": 1,
+          "bridgeVersions": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "tool": "arti_create_app",
+      "arguments": {
+        "name": "Habit Tracker",
+        "html": "<!doctype html><p>v1</p>",
+        "files": [
+          {
+            "file": "data/days.json",
+            "text": "[\"mon\"]"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/habit-tracker"
+        }
+      }
+    },
+    {
+      "tool": "app_main_habit_tracker",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "app": "main:apps/habit-tracker",
+          "writable": true,
+          "files": [
+            {
+              "file": "data/days.json"
+            }
+          ]
+        },
+        "never": [
+          "mon"
+        ]
+      }
+    },
+    {
+      "tool": "arti_log",
+      "arguments": {
+        "app": "main:apps/habit-tracker",
+        "level": "error",
+        "message": "streak is not defined"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "tool": "arti_diagnostics",
+      "arguments": {
+        "app": "main:apps/habit-tracker"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "message": "streak is not defined"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:apps/habit-tracker/app.html"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_update_app",
+      "arguments": {
+        "app": "main:apps/habit-tracker",
+        "text": "<!doctype html><p>v2 with a streak</p>",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "issues": []
+        },
+        "fileEquals": {
+          "rel": "apps/habit-tracker/app.html",
+          "text": "<!doctype html><p>v2 with a streak</p>"
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/habit-tracker",
+        "file": "data/days.json"
+      },
+      "expect": {
+        "result": {
+          "content": [
+            "mon"
+          ]
+        }
+      }
+    }
+  ]
+}

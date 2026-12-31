@@ -1,0 +1,34 @@
+{
+  "id": "B-006",
+  "title": "The handshake answers, then InitialState follows initialized and carries no content",
+  "level": "B",
+  "spec": [
+    "spec/bridge.md#2-handshake"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/probe/data/memo.md",
+        "text": "hidden words"
+      }
+    }
+  ],
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-006-handshake.html"
+  },
+  "expect": {
+    "results": {
+      "before-initialize": "0",
+      "protocol": "2026-01-26",
+      "bridge": "2",
+      "before-initialized": "0",
+      "tool-input-app": "{{app}}",
+      "state-app": "{{app}}",
+      "state-files": "data/memo.md",
+      "state-revisions": "yes",
+      "state-content": "none"
+    }
+  }
+}

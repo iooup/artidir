@@ -1,0 +1,15 @@
+{
+ "keep": [],
+ "pairs": [
+  ["<title>نزّل artidir</title>", "<title>Download artidir</title>"],
+  ["<h1>نزّل artidir</h1>", "<h1>Download artidir</h1>"],
+  ["تطبيق artidir لـ Mac وiPhone وiPad، وأمر تثبيته على خادم Linux، وما يحتاجه كل واحد.", "The artidir app for Mac, iPhone, and iPad, the command that installs it on a Linux server, and what each one needs."],
+  ["جهازك هذا", "This device"],
+  ["خطوات التثبيت", "How to install"],
+  ["<bdi>macOS 15</bdi> أو أحدث، بمعالج <bdi>Apple silicon</bdi>", "macOS 15 or later, on Apple silicon"],
+  ["<bdi>iPhone</bdi> و<bdi>iPad</bdi>", "<bdi>iPhone</bdi> and <bdi>iPad</bdi>"],
+  ["<bdi>iOS 27</bdi> أو أحدث، من TestFlight", "iOS 27 or later, on TestFlight"],
+  ["خادم <bdi>Linux</bdi>", "<bdi>Linux</bdi> server"],
+  ["<bdi dir=\"ltr\">x86_64</bdi> أو <bdi dir=\"ltr\">aarch64</bdi>، بلا نافذة", "<bdi dir=\"ltr\">x86_64</bdi> or <bdi dir=\"ltr\">aarch64</bdi>, with no window"]
+ ]
+}

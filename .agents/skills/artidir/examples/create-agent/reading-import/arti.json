@@ -1,0 +1,10 @@
+{
+  "arti": 2,
+  "name": "Reading import",
+  "icon": "inbox",
+  "agent": {
+    "fills": ["main:apps/reading/data/board.json"],
+    "where": "this-mac",
+    "runner": "launchd: run/run.sh every hour"
+  }
+}

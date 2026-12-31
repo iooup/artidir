@@ -1,0 +1,32 @@
+{
+  "id": "A-036",
+  "title": "A stale delete is a conflict and the file stays",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#55-delete"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/notes"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_delete",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "data/notes/first.md",
+          "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "fileUnchanged": "apps/notes/data/notes/first.md"
+      }
+    }
+  ]
+}

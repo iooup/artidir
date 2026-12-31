@@ -1,0 +1,116 @@
+{
+  "id": "A-068",
+  "title": "An app's data holds at most DataMaxFiles files: a create or a restore past them is refused, a replace or a delete is not",
+  "level": "A",
+  "spec": [
+    "spec/limits.md",
+    "spec/refs-and-storage.md#52-create"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "populate": {
+        "folder": "apps/journal/data/runs",
+        "count": 9999
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/journal"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/journal",
+          "file": "data/runs/next.txt",
+          "text": "next\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "too_large",
+          "data": {
+            "cap": "DataMaxFiles",
+            "limit": 10000,
+            "actual": 10001
+          }
+        },
+        "fileAbsent": "apps/journal/data/runs/next.txt"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/journal",
+          "file": "data/runs/1.txt",
+          "text": "one\n",
+          "baseRevision": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/journal/data/runs/1.txt",
+          "text": "one\n"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_delete",
+        "arguments": {
+          "app": "main:apps/journal",
+          "file": "data/runs/0.txt",
+          "baseRevision": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "expect": {
+        "fileAbsent": "apps/journal/data/runs/0.txt"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/journal",
+          "file": "data/runs/next.txt",
+          "text": "next\n",
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/journal/data/runs/next.txt",
+          "text": "next\n"
+        }
+      }
+    },
+    {
+      "as": "shell",
+      "call": "history.restore",
+      "params": {
+        "ref": "main:apps/journal/data/runs/0.txt",
+        "revision": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "expect": {
+        "error": {
+          "reason": "too_large",
+          "data": {
+            "cap": "DataMaxFiles",
+            "limit": 10000,
+            "actual": 10001
+          }
+        },
+        "fileAbsent": "apps/journal/data/runs/0.txt"
+      }
+    }
+  ]
+}

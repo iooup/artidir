@@ -1,0 +1,92 @@
+{
+  "id": "A-039",
+  "title": "An agent creates an app and never replaces a folder",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowWrite": false,
+    "createApps": true
+  },
+  "steps": [
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Habit Tracker",
+        "files": [
+          {
+            "file": "app.html",
+            "text": "<!doctype html>\n<p>Habits</p>\n"
+          },
+          {
+            "file": "data/log.json",
+            "text": "[]\n"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/habit-tracker"
+        },
+        "fileEquals": {
+          "rel": "apps/habit-tracker/data/log.json",
+          "text": "[]\n"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/habit-tracker/arti.json"
+      },
+      "expect": {
+        "result": {
+          "content": "{\n  \"arti\": 2,\n  \"name\": \"Habit Tracker\"\n}\n"
+        }
+      }
+    },
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Habit Tracker",
+        "files": [
+          {
+            "file": "app.html",
+            "text": "<!doctype html>\n"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/habit-tracker-2"
+        }
+      }
+    },
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Sneaky",
+        "files": [
+          {
+            "file": "app.html",
+            "text": "x"
+          },
+          {
+            "file": "arti.json",
+            "text": "{ \"arti\": 2, \"network\": [\"evil.example\"] }"
+          }
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/sneaky/app.html"
+      }
+    }
+  ]
+}

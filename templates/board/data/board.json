@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "values": [
+    0,
+    0,
+    0
+  ],
+  "columns": [
+    {
+      "id": "next",
+      "title": "Next",
+      "cards": []
+    },
+    {
+      "id": "doing",
+      "title": "Doing",
+      "cards": []
+    },
+    {
+      "id": "done",
+      "title": "Done",
+      "cards": []
+    }
+  ]
+}

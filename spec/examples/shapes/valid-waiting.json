@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "run-42",
+      "digest": "sha256:9f2c",
+      "since": "2026-12-19T10:14:00+03:00",
+      "title": "Run cargo test in the project folder",
+      "kind": "allow",
+      "detail": "cargo test --workspace"
+    },
+    {
+      "id": "q-3",
+      "digest": "d-18",
+      "since": "2026-12-19T10:12:00+03:00",
+      "title": "Which database should the app use?",
+      "kind": "choose",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQLite"
+        },
+        {
+          "id": "b",
+          "text": "Files"
+        }
+      ],
+      "multi": false
+    },
+    {
+      "id": "note-1",
+      "digest": "d-2",
+      "since": "2026-12-19T10:10:00+03:00",
+      "title": "Name the branch",
+      "kind": "text"
+    },
+    {
+      "id": "login",
+      "digest": "d-1",
+      "since": "2026-12-19T10:00:00+03:00",
+      "title": "Sign in again in the agent's own window",
+      "kind": "see"
+    }
+  ]
+}

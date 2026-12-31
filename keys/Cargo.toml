@@ -1,0 +1,27 @@
+[package]
+name = "artidir-keys"
+description = "artidir-keys: sends one request with a key the user named, to the one host it is bound to"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "artidir-keys"
+path = "src/main.rs"
+
+# Nothing of the core, the `artidir` binary, or a host, but the code they
+# share in artidir-base, and no network code: `cargo xtask check` holds it
+# (decision 53, decision 56). Each other dependency is a row of
+# docs/dependencies.md.
+[dependencies]
+artidir-base.workspace = true
+rustix = { workspace = true, features = ["fs", "process", "termios"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true

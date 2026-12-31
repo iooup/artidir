@@ -1,0 +1,20 @@
+{
+ "keep": [],
+ "pairs": [
+  ["صحيفة يومية يكتبها وكيلك قبل أن تستيقظ، عن مواضيع تختارها. جرّبه في الصفحة على بيانات تجريبية، وانظر الملف الذي يتغيّر.", "A daily paper your agent writes before you wake, on topics you choose. Try it on the page with sample data, and see the file that changes."],
+  ["أصدر الوكيل عددًا جديدًا. اضغط السهم بجانب رقم العدد لتقرأه.", "The agent put out a new issue. Press the arrow beside the issue number to read it."],
+  ["عدد كل صباح في ملف، لا يتغيّر بعد صدوره.", "Each morning’s issue in a file, never changed once it is out."],
+  ["مكتب التحرير: مواضيعك، وما لا تريد أن تقرأ عنه، ونبرة الكتابة.", "The editorial desk: your topics, what you do not want to read about, and the tone."],
+  ["ما قصصته واحتفظت به، والأعداد التي قرأتها.", "What you clipped and kept, and the issues you read."],
+  ["كل سؤال أعمق ملف ينتظر وكيلك. وما صار إليه في <bdi>receipts.json</bdi>.", "Each deeper question is a file that waits for your agent. What became of it is in <bdi>receipts.json</bdi>."],
+  ["الجواب الأعمق عن خبر سألت عنه.", "The deeper answer about a story you asked of."],
+  ["أحدث عدد، وما لم تقرأه بعد. يكتبه الوكيل آخرًا.", "The newest issue, and what you have not read yet. The agent writes it last."],
+  ["اكتب صحيفتي", "Write my paper"],
+  ["أضف عددًا أسبوعيًا", "Add a weekly page"],
+  ["في تطبيق <b dir=\"ltr\">Morning Paper</b> في artidir، أضف صفحة تجمع ما قصصته في الأسبوع مع ملاحظاتي عليه. ولا تغيّر الأعداد القديمة.", "In the <b dir=\"ltr\">Morning Paper</b> app in artidir, add a page that gathers what I clipped in the week with my notes on it. Do not change the old issues."],
+  ["حوّل تطبيق <b dir=\"ltr\">Morning Paper</b> في artidir إلى العربية: كل كلمة في صفحته، وتواريخه وأعداده، واجعل الصفحة تُقرأ من اليمين. ولا تلمس ما في <bdi>data/</bdi>.", "Put the <b dir=\"ltr\">Morning Paper</b> app in artidir into my language: every word of its page, its dates and numbers, and the side the page reads from. Leave everything in <bdi>data/</bdi> alone."],
+  ["أعد تطبيق <b dir=\"ltr\">Morning Paper</b> إلى artidir: نزّل <span dir=\"ltr\">https://artidir.com/apps/morning-paper.zip</span>، وضع المجلد الذي فيه داخل <bdi>apps/</bdi> في مساحة العمل. إن كان هناك مجلد باسمه فلا تلمسه واسألني. ثم شغّل <bdi>artidir check --strict</bdi> عليه وافتحه لي.", "Bring the <b dir=\"ltr\">Morning Paper</b> app back to artidir: download <span dir=\"ltr\">https://artidir.com/apps/morning-paper.zip</span>, and put the folder in it inside <bdi>apps/</bdi> in the workspace. If a folder of that name is there, leave it alone and ask me. Then run <bdi>artidir check --strict</bdi> on it and open it for me."],
+  ["وكيل تشغّله كل صباح", "An agent you run each morning"],
+  ["وكيل مجدول", "An agent on a schedule"]
+ ]
+}

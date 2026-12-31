@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأمان في artidir</title>
+<meta name="description" content="ما تصل إليه صفحة التطبيق، ومن يقرأ ملفاتك ومن يكتبها، وكيف يُكتب الملف، وما لا يضمنه artidir.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/figures.css">
+<script defer src="assets/workspace.js"></script>
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/space.js"></script>
+</head>
+<body class="p-safety">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="g-window" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/></symbol><symbol id="g-term" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15.5H17"/></symbol><symbol id="g-chat" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5Z"/></symbol><symbol id="g-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol><symbol id="g-wire" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5.5" r="2.5"/><circle cx="19" cy="18.5" r="2.5"/><path d="m7.3 10.9 9.4-4.3M7.3 13.1l9.4 4.3"/></symbol><symbol id="g-ear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.4 9.4 0 0 1 0-13.2M18.6 5.4a9.4 9.4 0 0 1 0 13.2"/></symbol><symbol id="g-dir" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol><symbol id="g-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v4h4"/></symbol><symbol id="g-list" viewBox="0 0 24 24"><path d="m4 7 1.5 1.5L8 6M4 15l1.5 1.5L8 14M11.5 7.5H20M11.5 15.5H20"/></symbol><symbol id="g-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol></svg>
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<section class="hero">
+<h1>الأمان</h1>
+<p class="lead">ما يصل إليه التطبيق والوكيل والهاتف، وكيف يُحفظ الملف، وما لا يضمنه artidir.</p>
+<div class="acts"><a class="btn line" href="../../spec/README.md">المواصفة</a></div>
+<ul class="facts">
+<li>بلا حساب</li>
+<li>النواة لا تتصل بالشبكة</li>
+<li>لا قاعدة بيانات لمحتواك</li>
+</ul>
+</section>
+<div class="with-index">
+<nav class="index" data-follow aria-label="في هذه الصفحة"><b dir="ltr">safety/</b><a href="#sandbox"><i aria-hidden="true">├─</i><span>صفحة التطبيق معزولة</span></a><a href="#authority"><i aria-hidden="true">├─</i><span>من يحق له ماذا</span></a><a href="#beside"><i aria-hidden="true">├─</i><span>برامج بجانب النواة</span></a><a href="#write"><i aria-hidden="true">├─</i><span>الكتابة في سبع خطوات</span></a><a href="#limits"><i aria-hidden="true">└─</i><span>ما لا يضمنه artidir</span></a></nav>
+<div class="parts">
+<section class="part part-sandbox" id="sandbox">
+<div class="say">
+<p class="path mono" dir="ltr">safety/sandbox</p>
+<h2>صفحة التطبيق معزولة</h2>
+<p>قد يكتب الصفحة وكيل أو شخص لا تعرفه. لذلك تعمل في إطار معزول، ولا تصل إلى ملفات تطبيقها إلا من <bdi class="mono" dir="ltr">window.artidir</bdi>.</p></div>
+<div class="show">
+<div class="fig fig-jail" data-fig="jail" id="f-jail">
+<div class="segs" role="group" aria-label="محاولات"><button type="button" data-try="fetch" data-code='await fetch("https://example.com/")' aria-pressed="false">يتصل بموقع</button><button type="button" data-try="cookie" data-code='document.cookie' aria-pressed="false">يقرأ الكوكيز</button><button type="button" data-try="storage" data-code='indexedDB.open("notes")' aria-pressed="false">يخزّن في المتصفح</button><button type="button" data-try="parent" data-code='parent.document.title' aria-pressed="false">يقرأ الصفحة التي تحمله</button><button type="button" data-try="open" data-code='window.open("https://example.com/")' aria-pressed="false">يفتح نافذة</button></div>
+<div class="two">
+<div class="nest">
+<div><b>عملية منفصلة</b><small>لكل تطبيق مفتوح عمليته</small></div>
+<div data-layer="policy"><b>لا اتصال</b><small><bdi class="mono" dir="ltr">connect-src 'none'</bdi></small></div>
+<div data-layer="frame"><b>إطار معزول</b><small><bdi class="mono" dir="ltr">sandbox="allow-scripts"</bdi></small></div>
+<div class="inner"><b>التطبيق</b><small><bdi class="mono" dir="ltr">app.html</bdi></small></div></div>
+<div class="jail-side">
+<section class="win ">
+<header><i class="dots3" aria-hidden="true"><i></i><i></i><i></i></i>
+<h3><svg class="g" aria-hidden="true"><use href="#g-term"/></svg>رد المتصفح</h3></header>
+<div class="win-b"><pre class="out" dir="ltr" aria-live="polite"></pre></div>
+</section>
+<p class="said">هذه المحاولات تجري الآن في متصفحك، داخل إطار معزول بالطريقة نفسها.</p></div></div></div>
+<div class="under">
+<p class="note">إن سمحت لتطبيق بموقع، فُتح له ذلك الموقع وحده. وما تحفظه الصفحة في <bdi class="mono" dir="ltr">localStorage</bdi> يصير ملفات في مجلدها.</p>
+<p class="src">المصدر: <a href="../../spec/rendering.md"><bdi class="mono" dir="ltr">spec/rendering.md</bdi></a></p></div></div>
+</section>
+<section class="part part-authority" id="authority">
+<div class="say">
+<p class="path mono" dir="ltr">safety/authority</p>
+<h2>من يحق له ماذا</h2>
+<p>تمر النافذة والطرفية والمحادثة والهاتف بجزء واحد اسمه النواة. تعرف صاحب كل طلب، وتفحصه قبل أن تلمس القرص، وترفض ما لم يُسمح به.</p></div>
+<div class="show">
+<div class="fig fig-who" data-fig="who" id="f-who">
+<p class="swipe">مرّر الجدول جانبًا لترى بقية الأعمدة.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="من يفعل ماذا">
+<table class="matrix">
+<thead>
+<tr><td></td><th scope="col">يقرأ</th><th scope="col">يكتب بيانات</th><th scope="col">يغيّر صفحة تطبيق</th><th scope="col">يضيف مجلدًا</th><th scope="col">يغيّر الإعدادات</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row"><button type="button" data-say="هي برنامجك أنت، ولذلك تفعل كل شيء.">النافذة</button></th><td data-v="some">كل مجلد أضفته</td><td data-v="yes">نعم</td><td data-v="yes">نعم</td><td data-v="yes">نعم</td><td data-v="yes">نعم</td></tr>
+<tr><th scope="row"><button type="button" data-say="لا يعدّل صفحته بنفسه، ولا يقرأ ملفات تطبيق آخر أو يغيّر بياناته إلا إن سمحت له.">تطبيق مفتوح</button></th><td data-v="some">مجلده، وما أعطيته</td><td data-v="yes">نعم</td><td data-v="no">لا</td><td data-v="no">لا</td><td data-v="no">لا</td></tr>
+<tr><th scope="row"><button type="button" data-say="الأمر &lt;bdi class=&quot;mono&quot; dir=&quot;ltr&quot;&gt;artidir put&lt;/bdi&gt; يكتب بيانات تطبيق تسمّيه. وكيلك البرمجي يعدّل الصفحة بمحرّره، لا بهذا الأمر.">الطرفية</button></th><td data-v="some">ما تسمّيه</td><td data-v="yes">نعم</td><td data-v="no">لا</td><td data-v="no">لا</td><td data-v="some">الأجهزة فقط</td></tr>
+<tr><th scope="row"><button type="button" data-say="يبدأ بلا أي صلاحية. كل إذن تعطيه من &lt;bdi class=&quot;mono&quot; dir=&quot;ltr&quot;&gt;Settings › Agents&lt;/bdi&gt;، وتسحبه من هناك.">وكيل محادثة</button></th><td data-v="some">بإذن</td><td data-v="some">بإذن</td><td data-v="some">بإذن</td><td data-v="no">لا</td><td data-v="no">لا</td></tr>
+<tr><th scope="row"><button type="button" data-say="يُعرف بسرّ أخذه حين ربطته. تحذفه من القائمة فينقطع.">هاتف مضاف</button></th><td data-v="some">مساحة العمل، وما أذنت به</td><td data-v="some">ما سمحت به</td><td data-v="no">لا</td><td data-v="no">لا</td><td data-v="no">لا</td></tr>
+</tbody>
+</table></div>
+<p class="who-say" aria-live="polite"></p></div>
+<div class="under">
+<p class="note">نص داخل ملف أو صفحة لا يعطي أحدًا صلاحية. والتعليمات المدسوسة فيه لوكيلك (<bdi>prompt injection</bdi>) لا تزيد ما سمحت له به في artidir، لكنها قد تضلّله في استعماله.</p>
+<p class="src">المصدر: <a href="../../spec/capabilities.md"><bdi class="mono" dir="ltr">spec/capabilities.md</bdi></a></p></div></div>
+</section>
+<section class="part part-beside" id="beside">
+<div class="say">
+<p class="path mono" dir="ltr">safety/beside</p>
+<h2>برامج بجانب النواة</h2>
+<p>النواة لا تشغّل وكيلًا، ولا تتصل بموقع، ولا تفتح قاعدة بيانات. من يحتاج ذلك يستعمل برنامجًا منفصلًا.</p></div>
+<div class="show">
+<ul class="tools">
+<li>
+<h3><bdi class="mono" dir="ltr">artidir-run</bdi></h3>
+<div class="flow" aria-hidden="true"><span>الموعد</span><i></i><span>الوكيل</span><i></i><span><bdi class="mono" dir="ltr">data/</bdi></span></div>
+<p>يشغّل الوكلاء الذين فعّلتهم أنت، في مواعيدهم. إن تغيّر مجلد الوكيل بعد ذلك، لا يشغّله حتى تراجعه، إلا إن فعّلته ليتبع مجلده.</p></li>
+<li>
+<h3><bdi class="mono" dir="ltr">artidir-keys</bdi></h3>
+<div class="flow" aria-hidden="true"><span>التطبيق</span><i></i><span>المفتاح</span><i></i><span>الموقع</span></div>
+<p>يحفظ مفتاح API في سلسلة مفاتيح النظام، لموقع واحد. يأخذ التطبيق، أو سكربت الوكيل، جواب الموقع بلا المفتاح. لكن برنامجًا يعمل بحسابك يستطيع أن يقرأ المفتاح من السلسلة.</p></li>
+<li>
+<h3><bdi class="mono" dir="ltr">artidir serve</bdi></h3>
+<div class="flow" aria-hidden="true"><span>الهاتف</span><i></i><span>الخادم</span><i></i><span>ملفاتك</span></div>
+<p>يوصل هاتفك بخادم بلا شاشة، مثل جهاز Linux في بيتك.</p></li>
+<li>
+<h3><bdi class="mono" dir="ltr">artidir-query</bdi></h3>
+<div class="flow" aria-hidden="true"><span>التطبيق</span><i></i><span>السؤال</span><i></i><span>قاعدة البيانات</span></div>
+<p>يقرأ قاعدة بيانات <bdi>SQLite</bdi> يملؤها برنامج آخر، حين يطلبها التطبيق وتختار أنت ملفها. يقرأ، ولا يكتب.</p></li>
+</ul>
+<div class="under"></div></div>
+</section>
+<section class="part part-write" id="write">
+<div class="say">
+<p class="path mono" dir="ltr">safety/write</p>
+<h2>الكتابة في سبع خطوات</h2>
+<p>الخطوات الأربع الأولى تفحص، والثلاث الأخيرة تكتب. إن توقف الحفظ عند فحص، لم يتغيّر شيء على القرص.</p></div>
+<div class="show">
+<div class="fig fig-seven" data-fig="seven" id="f-seven">
+<div class="segs" role="group" aria-label="الحالة"><button type="button" data-seg="ok" aria-pressed="true">كما قرأه الكاتب</button><button type="button" data-seg="conflict" aria-pressed="false">تغيّر بعد أن قرأه</button></div>
+<div class="two">
+<ol class="steps7">
+<li><button type="button"><b>الصلاحية</b><span>هل يحق لهذا الكاتب أن يكتب في هذا الملف؟</span></button></li>
+<li><button type="button"><b>الحجم وقاعدة الملف</b><span>الملف 10 MiB على الأكثر، ويطابق قاعدة الملف إن وُجدت.</span></button></li>
+<li><button type="button"><b>قفل المجلد</b><span>يُقفل المجلد، فلا يكتب فيه عبر artidir إلا كاتب واحد في كل مرة.</span></button></li>
+<li><button type="button"><b>مقارنة بصمة المحتوى</b><span>تُحسب بصمة المحتوى من الملف نفسه، وحرف واحد يغيّرها. هل هي الآن كما قرأها الكاتب؟</span></button></li>
+<li><button type="button"><b>ملف مؤقت</b><span>يُكتب المحتوى الجديد كاملًا في ملف بجانب القديم.</span></button></li>
+<li><button type="button"><b>السجل، ثم التبديل</b><span>تُحفظ النسخة السابقة في السجل، ويحل الجديد مكان القديم دفعة واحدة.</span></button></li>
+<li><button type="button"><b>الجواب</b><span>تعود بصمة المحتوى الجديدة إلى الكاتب بعد أن يثبت الملف على القرص.</span></button></li>
+</ol>
+<div class="disk7" data-disk aria-live="polite"></div></div>
+<div class="nav-r"><button type="button" class="act" data-back>السابق</button><button type="button" class="act" data-next>التالي</button><span class="said" data-at></span></div></div>
+<div class="under">
+<p class="note">اضغط «التالي»، وانظر المجلد. وما في السجل <a href="mac.html#history">تستعيده من النافذة</a>.</p>
+<p class="src">المصدر: <a href="../../spec/refs-and-storage.md"><bdi class="mono" dir="ltr">spec/refs-and-storage.md</bdi></a></p></div></div>
+</section>
+<section class="part part-limits" id="limits">
+<div class="say">
+<p class="path mono" dir="ltr">safety/limits</p>
+<h2>ما لا يضمنه artidir</h2></div>
+<div class="show">
+<ul class="nots">
+<li><b>كل ملف يُحفظ وحده.</b><span>لا حفظ لعدة ملفات في خطوة واحدة.</span></li>
+<li><b>الكتابة المباشرة لا تُفحص.</b><span>برنامج يكتب في <bdi class="mono" dir="ltr">data/</bdi> بلا artidir لا تسأله النواة عن شيء.</span></li>
+<li><b>تبقى لحظة تصادم.</b><span>إن كتب برنامج في الملف مباشرة بين <a href="#write">الخطوتين 4 و6</a>، فقد يضيع ما كتبه.</span></li>
+<li><b>الطرفية لها صلاحياتك.</b><span>وكيل يعمل في طرفيتك يفعل ما يفعله حسابك، ولا يوقفه artidir.</span></li>
+</ul></div>
+</section></div></div>
+<section class="join">
+<p>كل تفصيل وكل حالة في المواصفة.</p><a class="btn" href="../../spec/README.md">اقرأ المواصفة</a></section>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

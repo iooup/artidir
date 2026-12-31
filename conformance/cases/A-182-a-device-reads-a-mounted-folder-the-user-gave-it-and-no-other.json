@@ -1,0 +1,234 @@
+{
+  "id": "A-182",
+  "title": "A device reads a mounted folder the user gave it, and no other",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "given": "basic",
+    "other": "basic"
+  },
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "sources": [
+      "given"
+    ]
+  },
+  "steps": [
+    {
+      "call": "source.list",
+      "params": {},
+      "expect": {
+        "result": {
+          "sources": [
+            {
+              "id": "main",
+              "kind": "main"
+            },
+            {
+              "id": "given",
+              "name": "given",
+              "kind": "mounted",
+              "available": true
+            }
+          ]
+        },
+        "never": [
+          "other"
+        ]
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "given:notes"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "given:notes/hello.md"
+            }
+          ]
+        },
+        "never": [
+          ".hidden"
+        ]
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "given:notes/hello.md"
+      },
+      "bind": {
+        "rev": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "ref": "given:notes/hello.md"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "given:notes/.hidden.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "given:notes/hello.md",
+        "content": "from the phone\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "given:notes/new.md",
+        "content": "new\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "given:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "content": "hello\n"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "other:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "other:."
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "given:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "data": {
+              "writable": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "other:apps/tasks"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "given:notes/hello.md",
+        "content": "changed on the Mac\n",
+        "baseRevision": "$rev"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "other:notes/far.md",
+        "content": "far\n"
+      },
+      "as": "shell"
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "ref": "given:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "given:notes/hello.md",
+              "op": "write",
+              "principal": "shell"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "given:notes/hello.md"
+            }
+          ]
+        },
+        "never": [
+          "other:"
+        ]
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {
+        "ref": "other:notes/far.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

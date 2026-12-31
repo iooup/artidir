@@ -1,0 +1,75 @@
+{
+  "id": "A-492",
+  "title": "`guest.open` with `at` gives the moment, a contract that writes nothing, and a policy with no host",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/rendering.md#2-host-injections"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/tasks/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Tasks\", \"schemas\": {\"board.json\": \"schemas/board.v1.json\"}, \"network\": [\"api.example.com\"]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/tasks",
+        "at": "$at"
+      },
+      "expect": {
+        "result": {
+          "past": {
+            "at": "$at"
+          },
+          "contract": {
+            "data": {
+              "writable": false
+            },
+            "network": {
+              "consent": "required"
+            }
+          },
+          "entry": {
+            "ref": "main:apps/tasks/app.html"
+          }
+        },
+        "contains": [
+          "connect-src 'none'"
+        ],
+        "never": [
+          "api.example.com wss"
+        ]
+      }
+    }
+  ]
+}

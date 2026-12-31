@@ -1,0 +1,30 @@
+{
+  "id": "A-012",
+  "title": "A guest can never write its own manifest",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts",
+    "spec/format.md#2-what-an-app-may-do"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks"
+  },
+  "steps": [
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/arti.json",
+        "content": "{ \"arti\": 2 }",
+        "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/tasks/arti.json"
+      }
+    }
+  ]
+}

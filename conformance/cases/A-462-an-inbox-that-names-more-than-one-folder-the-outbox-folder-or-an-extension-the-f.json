@@ -1,0 +1,113 @@
+{
+  "id": "A-462",
+  "title": "An inbox that names more than one folder, the outbox folder, or an extension the format does not know makes the manifest ignored",
+  "level": "A",
+  "spec": [
+    "spec/format.md#38-what-an-app-takes",
+    "spec/format.md#7-validation"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/deep/app.html",
+        "text": "<p>deep</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/deep/arti.json",
+        "text": "{\"arti\": 2, \"inbox\": {\"folder\": \"in/box\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/same/app.html",
+        "text": "<p>same</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/same/arti.json",
+        "text": "{\"arti\": 2, \"outbox\": {\"folder\": \"Asks\"}, \"inbox\": {\"folder\": \"asks\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/upper/app.html",
+        "text": "<p>upper</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/upper/arti.json",
+        "text": "{\"arti\": 2, \"inbox\": {\"folder\": \"inbox\", \"ext\": \"TXT\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/deep"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid",
+                "at": "/inbox/folder"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/same"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid",
+                "at": "/inbox/folder"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/upper"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid",
+                "at": "/inbox/ext"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

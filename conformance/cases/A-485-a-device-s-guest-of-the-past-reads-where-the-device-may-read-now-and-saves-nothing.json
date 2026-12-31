@@ -1,0 +1,113 @@
+{
+  "id": "A-485",
+  "title": "A device's guest of the past reads where the device may read now, and saves nothing where the device may write",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#4-app-contracts",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/tasks",
+    "at": "$at",
+    "device": {
+      "name": "Test phone",
+      "writes": [
+        "main:apps/tasks"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "call": "app.entry",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      }
+    },
+    {
+      "act": {
+        "moment": {
+          "bind": "at"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{\"version\": 1, \"columns\": [{\"id\": \"next\", \"title\": \"Next\"}]}",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks/data/board.json"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "content": {
+            "version": 1,
+            "columns": []
+          },
+          "revision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json",
+          "data": {
+            "version": 1,
+            "columns": [
+              {
+                "id": "next",
+                "title": "Next"
+              }
+            ]
+          },
+          "baseRevision": "sha256:846d6f613d30f4d7ff9a8f639db2cb9570e90b244f1ad31d27363fc963fde3ee"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "past"
+          }
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{\"version\": 1, \"columns\": [{\"id\": \"next\", \"title\": \"Next\"}]}"
+        }
+      }
+    }
+  ]
+}

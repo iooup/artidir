@@ -1,0 +1,651 @@
+{
+ "keep": [],
+ "pairs": [
+  ["<b>الملف هو الأصل.</b> <span>ما تراه يُقرأ منه، ويفتحه أي برنامج.</span>", "<b>The file is the source of truth.</b> <span>What you see is read from it, and any program can open it.</span>"],
+  ["<b>الوكيل وكيلك.</b> <span>ليس في artidir نموذج، ويعمل مع وكيل أي شركة.</span>", "<b>The agent is yours.</b> <span>artidir has no model of its own, and works with any company’s agent.</span>"],
+  ["<b>الإذن منك.</b> <span>ما زاد على مجلد التطبيق يطلبه منك بالاسم.</span>", "<b>Access is yours to give.</b> <span>Beyond its own folder, an app asks you by name.</span>"],
+  ["<b>عمل واحد.</b> <span>يعرض الملفات ويحفظها، ويترك المزامنة والجدولة والنشر لأدواتك.</span>", "<b>One job.</b> <span>It shows files and saves them, and leaves syncing, scheduling, and publishing to your own tools.</span>"],
+  ["وفي برنامج محادثة يدعم <bdi>MCP Apps</bdi>، مثل <bdi>Claude</bdi>، ترى التطبيق الذي سمحت به داخل المحادثة نفسها.", "In a chat app that supports MCP Apps, such as Claude, you also see an app you allowed inside the conversation itself."],
+  ["عندك صفحة HTML صنعها وكيل؟ يجعلها artidir تطبيقًا كما هي، ويحفظ ما تضعه في <bdi class=\"mono\" dir=\"ltr\">localStorage</bdi> ملفات.", "Already have an HTML page an agent made? artidir can make it an app as it is, and keep what it saves in <bdi class=\"mono\" dir=\"ltr\">localStorage</bdi> as files."],
+  [
+   "تطلب تطبيقًا من وكيلك، مثل Claude Code أو Codex، فيكتبه في مجلد. يفتحه artidir في نافذة على Mac، ويحفظ ما تدخله في ملفات عادية بجانبه. ومعه تطبيق iPhone على TestFlight.",
+   "You ask your agent, such as Claude Code or Codex, for an app, and it writes the app in a folder. artidir opens it in a window on your Mac, and saves what you enter in plain files beside it. An iPhone app goes with it, on TestFlight."
+  ],
+  [
+   "الصفحة: شكل التطبيق وما يفعله. هذا هو الملف الوحيد المطلوب.",
+   "The page: how the app looks and what it does. This is the only file an app needs."
+  ],
+  [
+   "ما تنوي شراءه، وسعره اليوم، والسعر الذي تنتظره. ملف نصي عادي.",
+   "What you mean to buy, its price today, and your target price. A plain text file."
+  ],
+  [
+   "أنت من التطبيق، أو وكيل، أو سكربت",
+   "you from the app, or an agent, or a script"
+  ],
+  [
+   "اسم التطبيق وأيقونته، وأي قاعدة لأي ملف. اختياري.",
+   "The app’s name and icon, and any rule for any file. Optional."
+  ],
+  [
+   "القاعدة: كل سعر رقم. ما يخالفها لا يُحفظ. اختياري.",
+   "The rule: every price is a number. What breaks it is not saved. Optional."
+  ],
+  [
+   "شرح لمن يعدّل التطبيق لاحقًا، وكيلًا كان أو شخصًا. اختياري.",
+   "Notes for whoever changes the app later, an agent or a person. Optional."
+  ],
+  [
+   "الخطوات",
+   "Steps"
+  ],
+  [
+   "artidir: مكان واحد لما يصنعه وكلاؤك",
+   "artidir: the home for what your agents make"
+  ],
+  [
+   "مكان واحد",
+   "The home for"
+  ],
+  [
+   "لما يصنعه وكلاؤك.",
+   "what your agents make."
+  ],
+  [
+   "تطلب من وكيلك، مثل <bdi>Claude Code</bdi> أو <bdi>Codex</bdi>، تقريرًا أو لوحة أو أداة صغيرة. تبقى بياناتها ملفات عادية على الـ Mac، وما يُحفظ عبر artidir تعيد نسخته السابقة حتى 30 يومًا.",
+   "Ask your agent, such as Claude Code or Codex, for a report, a board, or a small tool. Its data stays in plain files on your Mac, and what is saved through artidir can be put back as it was for up to 30 days."
+  ],
+  [
+   "جرّب التطبيقات",
+   "Try the apps"
+  ],
+  [
+   "تطبيق <bdi>iPhone</bdi> على TestFlight",
+   "The iPhone app is on TestFlight"
+  ],
+  [
+   "بصمة المحتوى <bdi class=\"mono\" dir=\"ltr\" data-rev></bdi>",
+   "Hash <bdi class=\"mono\" dir=\"ltr\" data-rev></bdi>"
+  ],
+  [
+   "اطلب مراجعة من وكيل",
+   "Ask an agent for a review"
+  ],
+  [
+   "يملؤه وكيلك، وتقرؤه أنت",
+   "Your agent fills it, and you read it"
+  ],
+  [
+   "يكتب الوكيل ملفًا في مجلد التطبيق، فيقرؤه التطبيق ويعرضه لك. هنا صحيفة، كل عدد منها ملف.",
+   "The agent writes a file in the app’s folder, and the app reads it and shows it to you. Here is a paper, and each of its issues is a file."
+  ],
+  [
+   "ليكتب الوكيل عدد اليوم",
+   "Have the agent write today’s issue"
+  ],
+  [
+   "كيف تجهّز وكيلًا",
+   "How to set up an agent"
+  ],
+  [
+   "تفتح تطبيقات الـ Mac وملفاته من هاتفك",
+   "Open your Mac’s apps and files from your phone"
+  ],
+  [
+   "تبقى الملفات في مكان واحد، على الـ Mac. يقرؤها الهاتف ويكتب فيها هناك عبر شبكتك الخاصة، ولا يمر شيء بخادم لنا.",
+   "The files stay in one place, on the Mac. The phone reads and writes them there over your private network, and nothing goes through a server of ours."
+  ],
+  [
+   "ما تفتحه",
+   "What you open"
+  ],
+  [
+   "<b>تطبيق</b>",
+   "<b>An app</b>"
+  ],
+  [
+   "مجلد فيه صفحة <bdi class=\"mono\" dir=\"ltr\">app.html</bdi>. تفتحه فتعمل الصفحة على بياناته.",
+   "A folder with a page, <bdi class=\"mono\" dir=\"ltr\">app.html</bdi>. Open it, and you get the app with its data."
+  ],
+  [
+   "مجلد عادي",
+   "A plain folder"
+  ],
+  [
+   "مثل التنزيلات أو المستندات أو ما يصنعه وكيلك. تفتح كل ملف فيه كما هو، بلا تطبيق.",
+   "Such as your downloads, your documents, or what your agent makes. Each file in it opens as it is, with no app."
+  ],
+  [
+   "\"المجلد\"",
+   "\"The folder\""
+  ],
+  [
+   "الهاتف الذي تضيفه يقرأ كل مجلد أضفته، ويغيّر بيانات تطبيقاتك، ويكتب المستندات. وتستطيع أن تقلّل ذلك من الـ Mac.",
+   "A phone you add reads every folder you added, changes your apps’ data, and writes documents. You can limit this on the Mac."
+  ],
+  [
+   "يعرضها، بلا نسخة",
+   "Shown, not copied"
+  ],
+  [
+   "يلزم أن يكون الـ Mac مستيقظًا وartidir مفتوحًا عليه. <a href=\"iphone.html#get\">جرّب تطبيق <bdi>iPhone</bdi></a>.",
+   "The Mac must be awake, with artidir open on it. <a href=\"iphone.html#get\">Try the iPhone app</a>."
+  ],
+  [
+   "كيف يصل الهاتف إلى الملفات",
+   "How the phone reaches the files"
+  ],
+  [
+   "أسئلة عن artidir",
+   "Questions about artidir"
+  ],
+  [
+   "ما يلزمك لتبدأ، ولماذا بُني هكذا، وأين يقف.",
+   "What you need to start, why it is built this way, and where it stops."
+  ],
+  [
+   "لماذا ملفات، لا قاعدة بيانات؟",
+   "Why files, and not a database?"
+  ],
+  [
+   "لأن الملف يفتحه أي برنامج، لا artidir وحده.",
+   "Because any program can open a file, not artidir alone."
+  ],
+  [
+   "والملف هو الأصل: ما تراه على الشاشة يُقرأ منه. والثمن أنه لا استعلامات في الملفات، ولا حفظ لعدة منها في خطوة واحدة. وللسجلات الكثيرة، تقرأ الصفحة قاعدة SQLite يملؤها برنامج آخر.",
+   "The file is the source: what you see on the screen is read from it. The cost: no queries over files, and no saving several of them in one step. For many records, the page reads a SQLite database that another program fills."
+  ],
+  [
+   "</svg>التطبيق</li>",
+   "</svg>The app</li>"
+  ],
+  [
+   "</svg>محرّرك</li>",
+   "</svg>Your editor</li>"
+  ],
+  [
+   "</svg>وكيلك</li>",
+   "</svg>Your agent</li>"
+  ],
+  [
+   "ما لا تضمنه النواة",
+   "What the core does not promise"
+  ],
+  [
+   "لماذا لا يشغّل وكيلي، ولا يزامن، ولا ينشر؟",
+   "Why does it not run my agent, sync, or publish?"
+  ],
+  [
+   "لأن عمله أن يعرض الملفات ويحفظها، ولغير ذلك أدوات عندك.",
+   "Because its work is to show files and save them. You have tools for the rest."
+  ],
+  [
+   "فإن غيّرت الوكيل أو أداة المزامنة، بقيت تطبيقاتك وملفاتك في مكانها.",
+   "If you change your agent or your sync tool, your apps and files stay where they are."
+  ],
+  [
+   "النموذج والوكيل",
+   "The model and the agent"
+  ],
+  [
+   "وكيلك، من أي شركة",
+   "Your own agent, from any company"
+  ],
+  [
+   "تشغيله في موعد",
+   "Running it on a schedule"
+  ],
+  [
+   "<bdi class=\"mono\" dir=\"ltr\">cron</bdi> أو <bdi class=\"mono\" dir=\"ltr\">launchd</bdi>، أو <bdi class=\"mono\" dir=\"ltr\">artidir-run</bdi>، وهو برنامج منفصل",
+   "<bdi class=\"mono\" dir=\"ltr\">cron</bdi> or <bdi class=\"mono\" dir=\"ltr\">launchd</bdi>, or <bdi class=\"mono\" dir=\"ltr\">artidir-run</bdi>, a separate program"
+  ],
+  [
+   "نسخة على كل جهاز",
+   "A copy on each device"
+  ],
+  [
+   "<bdi>iCloud Drive</bdi> أو <bdi>git</bdi>",
+   "iCloud Drive or git"
+  ],
+  [
+   "رابط يفتحه غيرك",
+   "A link others can open"
+  ],
+  [
+   "تطبيق ويب أنسب",
+   "A web app fits better"
+  ],
+  [
+   "البرامج التي بجانب النواة",
+   "The programs beside the core"
+  ],
+  [
+   "كتب الصفحة وكيل، وقد لا تقرأ شيفرتها أبدًا. لذلك تعمل معزولة، ولا تصل إلا إلى مجلدها. وإن احتاجت موقعًا أو مجلدًا آخر، طلبته منك بالاسم.",
+   "An agent wrote the page, and you may never read its code. So it runs isolated and reaches only its own folder. If it needs a website or another folder, it asks you by name."
+  ],
+  [
+   "يقرأ مجلده",
+   "Read its folder"
+  ],
+  [
+   "يكتب في <bdi class=\"mono\" dir=\"ltr\">data/</bdi>",
+   "Write in <bdi class=\"mono\" dir=\"ltr\">data/</bdi>"
+  ],
+  [
+   ">نعم</dd>",
+   ">Yes</dd>"
+  ],
+  [
+   ">لا</dd>",
+   ">No</dd>"
+  ],
+  [
+   "يغيّر صفحته، أو صفحة تطبيق آخر",
+   "Change its own page, or another app’s"
+  ],
+  [
+   "يتصل بموقع، أو يقرأ مجلدًا آخر أو يكتب فيه",
+   "Connect to a site, or read or write in another folder"
+  ],
+  [
+   "إن سمحت به",
+   "If you allow it"
+  ],
+  [
+   "أضفت «حقيبة ظهر»",
+   "You added “Backpack”"
+  ],
+  [
+   "حذفها الوكيل",
+   "The agent deleted it"
+  ],
+  [
+   "هل تخرج بياناتي من جهازي؟",
+   "Does my data leave my computer?"
+  ],
+  [
+   "لا يرسلها artidir إلى أحد. لا حساب، ولا خادم لنا، وتعمل تطبيقاتك بلا إنترنت.",
+   "artidir sends it to no one. There is no account, no server of ours, and your apps work with no internet."
+  ],
+  [
+   "لكن غيره قد يرسل، وهذا ما يصل إليه كل واحد:",
+   "Others may send it. This is what each one reaches:"
+  ],
+  [
+   "يسأل عن تحديثه فقط، بعد موافقتك",
+   "Asks only about its own update, once you agree"
+  ],
+  [
+   "<dt>التطبيق</dt>",
+   "<dt>An app</dt>"
+  ],
+  [
+   "المواقع التي سمحت بها، وحدها",
+   "Only the sites you allowed"
+  ],
+  [
+   "وكيل محادثة",
+   "A chat agent"
+  ],
+  [
+   "يرى ما أظهرته له، ويرسله إلى نموذجه",
+   "Sees what you showed it, and sends that to its model"
+  ],
+  [
+   "وكيل في الطرفية",
+   "An agent in the terminal"
+  ],
+  [
+   "يصل إلى ما تصل إليه أنت، ويرسل ما يقرؤه إلى نموذجه",
+   "Reaches what you reach, and sends what it reads to its model"
+  ],
+  [
+   "من يحق له ماذا",
+   "Who may do what"
+  ],
+  [
+   "ماذا يبقى لي إن تركت artidir؟",
+   "What happens if I stop using artidir?"
+  ],
+  [
+   "مجلدك كما هو، بلا تصدير.",
+   "Your folder stays as it is, with nothing to export."
+  ],
+  [
+   "بياناتك ملفات تفتحها بأي برنامج. أما صفحة التطبيق فتحتاج إلى artidir لتعمل.",
+   "Your data is files that any program opens. An app’s page needs artidir to run."
+  ],
+  [
+   "يفتحه أي محرّر",
+   "Opens in any editor"
+  ],
+  [
+   "تُقرأ في أي محرّر، وتعمل في artidir",
+   "Readable in any editor, runs in artidir"
+  ],
+  [
+   "ملفات تطبيق كامل",
+   "The files of a whole app"
+  ],
+  [
+   "لماذا artidir؟",
+   "Why artidir?"
+  ],
+  [
+   "<span>صار الوكيل يبني تطبيق ويب أو جوال في دقائق، <b>لكن هذا الشكل لم يُصمَّم لعصر الوكلاء.</b></span> <span>حين تكثر تطبيقاتك تظهر المشكلة الحقيقية:</span> <span><mark>بيانات محبوسة</mark>، و<mark>خوادم تُدار</mark>، و<mark>صيانة تفوق فائدة التطبيق نفسه</mark>.</span>",
+   "<span>Agents can now build a web or mobile app in minutes, <b>but those apps were not designed for the age of agents.</b></span> <span>As they add up, the real problem appears:</span> <span><mark>locked-in data</mark>, <mark>servers to run</mark>, and <mark>more upkeep than the app is worth</mark>.</span>"
+  ],
+  [
+   "أريد تطبيقًا بسيطًا على الـ&nbsp;Mac والـ&nbsp;iPhone. هل أبني تطبيقين وأزامن بينهما؟",
+   "I want a simple app on my Mac and my iPhone. Do I build two, and sync them?"
+  ],
+  [
+   "لا يلزم. صفحة واحدة وبياناتها في مجلد على الـ&nbsp;Mac، ويفتحها الهاتف من هناك، فلا نسخة ثانية تزامنها. وإن احتجت شريط القوائم أو أجزاء الجهاز، فالتطبيق الأصلي أنسب.",
+   "No need. One page and its data are in a folder on the Mac, and the phone opens them there, so there is no second copy to sync. If you need the menu bar or parts of the device, a native app fits better."
+  ],
+  [
+   "ثلاث طرق للتطبيق نفسه",
+   "Three ways to make one app"
+  ],
+  [
+   "عندي عشرة تطبيقات ويب، لكل منها بناء وخادم وقاعدة بيانات. هل من طريقة أخف؟",
+   "I have ten web apps, each with a build, a server, and a database. Is there a lighter way?"
+  ],
+  [
+   "كل تطبيق هنا مجلد: صفحة <bdi class=\"mono\" dir=\"ltr\">app.html</bdi>، وبياناته في <bdi class=\"mono\" dir=\"ltr\">data/</bdi>. لا بناء ولا نشر، وartidir يحفظ بياناتها كلها. أما المهام المجدولة فتشغّلها أنت خارجه.",
+   "Here each app is a folder: a page, <bdi class=\"mono\" dir=\"ltr\">app.html</bdi>, and its data in <bdi class=\"mono\" dir=\"ltr\">data/</bdi>. There is nothing to build or publish, and artidir saves all their data. Scheduled jobs are yours to run, outside it."
+  ],
+  [
+   "مقارنة بتطبيق الويب",
+   "Compared with a web app"
+  ],
+  [
+   "ملفاتي على جهازي أصلًا. هل أبني فوقها تطبيقًا دون نقلها؟",
+   "My files are already on my computer. Can I build an app over them without moving them?"
+  ],
+  [
+   "نعم. تختار المجلد، فيقرؤه التطبيق من مكانه، ولا يكتب فيه إلا بإذنك. ويقرأ أيضًا قاعدة SQLite يملؤها برنامج آخر.",
+   "Yes. You choose the folder, and the app reads it where it is, and writes there only if you allow it. It can also read a SQLite database that another program fills."
+  ],
+  [
+   "مثال: artivaults",
+   "An example: artivaults"
+  ],
+  [
+   "كيف تبقى بياناتي مفتوحة لأي وكيل، لا في سحابة مزوّد واحد؟",
+   "How does my data stay open to any agent, and not in one company’s cloud?"
+  ],
+  [
+   "هي ملفات على جهازك. يقرؤها ويكتبها وكيل الطرفية أو أي سكربت، ويصل وكيل المحادثة إلى ما سمحت به وحده. تغيّر الوكيل وتبقى الملفات. أما الصفحة فتحتاج إلى artidir لتعمل.",
+   "It is files on your computer. An agent in the terminal or any script reads and writes them, and a chat agent reaches only what you allowed. Change your agent, and the files stay. The page needs artidir to run."
+  ],
+  [
+   "كيف يصل كل وكيل",
+   "How each agent gets in"
+  ],
+  [
+   "تقارير وكلائي على الـ&nbsp;Mac في المكتب. كيف أتصفّحها من هاتفي؟",
+   "My agents’ reports are on the Mac at the office. How do I read them from my phone?"
+  ],
+  [
+   "يفتحها تطبيق iPhone من مكانها عبر شبكتك الخاصة، وتجيب منه وكيلًا ينتظرك. يلزم أن يكون الـ&nbsp;Mac مستيقظًا وartidir مفتوحًا عليه.",
+   "The iPhone app opens them where they are, over your private network, and you can answer an agent that waits for you. The Mac must be awake, with artidir open on it."
+  ],
+  [
+   "ملفاتك من هاتفك",
+   "Your files, from your phone"
+  ],
+  [
+   "كتب الوكيل صفحة التطبيق. إلى ماذا تصل، وكيف أتراجع إن أخطأ؟",
+   "An agent wrote the app’s page. What does it reach, and how do I undo the agent’s mistake?"
+  ],
+  [
+   "تقرأ مجلدها، وتكتب في <bdi class=\"mono\" dir=\"ltr\">data/</bdi> وحده، وتطلب إذنك لما زاد. وما يُكتب عبر artidir تعيد نسخته السابقة حتى <span data-limit=\"HistoryMaxAgeDays\">30</span> يومًا. أما الكتابة في الملف مباشرة فلا تدخل السجل.",
+   "It reads its folder, writes only in <bdi class=\"mono\" dir=\"ltr\">data/</bdi>, and asks you for anything more. What is written through artidir, you can put back as it was for up to <span data-limit=\"HistoryMaxAgeDays\">30</span> days. What is written straight to the file is not in the history."
+  ],
+  [
+   "الأمان والتراجع",
+   "Safety and undoing"
+  ],
+  [
+   "تطلبه بجملة، فيبنيه وكيلك",
+   "You ask in a sentence, and your agent builds the app"
+  ],
+  [
+   "تصف ما تريد لوكيلك. يبدأ من قالب، ويفحص ما كتبه، ثم يفتحه لك. والتطبيق كله مجلد: تنسخه، وتقرأ ملفاته بأي محرّر.",
+   "You tell your agent what you want. It starts from a template, checks what it wrote, and opens the app for you. The whole app is a folder: you can copy it, and read its files in any editor."
+  ],
+  [
+   "1. الطلب",
+   "1. The request"
+  ],
+  [
+   "2. القالب",
+   "2. The template"
+  ],
+  [
+   "3. الفحص",
+   "3. The check"
+  ],
+  [
+   "4. التطبيق",
+   "4. The app"
+  ],
+  [
+   "جلسة الوكيل",
+   "Agent session"
+  ],
+  [
+   "حين تطلب تعديلًا لاحقًا، تتغيّر الصفحة وتبقى بياناتك.",
+   "When you ask for a change later, the page changes and your data stays."
+  ],
+  [
+   "المقارنة كاملة",
+   "The full comparison"
+  ],
+  [
+   "تطبيقات مع artidir",
+   "Apps that come with artidir"
+  ],
+  [
+   "بعضها يملؤه وكيل وتقرؤه أنت، وبعضها تملؤه بنفسك. جرّب كل واحد على بيانات تجريبية.",
+   "An agent fills some and you read them; others you fill yourself. Try each one with sample data."
+  ],
+  [
+   "كل التطبيقات في صفحة واحدة، وطلبات تنسخها لوكيلك.",
+   "All the apps on one page, and requests to copy for your agent."
+  ],
+  [
+   "وكيل برمجي",
+   "A coding agent"
+  ],
+  [
+   "<bdi>Claude Code</bdi> أو <bdi>Codex</bdi></span>",
+   "Claude Code or Codex</span>"
+  ],
+  [
+   "<bdi>Claude Desktop</bdi> أو <bdi>Cursor</bdi></span>",
+   "Claude Desktop or Cursor</span>"
+  ],
+  [
+   "ما يصل إليه التطبيق، وكيف ترجع عن تغيير",
+   "What an app reaches, and how you undo a change"
+  ],
+  [
+   "ما يستطيعه تطبيق",
+   "What an app can do"
+  ],
+  [
+   "إن أفسد وكيل بياناتك",
+   "If an agent damages your data"
+  ],
+  [
+   "أعدت الملف كما كان",
+   "You put the file back as it was"
+  ],
+  [
+   "السجل كما في النافذة",
+   "The history as the window shows it"
+  ],
+  [
+   "ملفات في مجلد على جهازك",
+   "Files in a folder on your computer"
+  ],
+  [
+   "إن أردت رابطًا يفتحه غيرك، أو معالجة على خادم، فتطبيق ويب أو خدمة أنسب لك.",
+   "If you want a link that others can open, or work done on a server, a web app or a service suits you better."
+  ],
+  [
+   "ماذا يلزمني لأبدأ؟",
+   "What do I need to start?"
+  ],
+  [
+   "جهاز <bdi>Mac</bdi>، ووكيل يكتب الملفات.",
+   "A Mac, and an agent that writes files."
+  ],
+  [
+   "لا يأتي artidir بوكيل ولا بنموذج. تطلب التطبيق من وكيلك، فيكتبه.",
+   "artidir comes with no agent and no model. You ask your own agent for the app, and it writes it."
+  ],
+  [
+   "النظام</dt>",
+   "System</dt>"
+  ],
+  [
+   "الوكيل</dt>",
+   "Agent</dt>"
+  ],
+  [
+   "مثل <bdi>Claude Code</bdi> أو <bdi>Codex</bdi></dd>",
+   "Such as Claude Code or Codex</dd>"
+  ],
+  [
+   "الدخول</dt>",
+   "Access</dt>"
+  ],
+  [
+   "artidir لـ <bdi>Mac</bdi> و<bdi>iPhone</bdi> وخادم <bdi>Linux</bdi>.",
+   "artidir for Mac, iPhone, and a Linux server."
+  ],
+  [
+   "خطوات البدء",
+   "The first steps"
+  ],
+  [
+   "عدد التطبيقات",
+   "Number of apps"
+  ],
+  [
+   "تطبيق واحد",
+   "1 app"
+  ],
+  [
+   "5 تطبيقات",
+   "5 apps"
+  ],
+  [
+   "20 تطبيقًا",
+   "20 apps"
+  ],
+  [
+   "تطبيقات ويب",
+   "Web apps"
+  ],
+  [
+   "وصف عام",
+   "the usual way"
+  ],
+  [
+   "تطبيقات في artidir",
+   "Apps in artidir"
+  ],
+  [
+   "ما يلزم للحفظ",
+   "What saving takes"
+  ],
+  [
+   "في الويب: خادم يُكتب، أو أذونات على منصة جاهزة",
+   "On the web: a server to write, or access rules on a hosted platform"
+  ],
+  [
+   "البيانات",
+   "The data"
+  ],
+  [
+   "خادم واحد، أو منصة واحدة، قد يكفي لتطبيقاتك كلها. وتبقى لكل تطبيق جداوله وأذوناته ونشره.",
+   "One server, or one platform, may do for all your apps. Each app still has its own tables, access rules, and deploys."
+  ],
+  [
+   "قسنا تطبيقًا حجمه <bdi>500 KB</bdi> في نافذة جاهزة، وملفًا حجمه <bdi>1 MiB</bdi> مع السجل، على <bdi>Mac Studio</bdi> بمعالج <bdi>Apple M4 Max</bdi>. ولم نقس تطبيقات الويب.",
+   "We measured an app of <bdi>500 KB</bdi> in a window that was ready, and a file of <bdi>1 MiB</bdi> with its history, on a <bdi>Mac Studio</bdi> with an <bdi>Apple M4 Max</bdi>. We did not measure web apps."
+  ],
+  [
+   "الصفحة",
+   "The page"
+  ],
+  [
+   "تأتي مع artidir",
+   "comes with artidir"
+  ],
+  [
+   "الملف المعروض",
+   "The file shown"
+  ],
+  [
+   "بيانات تجريبية. ما تكتبه يبقى في هذه الصفحة، ويزول حين تغلقها.",
+   "Sample data. What you write stays in this page, and is gone when you close it."
+  ],
+  [
+   "يعمل هنا",
+   "Works here"
+  ],
+  [
+   "الشاشة المعروضة",
+   "The screen shown"
+  ],
+  [
+   "<b>تعدّل في التطبيق.</b> <span>فيُحفظ التعديل في ملفه مباشرة.</span>",
+   "<b>You edit in the app.</b> <span>The change is saved straight to its file.</span>"
+  ],
+  [
+   "<b>يسألك الوكيل.</b> <span>تختار جوابًا، فيقرؤه في تشغيله التالي.</span>",
+   "<b>Your agent asks you.</b> <span>You pick an answer, and the agent reads it on its next run.</span>"
+  ],
+  [
+   "<b>ترسل المجلد.</b> <span>فيصل التطبيق وبياناته معًا، ويفتحه غيرك في artidir.</span>",
+   "<b>You send the folder.</b> <span>The app and its data arrive together, and others open them in artidir.</span>"
+  ],
+  [
+   "<li>شخص آخر</li>",
+   "<li>Someone else</li>"
+  ],
+  [
+   "<b>هل كتب في موعده؟</b> <span>في <bdi>Agents</bdi>. ترى متى كتب كل وكيل، ومن تأخر.</span>",
+   "<b>Did it write on time?</b> <span>Agents shows when each one last wrote, and which one is late.</span>"
+  ],
+  [
+   "<b>أي وكيل أو سكربت يكتب ملفات يستطيع أن يملأ التطبيق.</b> <span>تشغّله أنت، أو يعمل في موعد تحدّده له.</span>",
+   "<b>Any agent or script that writes files can fill the app.</b> <span>You run it yourself, or it runs at a time you set.</span>"
+  ],
+  [
+   "<b>سكربت</b>",
+   "<b>A script</b>"
+  ],
+  [
+   "<h2>artidir يحفظ لكل تطبيقاتك</h2> <p>أما تطبيق الويب فيلزمه خادم، أو جداول وأذونات على منصة جاهزة.</p>",
+   "<h2>artidir saves for all your apps</h2> <p>A web app needs a server first, or tables and access rules on a hosted platform.</p>"
+  ],
+  [
+   "<dt>يظهر التطبيق</dt>",
+   "<dt>The app opens</dt>"
+  ],
+  [
+   "<dt>يُكتب الملف على القرص</dt>",
+   "<dt>The file is written to the disk</dt>"
+  ],
+  [
+   "سياسة الصفحة الآن:",
+   "The page’s policy now:"
+  ]
+  ]
+}

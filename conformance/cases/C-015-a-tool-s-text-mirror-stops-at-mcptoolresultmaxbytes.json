@@ -1,0 +1,53 @@
+{
+  "id": "C-015",
+  "title": "A tool's text mirror stops at MCPToolResultMaxBytes while its structured content stays whole",
+  "level": "C",
+  "spec": [
+    "spec/limits.md",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "generate": {
+        "rel": "apps/tasks/data/zeros.txt",
+        "size": 600000
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/zeros.txt"
+      },
+      "expect": {
+        "result": {
+          "encoding": "utf8",
+          "state": "valid"
+        },
+        "text": "main:apps/tasks data/zeros.txt: ",
+        "textAtMost": "MCPToolResultMaxBytes",
+        "contentBytes": 600000
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "expect": {
+        "text": "main:apps/tasks data/board.json: {",
+        "textAtMost": "MCPToolResultMaxBytes"
+      }
+    }
+  ]
+}

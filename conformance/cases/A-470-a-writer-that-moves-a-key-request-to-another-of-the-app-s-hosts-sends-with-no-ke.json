@@ -1,0 +1,184 @@
+{
+  "id": "A-470",
+  "title": "A writer that moves a key request to another of the app's hosts sends with no key, and moving it back gives none",
+  "level": "A",
+  "spec": [
+    "spec/format.md#39-keys",
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "allowCode": [
+      "main:apps/w"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      }
+    },
+    {
+      "call": "guest.open",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "bind": {
+        "inst": "result.instance"
+      }
+    },
+    {
+      "call": "guest.key",
+      "as": "shell",
+      "params": {
+        "instance": "$inst",
+        "name": "summaries"
+      },
+      "expect": {
+        "result": {
+          "host": "a.example"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/w/arti.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/w/arti.json",
+        "content": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"b.example\", \"desc\": \"To summarize\" } } }\n",
+        "baseRevision": "$rev"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "guest.key",
+      "as": "shell",
+      "params": {
+        "instance": "$inst",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            },
+            "keys": [
+              {
+                "name": "summaries",
+                "host": "b.example",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/w/arti.json",
+        "content": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n",
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "host": "a.example",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    },
+    {
+      "call": "guest.open",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "bind": {
+        "back": "result.instance"
+      }
+    },
+    {
+      "call": "guest.key",
+      "as": "shell",
+      "params": {
+        "instance": "$back",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

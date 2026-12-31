@@ -1,0 +1,154 @@
+{
+  "id": "A-187",
+  "title": "The shell learns the Ref of a file in a folder an open guest holds, and nothing once the guest holds it no longer",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "extra": "basic"
+  },
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {}, \"mine\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "extra:apps"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "bind": {
+        "inst": "result.instance"
+      }
+    },
+    {
+      "call": "guest.folder",
+      "params": {
+        "instance": "$inst",
+        "folder": "labs",
+        "file": "tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "ref": "extra:apps/tasks/data/board.json"
+        }
+      }
+    },
+    {
+      "call": "guest.folder",
+      "params": {
+        "instance": "$inst",
+        "folder": "labs",
+        "file": "../notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_ref"
+        }
+      }
+    },
+    {
+      "call": "guest.folder",
+      "params": {
+        "instance": "$inst",
+        "folder": "mine",
+        "file": "hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "extra:"
+        ]
+      }
+    },
+    {
+      "call": "guest.folder",
+      "params": {
+        "instance": "no-such-instance",
+        "folder": "labs",
+        "file": "tasks/data/board.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "extra:"
+        ]
+      }
+    },
+    {
+      "call": "consent.bind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "labs",
+        "folder": "main:notes"
+      }
+    },
+    {
+      "call": "guest.folder",
+      "params": {
+        "instance": "$inst",
+        "folder": "labs",
+        "file": "hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "main:notes",
+          "extra:"
+        ]
+      }
+    },
+    {
+      "call": "guest.close",
+      "params": {
+        "instance": "$inst"
+      }
+    },
+    {
+      "call": "guest.folder",
+      "params": {
+        "instance": "$inst",
+        "folder": "labs",
+        "file": "tasks/data/board.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "extra:"
+        ]
+      }
+    }
+  ]
+}

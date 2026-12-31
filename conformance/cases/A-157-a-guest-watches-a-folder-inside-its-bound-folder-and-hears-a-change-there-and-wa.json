@@ -1,0 +1,77 @@
+{
+  "id": "A-157",
+  "title": "A guest watches a folder inside its bound folder and hears a change there, and watches nothing beside it",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts",
+    "spec/events.md"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"labs\": {\"desc\": \"The labs to show on one page\", \"suggest\": \"main:apps\"}, \"notes\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk",
+    "folders": {
+      "labs": "main:apps/tasks"
+    }
+  },
+  "steps": [
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "dir": "main:apps/notes/data"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "watch.subscribe",
+      "params": {
+        "dir": "main:apps/tasks/data"
+      },
+      "bind": {
+        "sub": "result.subscription"
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n"
+        }
+      }
+    },
+    {
+      "await": {
+        "exactly": false,
+        "notifications": [
+          {
+            "method": "watch.invalidated",
+            "params": {
+              "subscription": "$sub",
+              "refs": [
+                "main:apps/tasks/data/board.json"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

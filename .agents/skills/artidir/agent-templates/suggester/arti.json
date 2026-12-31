@@ -1,0 +1,11 @@
+{
+  "arti": 2,
+  "name": "{{NAME}}",
+  "icon": "idea",
+  "agent": {
+    "fills": ["{{APP_REF}}/data/suggestions"],
+    "where": "this-mac",
+    "runner": "by hand: sh run/run.sh, claude -p",
+    "uses": ["Claude Code (claude -p)"]
+  }
+}

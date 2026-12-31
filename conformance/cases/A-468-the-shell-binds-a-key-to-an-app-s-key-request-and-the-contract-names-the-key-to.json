@@ -1,0 +1,203 @@
+{
+  "id": "A-468",
+  "title": "The shell binds a key to an app's key request, and the contract names the key to the shell alone",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/api.md#3-methods",
+    "spec/format.md#39-keys"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/w"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "Work Key"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/key"
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "maps",
+        "key": "work-key"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/name"
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "host": "a.example",
+                "desc": "To summarize",
+                "key": "work-key",
+                "consent": "granted"
+              }
+            ],
+            "network": {
+              "consent": "required"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "host": "a.example",
+                "consent": "granted"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "keys": [
+            {
+              "name": "summaries",
+              "granted": false
+            }
+          ]
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    },
+    {
+      "call": "app.state",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "keys": [
+            {
+              "name": "summaries",
+              "granted": true
+            }
+          ]
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    },
+    {
+      "call": "consent.unbindKey",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.unbindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    }
+  ]
+}

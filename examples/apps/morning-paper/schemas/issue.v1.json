@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Morning Paper issue (v1)",
+  "type": "object",
+  "required": ["version", "date", "number", "title", "publishedAt", "by", "readMinutes", "lead", "sections"],
+  "properties": {
+    "version": { "const": 1 },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "number": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "subtitle": { "type": "string", "maxLength": 240 },
+    "publishedAt": { "type": "string" },
+    "by": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "readMinutes": { "type": "integer", "minimum": 1, "maximum": 60 },
+    "pulse": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["label", "value"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "value": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "delta": { "type": "string", "maxLength": 40 },
+          "tone": { "enum": ["up", "down", "flat"] }
+        }
+      }
+    },
+    "lead": {
+      "type": "object",
+      "required": ["id", "section", "headline", "deck", "body"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "deck": { "type": "string", "maxLength": 400 },
+        "body": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "takeaway": { "type": "string", "maxLength": 400 },
+        "source": {
+          "type": "object",
+          "required": ["label"],
+          "properties": {
+            "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "url": { "type": "string", "maxLength": 500 }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "items"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "kicker": { "type": "string", "maxLength": 120 },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "headline", "summary"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+                "headline": { "type": "string", "minLength": 1, "maxLength": 200 },
+                "summary": { "type": "string", "minLength": 1, "maxLength": 1200 },
+                "tag": { "type": "string", "maxLength": 40 },
+                "whyItMatters": { "type": "string", "maxLength": 500 },
+                "source": {
+                  "type": "object",
+                  "required": ["label"],
+                  "properties": {
+                    "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+                    "url": { "type": "string", "maxLength": 500 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sourcesRead": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "ok"],
+        "properties": {
+          "name": { "type": "string" },
+          "ok": { "type": "boolean" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

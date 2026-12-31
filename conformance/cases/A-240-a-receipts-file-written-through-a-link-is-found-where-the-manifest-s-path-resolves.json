@@ -1,0 +1,105 @@
+{
+  "id": "A-240",
+  "title": "A receipts file written through a link is found where the manifest's path resolves, and stays",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods",
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/journal/arti.json",
+        "text": "{ \"arti\": 2, \"name\": \"Journal\", \"outbox\": { \"folder\": \"outbox\", \"receipts\": \"receipts.json\" } }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/tasks/data/r.json",
+        "text": "{ \"version\": 1, \"items\": [] }\n"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/journal/data/receipts.json",
+        "target": "../../tasks/data/r.json"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "allowWrite": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "by": "lab",
+    "run": "night-10"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/journal/data/receipts.json"
+      },
+      "bind": {
+        "r0": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/journal/data/receipts.json",
+        "content": "{ \"version\": 1, \"items\": [{ \"id\": \"m-1\", \"status\": \"done\", \"at\": \"2026-09-28T00:00:00Z\" }] }\n",
+        "baseRevision": "$r0"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "run": "night-10"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/r.json",
+              "state": "receipts"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "run": "night-10"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/r.json",
+              "state": "receipts"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/r.json",
+          "text": "{ \"version\": 1, \"items\": [{ \"id\": \"m-1\", \"status\": \"done\", \"at\": \"2026-09-28T00:00:00Z\" }] }\n"
+        }
+      }
+    }
+  ]
+}

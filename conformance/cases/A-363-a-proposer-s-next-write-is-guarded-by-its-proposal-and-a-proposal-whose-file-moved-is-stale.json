@@ -1,0 +1,146 @@
+{
+  "id": "A-363",
+  "title": "A proposer's next write is guarded by its own proposal and keeps the first base, so a proposal made after the file moved on disk still reads as stale",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/refs-and-storage.md#10-proposals",
+    "spec/capabilities.md#2-check"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": "propose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "bind": {
+        "first": "result.proposal"
+      },
+      "expect": {
+        "never": [
+          "revision"
+        ]
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"b\", \"title\": \"B\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "mine": "result.revision"
+      },
+      "expect": {
+        "result": {
+          "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+          "stale": false
+        }
+      }
+    },
+    {
+      "call": "file.write",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"z\", \"title\": \"Z\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"z\", \"title\": \"Z\" }] }\n"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+          "stale": true
+        }
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"b\", \"title\": \"B\" }] }\n",
+        "baseRevision": "$mine"
+      },
+      "bind": {
+        "second": "result.proposal"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks/data/board.json"
+        },
+        "never": [
+          "revision"
+        ],
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"z\", \"title\": \"Z\" }] }\n"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"b\", \"title\": \"B\" }] }\n",
+          "stale": true
+        }
+      }
+    }
+  ]
+}

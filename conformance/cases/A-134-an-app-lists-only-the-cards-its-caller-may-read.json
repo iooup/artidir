@@ -1,0 +1,59 @@
+{
+  "id": "A-134",
+  "title": "An app lists only the cards its caller may read",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/importer/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Board importer\", \"agent\": {\"fills\": [\"main:apps/tasks/data/board.json\"]}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "kind": "app"
+        },
+        "never": [
+          "main:agents/importer",
+          "Board importer"
+        ]
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/importer",
+              "name": "Board importer",
+              "uses": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

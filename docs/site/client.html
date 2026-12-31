@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دوال الصفحة وملف arti.json في artidir</title>
+<meta name="description" content="كل دالة في window.artidir، وكل حقل في arti.json، في جداول ترجع إليها وأنت تكتب تطبيقًا.">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script defer src="assets/figures.js"></script>
+<script defer src="assets/guide.js"></script>
+</head>
+<body class="p-client">
+
+<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top"><a class="logo" href="index.html"><img src="assets/mark.svg" width="30" height="30" alt=""><span dir="ltr">artidir</span></a>
+<nav aria-label="الصفحات"><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="gallery.html">المعرض</a><a href="docs.html" aria-current="true">الدليل</a></nav><!-- language --><a class="btn" href="download.html">نزّل artidir</a></header>
+<main id="main">
+<div class="with-guide">
+<nav class="guide-n" aria-label="صفحات الدليل">
+<details open><summary>صفحات الدليل</summary><b>ابدأ</b><a class="pg" href="idea.html">الفكرة</a><a class="pg" href="docs.html">ابدأ</a><a class="pg" href="compare.html">متى تختار artidir</a><b>كل يوم</b><a class="pg" href="usage.html">تطبيق Mac</a><a class="pg" href="agents.html">الوكلاء</a><a class="pg" href="ask.html">طلبات جاهزة</a><a class="pg" href="permissions.html">الأذونات</a><a class="pg" href="fix.html">أصلح مشكلة</a><b>المواعيد والأجهزة</b><a class="pg" href="schedule.html">وكيل يكتب في موعد</a><a class="pg" href="connect-phone.html">ربط الهاتف</a><a class="pg" href="server.html">خادم بلا شاشة</a><b>ابنِ بنفسك</b><a class="pg" href="agent-skill.html">المهارة</a><a class="pg" href="write-app.html">كتابة تطبيق</a><a class="pg" href="client.html" aria-current="page">دوال الصفحة وملف arti.json</a><b>المرجع</b><a class="pg" href="tools.html">سطر الأوامر والحدود</a><a class="pg" href="mcp.html">خادم MCP</a><a class="pg" href="words.html">الكلمات</a></details>
+</nav>
+<nav class="here" aria-label="في هذه الصفحة">
+<details open><summary>في هذه الصفحة</summary><div data-follow><a href="#client">دوال window.artidir</a><a href="#folder">دوال artidir.folder(name)</a><a href="#database">دوال artidir.database(name)</a><a href="#manifest">حقول arti.json</a></div></details>
+</nav>
+<div class="g-main doc">
+<header class="g-head">
+  <h1>دوال الصفحة وملف <code>arti.json</code></h1>
+  <p class="lead">جداول ترجع إليها وأنت تكتب تطبيقًا بيدك. وكيلك يعرف هذا كله من <code>artidir contract</code>. وإن كنت تبدأ الآن، فاقرأ <a href="write-app.html">كتابة تطبيق</a> أولًا.</p>
+</header>
+<section id="client">
+  <h2>دوال <code>window.artidir</code></h2>
+  <p>تجده كل صفحة تطبيق جاهزًا، فلا تحمل نسخة منه. كل <code>file</code> مسار داخل مجلد التطبيق، ولا تكتب الصفحة إلا في <code>data/</code>، وفي <a href="#folder">مجلد سمح لها المستخدم</a> بالكتابة فيه. والشرح الكامل في <a href="../../.agents/skills/artidir/references/client.md">مرجع <code>window.artidir</code></a>.</p>
+  <h3>القراءة</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الدالة</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>read(file, { pointer }?)</code></td><td>تقرأ ملفًا، وتعيد <code>{ content, revision, state }</code>. ملف JSON يعود قيمة، وغيره يعود نصًا. و<code>revision</code> بصمة المحتوى، ويستعملها الحفظ التالي من نفسه. وبعد <code>not_found</code>، ينشئ الحفظ التالي الملف.<br>و<code>pointer</code> مكان داخل ملف JSON، مثل <code>/items/0</code>، فتعود القيمة التي فيه وحدها</td></tr>
+      <tr><td><code>readMany({ glob } | { files }, cursor?)</code></td><td>تقرأ ملفات كثيرة في طلب واحد. إن نقص ملف، عادت البقية</td></tr>
+      <tr><td><code>list(glob?)</code></td><td>تسرد ما في مجلد التطبيق</td></tr>
+    </tbody>
+  </table></div>
+  <h3>الحفظ</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الدالة</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>save(file, value)</code></td><td>تحفظ قيمة JSON في <code>data/</code>، إن لم يتغيّر الملف منذ قرأته. وإن عاد <code>conflict</code>، ففيه <code>current: { revision, content }</code></td></tr>
+      <tr><td><code>saveText(file, text)</code></td><td>تحفظ ملفًا غير JSON: Markdown، أو نص، أو CSV</td></tr>
+      <tr><td><code>remove(file)</code></td><td>تحذف ملفًا في <code>data/</code>، ويبقى في السجل</td></tr>
+      <tr><td><code>setDirty(bool)</code></td><td>تقول إن في الصفحة شيئًا لم يُحفظ، فينتظر الإغلاق</td></tr>
+      <tr><td><code>onTeardown(fn)</code></td><td>تخبرك أن الصفحة ستُغلق: احفظ الآن</td></tr>
+    </tbody>
+  </table></div>
+  <p>ومثال الحفظ عند التعارض في <a href="write-app.html#conflict">احفظ دون أن تمحو ما كتبه غيرك</a>.</p>
+  <h3>ما يتغيّر على القرص</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الدالة</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>onChange(fn)</code></td><td>تخبرك أن ملفًا تغيّر على القرص، وليس في الصفحة شيء لم يُحفظ: اقرأ من جديد</td></tr>
+      <tr><td><code>onStale(fn)</code></td><td>تخبرك أن ملفًا تغيّر، وفي الصفحة شيء لم يُحفظ: اسأل المستخدم</td></tr>
+    </tbody>
+  </table></div>
+  <h3>ما يفعله المستخدم</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الدالة</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>open(file)</code> · <code>openLink(url)</code></td><td>تفتح ملفًا من مجلد التطبيق، أو صفحة ويب بعد أن يؤكد المستخدم</td></tr>
+      <tr><td><code>offer(text?)</code></td><td>تعرض نصًا يستطيع المستخدم أن يرسله إلى تطبيق آخر، بزر في شريط النافذة. وبلا نص تسحب العرض. لا ترسل شيئًا بنفسها</td></tr>
+      <tr><td><code>send(key, { method, path, headers?, body? })</code></td><td>ترسل طلبًا إلى موقع ذكرته في <code>keys</code>، بمفتاح API ربطه المستخدم بالتطبيق في نافذة artidir. تعيد جواب الموقع. ولا ترى الصفحة المفتاح ولا اسمه</td></tr>
+    </tbody>
+  </table></div>
+  <p>ورابط فيه <code>download</code> يعمل أيضًا: حين يضغطه المستخدم، يختار أين يحفظ ما صنعته الصفحة.</p>
+  <h3>الوكلاء</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الدالة</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>outbox()</code></td><td>طلبات التطبيق إلى وكلائه، أو <code>null</code> إن لم يذكرها <code>arti.json</code>. ويُحذف الطلب حين ينتهي. وفيها:<br><code>ask(kind, body)</code> تكتب طلبًا مرة واحدة<br><code>answer(item, value)</code> تجيب عن سؤال وكيل، وتعيد <code>false</code> إن أُجيب عنه من قبل<br><code>onReceipts(fn)</code> تعطيك نتيجة كل طلب، الآن وكلما تغيّرت<br><code>onWaiting(fn)</code> تعطيك ما ينتظر جوابًا، الآن وكلما تغيّر</td></tr>
+      <tr><td><code>waiting(fn?)</code></td><td>تعطيك ما ينتظر جوابًا في كل التطبيقات، الآن وكلما تغيّر. تستعملها صفحة تجمع الأسئلة، مثل قالب <code>room</code>.<br>تحتاج إلى <code>catalog</code> في <code>arti.json</code>، وأن يعطي المستخدم التطبيق هذه القائمة. قبل ذلك تعود بـ <code>forbidden</code>. وفي المحادثة وعلى الهاتف تعود بـ <code>unsupported</code>.<br>تعرض ولا تجيب: لكل تطبيق <code>artidir.open({ ref: app })</code>، فيجيب المستخدم هناك</td></tr>
+    </tbody>
+  </table></div>
+  <h3>الجلسة</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الدالة</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>connect()</code></td><td>تبدأ الجلسة الآن، وتعيد الحالة الأولى. اختيارية، لأن كل دالة أخرى تبدؤها حين تحتاجها</td></tr>
+      <tr><td><code>supports(feature)</code></td><td>هل هذه الميزة موجودة هنا؟ مثل <code>"artidir/folders"</code>. اسأل بعد أن تبدأ الجلسة</td></tr>
+      <tr><td><code>state</code> · <code>theme</code></td><td>الحالة الأولى: <code>app</code> و<code>writable</code> والملفات وبصمة محتوى كل منها. والمظهر: <code>"light"</code> أو <code>"dark"</code></td></tr>
+      <tr><td><code>host</code></td><td>من يعرض الصفحة: <code>"desktop"</code> نافذة artidir، أو <code>"mcp"</code> برنامج محادثة</td></tr>
+      <tr><td><code>report(level, message)</code></td><td>تكتب سطرًا في سجل أخطاء التطبيق. يقرؤه الأمر <code>artidir logs</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="folder">
+  <h2>دوال <code>artidir.folder(name)</code></h2>
+  <p>تقرأ مجلدًا اختاره المستخدم للتطبيق. وتكتب فيه إن طلب التطبيق ذلك، وسمح به المستخدم. يطلبه التطبيق باسم في الحقل <code>folders</code>:</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الدالة</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>granted()</code></td><td>هل اختار المستخدم مجلدًا لهذا الاسم؟</td></tr>
+      <tr><td><code>list(dir?, cursor?)</code></td><td>تسرد ما في المجلد، أو في مجلد بداخله، مرتبًا بالاسم. حتى <span data-limit="ListPageMax">1,000</span> في كل مرة</td></tr>
+      <tr><td><code>read(file, { pointer }?)</code></td><td>تقرأ ملفًا منه</td></tr>
+      <tr><td><code>readMany(files, cursor?)</code></td><td>تقرأ ملفات تسمّيها، في طلب واحد. لا تقبل <code>glob</code></td></tr>
+      <tr><td><code>writable()</code></td><td>هل سمح المستخدم بالكتابة فيه؟ قد يسمح بالقراءة وحدها، فاعرض الصفحة عندها بلا تعديل</td></tr>
+      <tr><td><code>save(file, value)</code> · <code>saveText(file, text)</code> · <code>remove(file)</code></td><td>تكتب ملفًا فيه أو تحذفه، كما في <code>data/</code>. اقرأ الملف بـ <code>read</code> قبل أن تستبدله أو تحذفه، لأن <code>list</code> و<code>readMany</code> لا تتذكران بصمة محتواه</td></tr>
+      <tr><td><code>onChange(fn)</code> · <code>onStale(fn)</code></td><td>تخبرك أن شيئًا فيه تغيّر على القرص</td></tr>
+      <tr><td><code>open(file)</code></td><td>تفتح ملفًا منه في تبويب في نافذة artidir، ويعدّله المستخدم هناك. اعرض زرها إن كانت <code>supports("artidir/folder-open")</code></td></tr>
+      <tr><td><code>show(file)</code></td><td>تقول أي ملف منه تعرضه الصفحة الآن، فيظهر في شريط النافذة زر لتعديله. و<code>show(null)</code> لا شيء</td></tr>
+    </tbody>
+  </table></div>
+  <p>قبل أن يختار المستخدم، وبعد أن يسحب اختياره، يعود كل طلب بـ <code>forbidden</code>. وحيث لا يمكن الاختيار، مثل المحادثة، يعود بـ <code>unsupported</code>. ولا يعرف التطبيق مكان المجلد.</p>
+  <p>ولا تكتب هناك صفحة تطبيق، ولا <code>arti.json</code>، ولا تعليمات الوكلاء البرمجيين، ولا مجلد وكيل، ولا قاعدة بيانات: يعود كل منها بـ <code>forbidden</code>.</p>
+  <p>ومثال كامل في <a href="write-app.html#folder">اعرض مجلدًا يختاره المستخدم</a>.</p>
+</section>
+<section id="database">
+  <h2>دوال <code>artidir.database(name)</code></h2>
+  <p>تقرأ قاعدة بيانات SQLite يسمّيها التطبيق في الحقل <code>databases</code>، ولا تكتب فيها. يملؤها برنامج آخر.</p>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الدالة</th><th>ما تفعله</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>query(sql, params?)</code></td><td>تشغّل جملة واحدة تقرأ، وتعيد <code>{ columns, rows, truncated }</code>. ضع قيم الصفحة في <code>params</code> مكان كل <code>?</code>، ولا تكتبها في نص الجملة.<br>يعود حتى <span data-limit="QueryRowsMax">10,000</span> صف و<span data-limit="QueryResultMaxBytes">8 MiB</span>، ومعهما <code>truncated: true</code> إن بقي غيرها. وتتوقف الجملة بعد <span data-limit="QueryMaxMs">2,000</span> ملي ثانية</td></tr>
+      <tr><td><code>granted()</code></td><td>هل تستطيع الصفحة أن تقرأها؟ نعم دائمًا إن كانت في <code>data/</code>، وإلا فبعد أن يختار المستخدم ملفها</td></tr>
+      <tr><td><code>onChange(fn)</code> · <code>onStale(fn)</code></td><td>تخبرك أن برنامجًا كتب فيها، ولا تقول ما تغيّر. اسأل من جديد</td></tr>
+    </tbody>
+  </table></div>
+  <p>إن لم يكن ملفها موجودًا بعد، عاد الطلب بـ <code>not_found</code>. وداخل المحادثة يعود بـ <code>unsupported</code>، فاسأل أولًا <code>supports("artidir/databases")</code>.</p>
+</section>
+<section id="manifest">
+  <h2>حقول <code>arti.json</code></h2>
+  <p>هذا الملف اختياري، ومكانه مجلد التطبيق. الشبكة والمجلدات ومفاتيح API والقوائم فيه طلبات، ولا يقبلها إلا المستخدم. وكذلك قاعدة بيانات خارج <code>data/</code>. والتفاصيل كاملة في <a href="../../spec/format.md#3-manifest-optional">مواصفة الصيغة</a>.</p>
+  <p><b>إن كان في الملف خطأ، صار التطبيق كله للقراءة فقط.</b> السبب أن قواعد الملفات مذكورة فيه. وبدونها لا يستطيع artidir أن يفحص ما يُكتب، فيرفضه. ويقول <code>artidir check</code> أين الخطأ.</p>
+  <h3>الاسم والشكل</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الحقل</th><th>ما فيه</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>arti</code></td><td><code>2</code>. مطلوب</td></tr>
+      <tr><td><code>name</code> · <code>desc</code></td><td>اسم التطبيق ووصفه. إن تركت الاسم، ظهر اسم المجلد</td></tr>
+      <tr><td><code>icon</code> · <code>accent</code></td><td>اسم أيقونة من قائمة <code>artidir contract icons</code>، ولون مثل <code>#2f7fd8</code></td></tr>
+      <tr><td><code>tile</code></td><td>ما يظهر مع الأيقونة، فتعرف جديد التطبيق دون أن تفتحه. يُقرأ من ملف JSON في <code>data/</code>:<br>سطر وعدد، من <code>/line</code> و<code>/count</code>، أو مما تسمّيه في <code>line</code> و<code>count</code><br>وقيم تضيئها، من <code>/values</code> أو مما تسمّيه في <code>values</code><br>و<code>shape</code> شكل تُرسم به هذه القيم إن لم يكن للتطبيق رسم، مثل <code>rings</code> أو <code>bars</code></td></tr>
+      <tr><td><code>drawing</code></td><td>أيقونة تُرسم لهذا التطبيق، بدل اسم من القائمة. يصمّمها الوكيل من أجزاء: لكل جزء مسار SVG في <code>d</code>، وسُمك في <code>line</code> إن كان خطًا، وإضاءة في <code>light</code>، و<code>value</code> إن كانت بيانات التطبيق تضيئه. ويرسمه artidir بلون التطبيق</td></tr>
+      <tr><td><code>tags</code></td><td>حتى 32 كلمة</td></tr>
+      <tr><td><code>entry</code></td><td>صفحة التطبيق. هي <code>app.html</code> إن تركته</td></tr>
+    </tbody>
+  </table></div>
+  <h3>قواعد الملفات</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الحقل</th><th>ما فيه</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>schemas</code></td><td>قاعدة الملف لكل ملف أو مجموعة ملفات في <code>data/</code>. وتُكتب هي خارج <code>data/</code>، وما يخالفها لا يُحفظ</td></tr>
+    </tbody>
+  </table></div>
+  <h3>ما يطلبه التطبيق من المستخدم</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الحقل</th><th>ما فيه</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>network</code></td><td>المواقع التي يطلبها التطبيق، حتى <span data-limit="NetworkMaxDomains">16</span>. ويُسأل المستخدم أولًا</td></tr>
+      <tr><td><code>folders</code></td><td>المجلدات التي يطلبها، حتى <span data-limit="FoldersMax">8</span>. لكل منها اسم، وسبب في <code>desc</code>، واقتراح في <code>suggest</code> إن أردت. ومع <code>"write": true</code> يطلب أن يكتب فيه أيضًا</td></tr>
+      <tr><td><code>databases</code></td><td>قواعد بيانات SQLite التي تقرؤها الصفحة، حتى <span data-limit="DatabasesMax">8</span>. لكل منها اسم، وسبب في <code>desc</code>.<br>مع <code>file</code> هي ملف في <code>data/</code>، ولا يُسأل المستخدم. وبدونه هي لبرنامج آخر، فيختار المستخدم ملفها</td></tr>
+      <tr><td><code>keys</code></td><td>مفاتيح API التي يطلب استعمالها، حتى <span data-limit="KeysMaxPerApp">8</span>. لكل منها اسم، وموقع في <code>host</code>، وسبب في <code>desc</code>. ويجب أن يكون الموقع في <code>network</code>، وإلا لم يُقبل الملف كله، فلا يحفظ التطبيق شيئًا</td></tr>
+      <tr><td><code>catalog</code></td><td>القوائم التي يطلب قراءتها. فيه قائمة واحدة، <code>waiting</code>: ما ينتظر المستخدم في كل التطبيقات. ومعها سبب في <code>desc</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>ما بين التطبيق والوكلاء</h3>
+  <div class="tbl">
+<table>
+    <thead>
+<tr><th>الحقل</th><th>ما فيه</th></tr>
+</thead>
+    <tbody>
+      <tr><td><code>outbox</code> · <code>waiting</code></td><td>ملفات في <code>data/</code> بين المستخدم والوكلاء:<br><code>folder</code> مجلد فيه ملف لكل طلب من المستخدم<br><code>receipts</code> ملف فيه نتيجة كل طلب<br><code>file</code> ملف فيه ما ينتظر جوابًا منه<br>لا ينفّذ artidir شيئًا منها، ولا يحفظ ما يخالف شكلها</td></tr>
+      <tr><td><code>inbox</code></td><td>مجلد في <code>data/</code> يأخذ منه التطبيق نصًا يرسله المستخدم من تطبيق آخر. اسمه في <code>folder</code>، ونوع ملفاته في <code>ext</code>: <code>txt</code> أو <code>md</code>، وما يأخذه في <code>desc</code>.<br>يصل كل نص ملفًا وحده. تقرؤه الصفحة أو وكيلها، ثم تحذفه</td></tr>
+      <tr><td><code>agent</code> · <code>sort</code></td><td>لمجلد ليس تطبيقًا: <a href="schedule.html#card">بطاقة وكيل</a>، وترتيب ما في المجلد</td></tr>
+    </tbody>
+  </table></div>
+  <h3>مثال</h3>
+  <p>تطبيق يطلب موقعًا ومفتاح API له ومجلدًا، ويأخذ نصًا من التطبيقات الأخرى:</p>
+  <figure class="code"><figcaption><span class="fn">apps/today/arti.json</span><span class="spacer"></span></figcaption>
+<pre data-lang="json"><code>{
+  "arti": 2,
+  "name": "Today",
+  "icon": "calendar",
+  "schemas": { "notes.json": "schemas/notes.v1.json" },
+  "network": ["api.example.com"],
+  "keys": {
+    "weather": { "host": "api.example.com", "desc": "To read the forecast" }
+  },
+  "folders": {
+    "labs": { "desc": "The labs to show on one page", "suggest": "main:apps" }
+  },
+  "inbox": { "folder": "inbox", "desc": "Something to remember today" }
+}</code></pre></figure>
+</section>
+</div></div>
+</main>
+<footer class="foot">
+<div><b dir="ltr">artidir</b>
+<p>مكان واحد لما يصنعه وكلاؤك.</p>
+<p class="by">من <a href="https://x.com/iooupx" aria-label="iooup على X">iooup</a></p></div>
+<nav aria-label="الموقع"><b>الموقع</b><a href="mac.html"><bdi>Mac</bdi></a><a href="iphone.html"><bdi>iPhone</bdi></a><a href="linux.html"><bdi>Linux</bdi></a><a href="safety.html">الأمان</a><a href="gallery.html">المعرض</a><a href="docs.html">الدليل</a><a href="https://github.com/iooup/artidir"><bdi>GitHub</bdi></a></nav>
+<nav aria-label="للوكلاء"><b>للوكلاء</b><a href="https://artidir.com/llms.txt" dir="ltr">llms.txt</a><a href="../../hosts/cli/testdata/golden/contract.md.snap" dir="ltr">contract.md</a><a href="../agent-guide.md" dir="ltr">agent-guide.md</a><a href="../../spec/README.md">المواصفة</a></nav></footer>
+</body>
+</html>

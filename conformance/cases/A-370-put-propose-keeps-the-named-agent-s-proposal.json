@@ -1,0 +1,108 @@
+{
+  "id": "A-370",
+  "title": "`artidir put --propose --as` keeps its write as the named agent's proposal, the file unchanged, and the shell accepts it",
+  "level": "A",
+  "spec": [
+    "spec/cli.md#1-verbs",
+    "spec/refs-and-storage.md#10-proposals"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "cli",
+    "put": "apps/tasks/data/board.json",
+    "as": "scout",
+    "run": "nightly-1",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {}
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "bind": {
+        "id": "result.proposal"
+      },
+      "expect": {
+        "never": [
+          "\"revision\""
+        ]
+      }
+    },
+    {
+      "call": "proposals.list",
+      "as": "shell",
+      "params": {},
+      "expect": {
+        "result": {
+          "proposals": [
+            {
+              "agent": "scout",
+              "ref": "main:apps/tasks/data/board.json",
+              "app": "main:apps/tasks",
+              "op": "write",
+              "state": "waiting",
+              "run": "nightly-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "proposals.accept",
+      "as": "shell",
+      "params": {
+        "ids": [
+          "$id"
+        ]
+      },
+      "expect": {
+        "result": {
+          "proposals": [
+            {
+              "state": "accepted"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n"
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "principal": "shell",
+              "proposed": "scout",
+              "run": "nightly-1"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

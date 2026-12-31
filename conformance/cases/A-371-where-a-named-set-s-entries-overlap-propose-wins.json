@@ -1,0 +1,95 @@
+{
+  "id": "A-371",
+  "title": "Where a named set's entries overlap, propose wins: a wider write and a create-only folder under a proposed app each keep a proposal, the files unchanged, and a view is told that it may save and that its saves wait",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/capabilities.md#1-model",
+    "spec/bridge.md#2-handshake"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps",
+              "edit": true
+            },
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": "propose"
+            }
+          ],
+          "folders": [
+            {
+              "ref": "main:apps/tasks/data",
+              "create": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "writable": true,
+          "proposes": true
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "bind": {
+        "written": "result.proposal"
+      },
+      "expect": {
+        "never": [
+          "revision"
+        ],
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/tasks/data/notes.md",
+        "content": "hello\n"
+      },
+      "bind": {
+        "made": "result.proposal"
+      },
+      "expect": {
+        "never": [
+          "revision"
+        ],
+        "fileAbsent": "apps/tasks/data/notes.md"
+      }
+    }
+  ]
+}

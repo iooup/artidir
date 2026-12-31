@@ -1,0 +1,101 @@
+{
+  "id": "A-130",
+  "title": "An agent's card is a folder's manifest, and the app it fills lists it",
+  "level": "A",
+  "spec": [
+    "spec/format.md#31-agent-cards",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/importer/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Board importer\", \"icon\": \"inbox\", \"agent\": {\"fills\": [\"main:apps/tasks/data/board.json\", \"main:notes\"], \"expect\": \"P1D\", \"where\": \"this-mac\", \"runner\": \"launchd script\", \"uses\": [\"GitHub\"], \"later\": true}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:agents/importer"
+      },
+      "expect": {
+        "result": {
+          "kind": "folder",
+          "manifest": {
+            "state": "valid",
+            "normalized": {
+              "name": "Board importer",
+              "agent": {
+                "fills": [
+                  "main:apps/tasks/data/board.json",
+                  "main:notes"
+                ],
+                "expect": "P1D",
+                "where": "this-mac",
+                "runner": "launchd script",
+                "uses": [
+                  "GitHub"
+                ]
+              }
+            }
+          }
+        },
+        "never": [
+          "later"
+        ]
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:agents"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:agents/importer",
+              "name": "Board importer",
+              "kind": "folder"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "agents": [
+            {
+              "ref": "main:agents/importer",
+              "name": "Board importer",
+              "fills": [
+                "main:apps/tasks/data/board.json"
+              ],
+              "expect": "P1D",
+              "where": "this-mac",
+              "runner": "launchd script",
+              "uses": [
+                "GitHub"
+              ]
+            }
+          ]
+        },
+        "never": [
+          "main:notes"
+        ]
+      }
+    }
+  ]
+}

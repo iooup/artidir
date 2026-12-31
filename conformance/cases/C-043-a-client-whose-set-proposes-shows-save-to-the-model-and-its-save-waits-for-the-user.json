@@ -1,0 +1,151 @@
+{
+  "id": "C-043",
+  "title": "A client started as a name whose set proposes an app's edits is shown arti_save as the model; its save names a proposal and changes no file, arti_read by Ref reads the proposal, and a view's form reads the disk",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/mcp.md#3-tools",
+    "spec/refs-and-storage.md#10-proposals"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "as": "scout",
+    "settings": {
+      "version": 1,
+      "named": {
+        "scout": {
+          "apps": [
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": "propose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "list": "tools",
+      "expect": {
+        "include": [
+          {
+            "name": "arti_save",
+            "_meta": {
+              "ui": {
+                "visibility": [
+                  "model"
+                ]
+              }
+            }
+          },
+          {
+            "name": "arti_delete",
+            "_meta": {
+              "ui": {
+                "visibility": [
+                  "model"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "arti_sources",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "access": [
+            {
+              "ref": "main:apps/tasks",
+              "visible": true,
+              "edit": "propose"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "ref": "main:apps/tasks/data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "a",
+              "title": "A"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      },
+      "bind": {
+        "id": "structuredContent.proposal"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/tasks/data/board.json"
+        },
+        "never": [
+          "\"revision\""
+        ],
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "read": "structuredContent.proposal"
+      },
+      "expect": {
+        "result": {
+          "content": {
+            "version": 1,
+            "columns": [
+              {
+                "id": "a",
+                "title": "A"
+              }
+            ]
+          },
+          "stale": false
+        }
+      }
+    },
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "expect": {
+        "result": {
+          "content": {
+            "version": 1,
+            "columns": []
+          }
+        },
+        "never": [
+          "proposal"
+        ]
+      }
+    }
+  ]
+}

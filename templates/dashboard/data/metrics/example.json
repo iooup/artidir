@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "label": "Example",
+  "value": 42,
+  "unit": "",
+  "note": "Replace this file: write data/metrics/<name>.json with artidir put."
+}

@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "made_by": "Notes agent",
+  "updated": "{{ago:180}}",
+  "vaults": [
+    "Sleep"
+  ],
+  "notes": [
+    {
+      "note": "Sleep/Caffeine.md",
+      "revision": "{{rev:Caffeine.md}}",
+      "line": "8.8 hours between a cup of coffee and bed, in an analysis of 24 studies."
+    },
+    {
+      "note": "Sleep/How much sleep.md",
+      "revision": "{{rev:How much sleep.md}}",
+      "line": "7 hours or more for an adult, by a consensus of experts."
+    },
+    {
+      "note": "Sleep/A regular bedtime.md",
+      "revision": "{{rev:A regular bedtime.md}}",
+      "line": "Regularity said more about a long life than length did."
+    },
+    {
+      "note": "Sleep/Light.md",
+      "revision": "{{rev:Light.md}}",
+      "line": "Dim light from three hours before bed."
+    },
+    {
+      "note": "Sleep/A warm bath.md",
+      "revision": "{{rev:A warm bath.md}}",
+      "line": "Ten minutes, one to two hours before bed."
+    },
+    {
+      "note": "Sleep/What I noticed in myself.md",
+      "revision": "{{rev:What I noticed in myself.md}}",
+      "line": "Late afternoon coffee keeps you up 25 minutes longer."
+    },
+    {
+      "note": "Sleep/My evening plan.md",
+      "revision": "{{rev:My evening plan.md}}",
+      "line": "Bed at 23:00, and the last coffee at 17:00."
+    }
+  ],
+  "topics": [
+    {
+      "title": "Coffee and sleep",
+      "name": "Coffee and sleep",
+      "vault": "Sleep",
+      "line": "What the studies found, and what you found.",
+      "notes": [
+        "Sleep/Caffeine.md",
+        "Sleep/What I noticed in myself.md",
+        "Sleep/My evening plan.md"
+      ]
+    },
+    {
+      "title": "The evening plan",
+      "name": "The evening plan",
+      "vault": "Sleep",
+      "line": "Which step has a study behind it, and which is a habit.",
+      "notes": [
+        "Sleep/My evening plan.md",
+        "Sleep/Light.md",
+        "Sleep/A warm bath.md",
+        "Sleep/How much sleep.md"
+      ]
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Coffee in the late afternoon: asleep after 40 minutes",
+      "note": "Sleep/What I noticed in myself.md"
+    },
+    {
+      "text": "An observational study says that two things come together, not that one causes the other.",
+      "note": "Sleep/A regular bedtime.md"
+    }
+  ]
+}

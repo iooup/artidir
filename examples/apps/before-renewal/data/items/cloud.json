@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "cloud",
+  "kind": "subscription",
+  "name": "Cloud storage",
+  "party": "The storage service",
+  "renews": true,
+  "ends": "2027-06-05",
+  "noticeDays": 1,
+  "ifNot": "Renews for a year at SAR 420",
+  "quote": "Your subscription renews automatically on June 5, 2027.",
+  "file": "data/documents/cloud.md",
+  "found": "2026-12-20",
+  "amount": 420,
+  "currency": "SAR",
+  "per": "year"
+}

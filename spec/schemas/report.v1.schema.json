@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://artidir.com/schemas/report.v1.schema.json",
+  "title": "artidir check report v1",
+  "description": "Path-free report emitted by `artidir check --json`, with or without `--strict`. Normative prose: spec/cli.md §2.",
+  "type": "object",
+  "required": [
+    "reportVersion",
+    "tool",
+    "results",
+    "summary"
+  ],
+  "properties": {
+    "reportVersion": {
+      "const": 1
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "artidir"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "root",
+          "artifacts"
+        ],
+        "properties": {
+          "root": {
+            "type": "string",
+            "description": "The argument as given, normalized to a relative path when possible; never absolute"
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "rel",
+                "kind",
+                "issues"
+              ],
+              "properties": {
+                "rel": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "file",
+                    "folder",
+                    "app"
+                  ]
+                },
+                "manifest": {
+                  "type": "object",
+                  "properties": {
+                    "arti": {
+                      "const": 2
+                    },
+                    "state": {
+                      "enum": [
+                        "valid",
+                        "absent",
+                        "ignored"
+                      ]
+                    }
+                  }
+                },
+                "contract": {
+                  "type": "object",
+                  "properties": {
+                    "entry": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "writable": {
+                          "type": "boolean"
+                        },
+                        "files": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "schemas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "match",
+                          "schema",
+                          "state"
+                        ],
+                        "properties": {
+                          "match": {
+                            "type": "string"
+                          },
+                          "schema": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "enum": [
+                              "valid",
+                              "unavailable"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "network": {
+                      "type": "object",
+                      "properties": {
+                        "hosts": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "severity"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "enum": [
+                          "error",
+                          "warning",
+                          "advisory"
+                        ]
+                      },
+                      "at": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "errors",
+        "warnings",
+        "advisories"
+      ],
+      "properties": {
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "advisories": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

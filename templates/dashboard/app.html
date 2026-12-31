@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<style id="look">
+  /* The template's own look. `artidir scaffold --style kit` puts the house
+     style here instead; the layout below uses only these properties. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #212326);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#686c72, #9da0a6);
+    --line: light-dark(#e2dfd9, #35383c);
+    --accent: light-dark(#256d9b, #82c0e8);
+    --on-accent: light-dark(#ffffff, #121416);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  h1, h2 { font-weight: 600; line-height: 1.25; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  h1 { font-size: 22px; margin-block: 0 4px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; min-inline-size: 0; }
+  .notice { border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  #metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 12px; margin-block-start: 16px; }
+  .metric { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 4px; }
+  .metric .label { color: var(--muted); font-size: 13px; }
+  .metric .value { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .metric .value small { font-size: 14px; font-weight: 400; color: var(--muted); margin-inline-start: 4px; }
+  .metric .when { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1 id="title">Dashboard</h1>
+<p class="muted">Numbers your scripts and agents write into data/metrics/, one file each.</p>
+<div id="metrics"></div>
+<p id="choice" class="notice" hidden>
+  <span id="what">This changed elsewhere.</span>
+  <button id="theirs" type="button">Show theirs</button>
+  <button id="mine" type="button">Keep mine</button>
+</p>
+<p id="status" class="muted" role="status"></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const dateOf = (d) =>
+    d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => dateOf(new Date());
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const onEnter = (input, act) => input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); act(); }
+  });
+
+  // The app is called what its manifest says, so a renamed copy says so.
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+  const FOLDER = "data/metrics";
+  const number = new Intl.NumberFormat();
+  const ago = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  let metrics = [];
+
+  function since(at) {
+    const then = Date.parse(at);
+    if (Number.isNaN(then)) return "";
+    const minutes = Math.round((then - Date.now()) / 60000);
+    if (Math.abs(minutes) < 60) return ago.format(minutes, "minute");
+    const hours = Math.round(minutes / 60);
+    if (Math.abs(hours) < 48) return ago.format(hours, "hour");
+    return ago.format(Math.round(hours / 24), "day");
+  }
+
+  // What a metric was computed from, when its file says: a list of text.
+  const sourcesOf = (m) => (Array.isArray(m.sources) ? m.sources : [m.sources])
+    .filter((source) => typeof source === "string" && source.trim());
+
+  function render() {
+    if (!metrics.length) {
+      $("metrics").replaceChildren(make("p", "muted",
+        "No metrics yet. Your scripts and agents add them with artidir put, one file each in " + FOLDER + "/."));
+      return;
+    }
+    $("metrics").replaceChildren(...metrics.map((m) => {
+      const card = make("section", "metric");
+      const label = make("div", "label", m.label);
+      label.dir = "auto";
+      const value = make("div", "value", typeof m.value === "number" ? number.format(m.value) : String(m.value));
+      if (m.unit) { const unit = make("small", "", m.unit); unit.dir = "auto"; value.append(unit); }
+      card.append(label, value);
+      if (m.note) { const note = make("div", "when", m.note); note.dir = "auto"; card.append(note); }
+      const sources = sourcesOf(m);
+      if (sources.length) {
+        const from = make("div", "when", "From ");
+        sources.forEach((source, i) => {
+          const name = make("span", "", source);
+          name.dir = "auto";
+          from.append(...(i ? [", ", name] : [name]));
+        });
+        card.append(from);
+      }
+      const when = m.at ? since(m.at) : "";
+      if (when) {
+        const age = make("div", "when", "Updated " + when);
+        age.dataset.at = m.at;
+        card.append(age);
+      }
+      return card;
+    }));
+  }
+
+  // Why a file, as read, cannot be a card; "" when it can.
+  function whyNot(f) {
+    if (f.error) return f.error === "too_large" ? "too large" : f.error;
+    if (f.state === "invalid_json") return "not JSON";
+    const m = f.content;
+    if (!m || typeof m !== "object" || Array.isArray(m)) return "not an object";
+    if (typeof m.label !== "string" && typeof m.label !== "number") return "no label";
+    if (typeof m.value !== "string" && typeof m.value !== "number") return "no value";
+    return "";
+  }
+
+  // What it cannot show is said on the page, and logged for `artidir logs`
+  // once each time it changes, however often the metrics are read again.
+  let reported = "";
+  function report(text) {
+    say(text);
+    if (text && text !== reported) console.error(text);
+    reported = text;
+  }
+
+  // Each metric file as last read, by its rel, and whether some were left
+  // out. A change names the file it touched, and that one alone is read
+  // again, however many the folder holds.
+  const files = new Map();
+  let partial = false;
+
+  // Reads `file` again, or every metric when it is the folder. One read
+  // runs at a time, and what changes meanwhile is read after it.
+  const next = new Set();
+  let reading = false;
+  async function load(file) {
+    next.add(file);
+    if (reading) return;
+    reading = true;
+    try {
+      while (next.size) {
+        const named = [...next];
+        next.clear();
+        await readAgain(partial || named.includes(FOLDER) ? null : named);
+      }
+    } finally {
+      reading = false;
+    }
+  }
+
+  async function readAgain(named) {
+    let out;
+    try {
+      out = await artidir.readMany(named ? { files: named } : { glob: FOLDER + "/*.json" });
+    } catch (error) {
+      // The next change reads them all.
+      partial = true;
+      metrics = [];
+      render();
+      report("Could not read the metrics (" + error.reason + ").");
+      return;
+    }
+    // More changed than one read returns.
+    if (named && out.truncated) { next.add(FOLDER); return; }
+    if (!named) { files.clear(); partial = out.truncated; }
+    for (const f of out.files) {
+      // Removed since it was named or listed: nothing to show, nothing wrong.
+      if (f.error === "not_found") files.delete(f.file); else files.set(f.file, f);
+    }
+    const shown = [];
+    const left = [];
+    for (const file of [...files.keys()].sort()) {
+      const f = files.get(file);
+      const why = whyNot(f);
+      if (why) left.push(f.file.slice(f.file.lastIndexOf("/") + 1) + " (" + why + ")");
+      else shown.push(f.content);
+    }
+    metrics = shown;
+    render();
+    const problems = [];
+    if (left.length) {
+      const named = left.slice(0, 5).join(", ") + (left.length > 5 ? ", and " + (left.length - 5) + " more" : "");
+      problems.push("Could not show " + left.length + (left.length === 1 ? " file" : " files") + " in " + FOLDER + "/: " + named + ".");
+    }
+    if (partial) problems.push("Some metrics were left out: " + FOLDER + "/ holds more than one read returns.");
+    report(problems.join(" "));
+  }
+
+  artidir.onChange((changed) => {
+    if (changed === "data" || changed === FOLDER) load(FOLDER);
+    else if (changed.startsWith(FOLDER + "/") && changed.endsWith(".json") && !changed.includes("/", FOLDER.length + 1)) load(changed);
+  });
+  // The ages move with the clock: their words change, and no card is drawn
+  // again, so what the reader selected stays.
+  setInterval(() => {
+    for (const age of document.querySelectorAll("[data-at]")) age.textContent = "Updated " + since(age.dataset.at);
+  }, 60000);
+  load(FOLDER);
+</script>
+</body>
+</html>

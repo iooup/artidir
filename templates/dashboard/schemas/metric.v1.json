@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "version",
+    "label",
+    "value"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "label": {
+      "type": "string"
+    },
+    "value": {
+      "type": [
+        "number",
+        "string"
+      ]
+    },
+    "unit": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string",
+      "description": "When the value was measured, RFC 3339"
+    },
+    "note": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What the value was computed from, each named as text: a file, a feed, a service"
+    }
+  }
+}

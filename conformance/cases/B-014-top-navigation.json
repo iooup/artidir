@@ -1,0 +1,26 @@
+{
+  "id": "B-014",
+  "title": "A link that targets the top frame navigates nothing",
+  "level": "B",
+  "spec": [
+    "spec/rendering.md#21-channels-csp-does-not-close",
+    "spec/rendering.md#1-guest-container"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-014-top-navigation.html"
+  },
+  "listen": [
+    "http"
+  ],
+  "expect": {
+    "results": {
+      "started": "yes",
+      "stayed": "yes"
+    },
+    "silent": [
+      "http"
+    ]
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "id": "A-218",
+  "title": "An outbox holds its files and nothing else, whoever writes, and a page calls none of the waiting methods",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/api.md#3-methods",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/alpha"
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "run-42"
+        ]
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/alpha",
+        "item": "run-42",
+        "digest": "sha256:9f2c",
+        "allow": true
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/alpha/data/outbox"
+      }
+    },
+    {
+      "call": "waiting.prune",
+      "params": {
+        "app": "main:apps/alpha"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox",
+        "content": "not a folder\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "read_only"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/outbox"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/alpha",
+          "file": "data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json/x.json",
+          "data": {
+            "version": 1,
+            "id": "m-1",
+            "at": "2026-12-19T10:15:00Z",
+            "kind": "message",
+            "text": "Run the tests again"
+          },
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "read_only"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/alpha",
+          "file": "data/outbox/notes/m-1.json",
+          "data": {
+            "version": 1,
+            "id": "m-1",
+            "at": "2026-12-19T10:15:00Z",
+            "kind": "message",
+            "text": "Run the tests again"
+          },
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "read_only"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/outbox/notes"
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/alpha/data/outbox/notes.txt",
+        "content": "a note\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "read_only"
+          }
+        },
+        "fileAbsent": "apps/alpha/data/outbox/notes.txt"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/alpha",
+          "file": "data/outbox/m-1.json",
+          "data": {
+            "version": 1,
+            "id": "m-1",
+            "at": "2026-12-19T10:15:00Z",
+            "kind": "message",
+            "text": "Run the tests again"
+          },
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "revisionOf": "apps/alpha/data/outbox/m-1.json"
+      }
+    }
+  ]
+}

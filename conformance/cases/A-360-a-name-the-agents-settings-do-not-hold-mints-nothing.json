@@ -1,0 +1,65 @@
+{
+  "id": "A-360",
+  "title": "A name the Agents settings do not hold mints nothing, whatever the shared set gives",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "as": "ghost",
+    "settings": {
+      "version": 1,
+      "readAll": true,
+      "apps": [
+        {
+          "ref": "main:apps/tasks",
+          "visible": true,
+          "edit": true
+        }
+      ],
+      "named": {
+        "scout": {
+          "readAll": true
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:notes"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

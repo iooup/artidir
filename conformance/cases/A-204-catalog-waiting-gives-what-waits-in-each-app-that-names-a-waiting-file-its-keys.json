@@ -1,0 +1,184 @@
+{
+  "id": "A-204",
+  "title": "catalog.waiting gives what waits in each app that names a waiting file, its keys exact and its text cleaned",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/alpha/app.html",
+        "text": "<p>alpha</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Alpha\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/alpha/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test\\nin the‮ project folder\", \"kind\": \"allow\", \"detail\": \"Line one\\r\\nLine two\\u0007 end‮\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\\tbranch\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/app.html",
+        "text": "<p>beta</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Beta\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/beta/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": []}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/gamma/app.html",
+        "text": "<p>gamma</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/gamma/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Gamma\", \"outbox\": {\"folder\": \"outbox\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/delta/app.html",
+        "text": "<p>delta</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/delta/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Delta\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/omega/app.html",
+        "text": "<p>omega</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/omega/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Omega\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\", \"answers\": \"windows\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/omega/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}, {\"id\": \"pick-1\", \"digest\": \"v3\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Which branch?\", \"kind\": \"choose\", \"options\": [{\"id\": \"main\", \"text\": \"main\"}, {\"id\": \"next\", \"text\": \"next\"}], \"multi\": false}, {\"id\": \"note-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"What should the release note say?\", \"kind\": \"text\"}, {\"id\": \"see-1\", \"digest\": \"v1\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"The build is red\", \"kind\": \"see\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "truncated": false,
+          "apps": [
+            {
+              "app": "main:apps/alpha",
+              "mayAnswer": true,
+              "outbox": "main:apps/alpha/data/outbox",
+              "receipts": "main:apps/alpha/data/receipts.json",
+              "waiting": {
+                "ref": "main:apps/alpha/data/waiting.json",
+                "revision": "sha256:483d776c71917e9297fc946a5fa24abf7f155629a4a96da8f7086299bc1f128d",
+                "state": "valid"
+              },
+              "items": [
+                {
+                  "id": "run-42",
+                  "digest": "sha256:9f2c",
+                  "since": "2026-12-19T10:14:00+03:00",
+                  "title": "Run cargo test in the project folder",
+                  "kind": "allow",
+                  "detail": "Line one\nLine two  end"
+                },
+                {
+                  "id": "pick-1",
+                  "digest": "v3",
+                  "since": "2026-12-19T10:14:00+03:00",
+                  "title": "Which branch?",
+                  "kind": "choose",
+                  "options": [
+                    {
+                      "id": "main",
+                      "text": "main branch"
+                    },
+                    {
+                      "id": "next",
+                      "text": "next"
+                    }
+                  ],
+                  "multi": false
+                },
+                {
+                  "id": "note-1",
+                  "digest": "v1",
+                  "since": "2026-12-19T10:14:00+03:00",
+                  "title": "What should the release note say?",
+                  "kind": "text"
+                },
+                {
+                  "id": "see-1",
+                  "digest": "v1",
+                  "since": "2026-12-19T10:14:00+03:00",
+                  "title": "The build is red",
+                  "kind": "see"
+                }
+              ]
+            },
+            {
+              "app": "main:apps/beta",
+              "mayAnswer": true,
+              "items": [],
+              "waiting": {
+                "ref": "main:apps/beta/data/waiting.json",
+                "state": "valid"
+              }
+            },
+            {
+              "app": "main:apps/gamma",
+              "mayAnswer": true,
+              "items": [],
+              "outbox": "main:apps/gamma/data/outbox",
+              "waiting": {
+                "ref": "main:apps/gamma/data/waiting.json"
+              }
+            }
+          ]
+        },
+        "never": [
+          "main:apps/delta",
+          "main:apps/omega",
+          "main:apps/gamma/data/receipts",
+          "‮",
+          "\"answer\""
+        ]
+      }
+    }
+  ]
+}

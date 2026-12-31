@@ -1,0 +1,163 @@
+{
+  "id": "A-192",
+  "title": "A file another program left that breaks its shape still reads, as a schema mismatch, and the members are inert on a folder",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/format.md#7-validation"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/waiting.json",
+        "text": "{ \"version\": 1, \"items\": [ { \"id\": \"run-42\" } ] }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/receipts.json",
+        "text": "{ \"version\": 1, \"items\": [] }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/outbox/m-9.json",
+        "text": "{ \"version\": 1, \"id\": \"other\" }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "shelf/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\"}, \"outbox\": {\"folder\": \"outbox\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/desk"
+  },
+  "steps": [
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/waiting.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "data/waiting.json",
+          "state": "schema_mismatch"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/receipts.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "data/receipts.json",
+          "state": "valid"
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_read",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/outbox/m-9.json"
+        }
+      },
+      "expect": {
+        "result": {
+          "file": "data/outbox/m-9.json",
+          "state": "schema_mismatch"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "valid",
+            "issues": [],
+            "normalized": {
+              "outbox": {
+                "folder": "outbox",
+                "receipts": "receipts.json"
+              },
+              "waiting": {
+                "file": "waiting.json"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "as": "shell",
+      "params": {
+        "ref": "main:shelf"
+      },
+      "expect": {
+        "result": {
+          "kind": "folder",
+          "manifest": {
+            "state": "valid",
+            "issues": [
+              {
+                "code": "field_inert",
+                "severity": "advisory",
+                "at": "/tile"
+              },
+              {
+                "code": "field_inert",
+                "severity": "advisory",
+                "at": "/outbox"
+              },
+              {
+                "code": "field_inert",
+                "severity": "advisory",
+                "at": "/waiting"
+              }
+            ]
+          }
+        },
+        "never": [
+          "status.json",
+          "waiting.json"
+        ]
+      }
+    }
+  ]
+}

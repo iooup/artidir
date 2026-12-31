@@ -1,0 +1,29 @@
+# Build outputs
+/target/
+DerivedData/
+xcuserdata/
+node_modules/
+
+# Local state and secrets
+.env
+.env.*
+*.token
+.DS_Store
+*.log
+
+# Local tooling: Python's environment, and the agents' worktrees, launch
+# settings, and research notes; the rules every session shares are tracked
+.venv/
+/.claude/*
+!/.claude/settings.json
+
+# wrangler's cache where a deploy ran; it names the account
+.wrangler/
+
+# Editor
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/

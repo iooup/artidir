@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One inbox item's way out: the question the agent asked, the user's answer, or where it went",
+  "type": "object",
+  "required": [
+    "version",
+    "item",
+    "text",
+    "status",
+    "at",
+    "by"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "item": {
+      "type": "string",
+      "pattern": "^[^/.][^/]*$",
+      "maxLength": 200
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "status": {
+      "enum": [
+        "asked",
+        "answered",
+        "routed"
+      ]
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "route": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+    },
+    "to": {
+      "type": "string",
+      "maxLength": 600
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "asked" } } },
+      "then": { "required": ["question"] }
+    },
+    {
+      "if": { "properties": { "status": { "const": "answered" } } },
+      "then": { "required": ["route"] }
+    },
+    {
+      "if": { "properties": { "status": { "const": "routed" } } },
+      "then": { "required": ["route", "to"] }
+    }
+  ]
+}

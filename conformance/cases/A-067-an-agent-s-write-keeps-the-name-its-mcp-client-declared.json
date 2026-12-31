@@ -1,0 +1,69 @@
+{
+  "id": "A-067",
+  "title": "An agent's write keeps the name its MCP client declared",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowWrite": [
+      "main:apps/tasks"
+    ],
+    "by": "claude-code"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/tasks",
+          "file": "data/board.json",
+          "data": {
+            "version": 1,
+            "columns": [
+              {
+                "id": "a",
+                "title": "A"
+              }
+            ]
+          },
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "revisionOf": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "write",
+              "principal": "mcp",
+              "by": "claude-code"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

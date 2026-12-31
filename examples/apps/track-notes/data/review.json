@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "title": "Summer, read back",
+  "updated": "2026-09-30",
+  "scope": "July to September 2026, from the days written in this journal. An agent wrote this; every quote is word for word, with its day.",
+  "sections": [
+    {
+      "id": "walking",
+      "title": "The walk is what the writing hangs on",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Eleven walks in July and seventeen in September, with a knee in between. The months with more walks are the months with more notes, and you noticed it before this review did."
+        },
+        {
+          "type": "quote",
+          "text": "The days I wrote about are mostly the days I walked.",
+          "cite": "30 July"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Month",
+            "What you counted",
+            "What stopped you"
+          ],
+          "rows": [
+            [
+              "July",
+              "Eleven walks",
+              "Heat, and a week away"
+            ],
+            [
+              "August",
+              "Not counted",
+              "The knee, from the 19th"
+            ],
+            [
+              "September",
+              "Seventeen walks",
+              "Nothing you wrote down"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "worked",
+      "title": "What you said worked",
+      "blocks": [
+        {
+          "type": "points",
+          "items": [
+            {
+              "label": "Start from the end",
+              "text": "The report moved once its last page was written.",
+              "cite": "6 August"
+            },
+            {
+              "label": "One meeting a week",
+              "text": "Agreed in August, kept from the first of September.",
+              "cite": "11 August, 1 September"
+            },
+            {
+              "label": "Do the small thing now",
+              "text": "The boiler, the letter, the drawer, and two messages, all in one day.",
+              "cite": "8 September"
+            }
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "every decision is written in one line",
+          "cite": "11 August"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Still open",
+      "blocks": [
+        {
+          "type": "points",
+          "items": [
+            {
+              "text": "The boiler service, booked for the first week of October.",
+              "cite": "8 September"
+            },
+            {
+              "text": "The cabin in spring: you said yes, and no date is written.",
+              "cite": "30 September"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

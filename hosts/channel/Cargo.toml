@@ -1,0 +1,16 @@
+[package]
+name = "artidir-channel"
+description = "The core helper channel's service: envelopes in, answers and notifications out, for one host principal and its guests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+artidir-core.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[lints]
+workspace = true

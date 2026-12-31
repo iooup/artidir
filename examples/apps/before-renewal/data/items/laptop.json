@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "laptop",
+  "kind": "warranty",
+  "name": "Laptop warranty",
+  "party": "The computer shop",
+  "renews": false,
+  "ends": "2027-01-15",
+  "noticeDays": 0,
+  "ifNot": "The warranty ends, and the battery’s with it",
+  "quote": "A two-year warranty from the day of purchase covers defects and the battery, and ends on January 15, 2027.",
+  "file": "data/documents/laptop.md",
+  "found": "2026-12-20"
+}

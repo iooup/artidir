@@ -1,0 +1,29 @@
+{
+  "id": "A-103",
+  "title": "An app another program makes invalidates the main:apps subscription",
+  "level": "A",
+  "spec": ["spec/events.md#1-what-is-watched", "spec/events.md#4-consumers"],
+  "fixture": "basic",
+  "principal": { "kind": "shell" },
+  "steps": [
+    {
+      "call": "watch.subscribe",
+      "params": { "dir": "main:apps" },
+      "bind": { "sub": "result.subscription" }
+    },
+    { "act": { "write": { "rel": "apps/made-elsewhere/app.html", "text": "<!doctype html><p>new</p>\n" } } },
+    {
+      "await": {
+        "exactly": false,
+        "notifications": [
+          { "method": "watch.invalidated", "params": { "subscription": "$sub", "refs": ["main:apps/made-elsewhere"], "reason": "external" } }
+        ]
+      }
+    },
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": { "result": { "entries": [{ "ref": "main:apps/made-elsewhere" }] } }
+    }
+  ]
+}

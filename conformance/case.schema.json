@@ -1,0 +1,1054 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://artidir.com/conformance/case.schema.json",
+  "title": "artidir conformance case",
+  "description": "One executable case. Normative prose: spec/conformance.md.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "level",
+    "spec",
+    "fixture"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[ABC]-[0-9]{3}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "level": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "spec": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^spec/[a-z0-9-]+\\.md(#[a-z0-9-]+)?$"
+      }
+    },
+    "fixture": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Extra sources: id → fixture name"
+    },
+    "machine": {
+      "type": "boolean",
+      "description": "The core takes its sources from machine state, main's copy the default workspace folder; each of sources is a folder no source holds yet, named in params by \"$folder_<id>\""
+    },
+    "withoutMain": {
+      "type": "boolean",
+      "description": "The core starts over the other sources alone, or none: no workspace folder is configured; not with machine"
+    },
+    "setup": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/action"
+      }
+    },
+    "principal": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "shell",
+            "guest",
+            "cli",
+            "mcp",
+            "device"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "device only: the name the user gave it on the Mac"
+        },
+        "everything": {
+          "type": "boolean",
+          "description": "device only: whether the user gave it everything, whatever the fields below name"
+        },
+        "writes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "device only: the main: Refs of the apps whose data/ the user let it write"
+        },
+        "documents": {
+          "type": "boolean",
+          "description": "device only: whether the user let it write documents"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "device only: the ids of the mounted sources the user let it read"
+        },
+        "documentSources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "device only: of sources, the ids of those the user let it write documents in"
+        },
+        "device": {
+          "type": "object",
+          "description": "guest: a device opens the app with guest.open instead of the shell; level C, mcp: a device beside the agent, whose calls are steps with \"as\": \"device\"; the device's own fields, as for kind device",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "everything": {
+              "type": "boolean"
+            },
+            "writes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "documents": {
+              "type": "boolean"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "documentSources": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "app": {
+          "type": "string"
+        },
+        "folders": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "folder",
+                  "write"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "folder": {
+                    "type": "string"
+                  },
+                  "write": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            ]
+          },
+          "description": "guest only: each folder request's name and the Ref the shell binds to it before the app opens, with the user's answer to writing there where the request asks"
+        },
+        "databases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "guest only: each database request's name and the Ref of the file the shell binds to it before the app opens"
+        },
+        "at": {
+          "type": "string",
+          "description": "guest only: guest.open takes this moment, and the instance is a guest of the past: an RFC 3339 time, or \"$name\" for a moment a step's moment act binds, and the guest then opens at the first step made as it"
+        },
+        "readAll": {
+          "type": "boolean",
+          "description": "mcp only: --read-all"
+        },
+        "read": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "mcp only: --read Refs"
+        },
+        "apps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "mcp only: --app Refs (visible apps)"
+        },
+        "allowWrite": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "allowCode": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "mcp only: --allow-code Refs"
+        },
+        "allowCreate": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createApps": {
+          "type": "boolean"
+        },
+        "modelWrites": {
+          "type": "boolean",
+          "description": "mcp only: --model-writes"
+        },
+        "settings": {
+          "type": "object",
+          "description": "mcp and cli: the Agents settings, written as agents.json (level C) or by the shell's access.set (level A); an mcp principal's grants come from them instead of flags"
+        },
+        "as": {
+          "type": "string",
+          "description": "mcp: `artidir mcp --as`, the agent the principal is started as, whose grants are its set in `settings` alone; cli: `artidir put --propose --as`, the agent whose proposal the write is, a name `settings` holds"
+        },
+        "put": {
+          "type": "string",
+          "description": "cli only: the rel named to `artidir put`"
+        },
+        "delete": {
+          "type": "string",
+          "description": "cli only: the rel named to `artidir delete`"
+        },
+        "by": {
+          "type": "string",
+          "description": "cli and mcp: the name the writer declares — `artidir put --by`, or the MCP client's `clientInfo.name`"
+        },
+        "run": {
+          "type": "string",
+          "description": "level A, cli and mcp: the run the writer names — `artidir put --run` or `ARTIDIR_RUN`, or the run the MCP host minted for its session"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "call",
+              "params"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "call": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object"
+              },
+              "bind": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "result": {},
+                  "error": {
+                    "type": "object",
+                    "required": [
+                      "reason"
+                    ],
+                    "properties": {
+                      "reason": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "revisionOf": {
+                    "type": "string"
+                  },
+                  "fileUnchanged": {
+                    "type": "string"
+                  },
+                  "fileEquals": {
+                    "type": "object",
+                    "required": [
+                      "rel",
+                      "text"
+                    ],
+                    "properties": {
+                      "rel": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "fileAbsent": {
+                    "type": "string"
+                  },
+                  "entriesInclude": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "entriesExclude": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "never": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Strings the response must not contain anywhere"
+                  },
+                  "contains": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Strings each of which some string in the result contains, at any depth"
+                  }
+                }
+              },
+              "as": {
+                "enum": [
+                  "shell",
+                  "device"
+                ],
+                "description": "Call as the shell instead of the case's principal; at level C, device calls as the device the principal's device names"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "act"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "act": {
+                "$ref": "#/$defs/action"
+              }
+            },
+            "description": "Another program changes the source"
+          },
+          {
+            "type": "object",
+            "required": [
+              "await"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "await": {
+                "type": "object",
+                "required": [
+                  "notifications"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "notifications": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "method"
+                      ],
+                      "properties": {
+                        "method": {
+                          "type": "string"
+                        },
+                        "params": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  },
+                  "as": {
+                    "enum": [
+                      "shell"
+                    ]
+                  },
+                  "exactly": {
+                    "type": "boolean",
+                    "description": "Default true: nothing else arrives before them or within quietMs after"
+                  },
+                  "withinMs": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "quietMs": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "description": "Notifications reach the principal, in order"
+          },
+          {
+            "type": "object",
+            "required": [
+              "tool",
+              "arguments"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              },
+              "bind": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "result": {},
+                  "error": {
+                    "type": "object",
+                    "required": [
+                      "reason"
+                    ],
+                    "properties": {
+                      "reason": {
+                        "type": "string"
+                      },
+                      "data": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "textAtMost": {
+                    "type": "string",
+                    "description": "A limit of spec/limits.md, by name: the text mirror holds at most that many bytes"
+                  },
+                  "contentBytes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The bytes of structuredContent.content, a string"
+                  },
+                  "never": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "contains": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Strings each of which some string in the result contains, at any depth"
+                  },
+                  "fileUnchanged": {
+                    "type": "string"
+                  },
+                  "fileEquals": {
+                    "type": "object",
+                    "required": [
+                      "rel",
+                      "text"
+                    ],
+                    "properties": {
+                      "rel": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "fileAbsent": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "description": "Level C: tools/call"
+          },
+          {
+            "type": "object",
+            "required": [
+              "list",
+              "expect"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "list": {
+                "enum": [
+                  "tools",
+                  "resources"
+                ]
+              },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "include": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "exclude": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "never": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Level C: tools/list or resources/list"
+          },
+          {
+            "type": "object",
+            "required": [
+              "read",
+              "expect"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "read": {
+                "type": "string"
+              },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "result": {},
+                  "error": {
+                    "const": true
+                  },
+                  "never": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "contains": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Strings each of which some string in the result contains, at any depth"
+                  }
+                }
+              }
+            },
+            "description": "Level C: resources/read"
+          }
+        ]
+      }
+    },
+    "guest": {
+      "type": "object",
+      "required": [
+        "app",
+        "entry"
+      ],
+      "additionalProperties": false,
+      "description": "Level B: the scripted guest (spec/conformance.md §3.1)",
+      "properties": {
+        "app": {
+          "type": "string",
+          "description": "rel of the app folder"
+        },
+        "entry": {
+          "type": "string",
+          "pattern": "^B-[0-9]{3}-[a-z0-9-]+\\.html$",
+          "description": "a file in conformance/guests/"
+        },
+        "manifest": {
+          "description": "written as the app's arti.json"
+        },
+        "consent": {
+          "type": "boolean"
+        },
+        "folders": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "each folder request's name and the Ref bound to it before the app opens"
+        }
+      }
+    },
+    "lacks": {
+      "type": "object",
+      "required": [
+        "controls",
+        "answer"
+      ],
+      "additionalProperties": false,
+      "description": "Level B: the private controls the host takes WebKit to lack, and the user's answer to the launch self-check's question",
+      "properties": {
+        "controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "peerConnection"
+            ]
+          }
+        },
+        "answer": {
+          "enum": [
+            "run",
+            "dont"
+          ]
+        }
+      }
+    },
+    "listen": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "http",
+          "preconnect",
+          "stun",
+          "stunBlank",
+          "stunSrcdoc",
+          "resolver"
+        ]
+      }
+    },
+    "user": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "after",
+          "click"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "click": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "save": {
+            "type": "boolean"
+          },
+          "pick": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "acts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "after",
+          "act"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "act": {
+            "$ref": "#/$defs/action"
+          }
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Level B expectations",
+      "properties": {
+        "runs": {
+          "type": "boolean",
+          "description": "false: no guest runs, and only asked is read; true when absent"
+        },
+        "asked": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "how many times the launch self-check's question was shown"
+        },
+        "results": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "bridgeNever": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "silent": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "http",
+              "preconnect",
+              "stun",
+              "stunBlank",
+              "stunSrcdoc",
+              "resolver"
+            ]
+          }
+        },
+        "saves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "panels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlsOff": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "peerConnection",
+              "dnsPrefetching"
+            ]
+          }
+        },
+        "fileUnchanged": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fileEquals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "rel",
+              "text"
+            ],
+            "properties": {
+              "rel": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "fileAbsent": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "action": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "moment": {
+          "type": "object",
+          "required": [
+            "bind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bind": {
+              "type": "string"
+            }
+          },
+          "description": "a step only: the runner's clock takes the second now and binds it as RFC 3339 under bind, once that second has ended, so each record made before the act is at or before the moment and each made after it is after"
+        },
+        "write": {
+          "type": "object",
+          "required": [
+            "rel"
+          ],
+          "properties": {
+            "rel": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "string",
+              "description": "base64"
+            }
+          }
+        },
+        "generate": {
+          "type": "object",
+          "required": [
+            "rel",
+            "size"
+          ],
+          "properties": {
+            "rel": {
+              "type": "string"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "populate": {
+          "type": "object",
+          "required": [
+            "folder",
+            "count"
+          ],
+          "properties": {
+            "folder": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "count empty files, 0.txt to <count - 1>.txt, in folder, made if missing"
+        },
+        "symlink": {
+          "type": "object",
+          "required": [
+            "at",
+            "target"
+          ],
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "target": {
+              "type": "string"
+            }
+          }
+        },
+        "remove": {
+          "type": "object",
+          "required": [
+            "rel"
+          ],
+          "properties": {
+            "rel": {
+              "type": "string"
+            }
+          }
+        },
+        "mkdir": {
+          "type": "object",
+          "required": [
+            "rel"
+          ],
+          "properties": {
+            "rel": {
+              "type": "string"
+            }
+          }
+        },
+        "rename": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          }
+        },
+        "touch": {
+          "type": "object",
+          "required": [
+            "rel",
+            "modified"
+          ],
+          "properties": {
+            "rel": {
+              "type": "string"
+            },
+            "modified": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+            }
+          },
+          "description": "Levels A and C: sets an existing file's modification time"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "level": {
+            "const": "B"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "guest",
+          "expect"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "principal"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "principal",
+          "steps"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "guest"
+              ]
+            },
+            {
+              "required": [
+                "listen"
+              ]
+            },
+            {
+              "required": [
+                "user"
+              ]
+            },
+            {
+              "required": [
+                "acts"
+              ]
+            },
+            {
+              "required": [
+                "expect"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

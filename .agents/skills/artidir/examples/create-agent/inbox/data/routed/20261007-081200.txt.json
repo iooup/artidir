@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "item": "20261007-081200.txt",
+  "text": "Call the plumber about the kitchen tap",
+  "status": "routed",
+  "at": "2026-10-07T08:30:04+03:00",
+  "by": "Inbox router",
+  "route": "task",
+  "to": "main:apps/tasks/data/inbox/20261007-081200.txt"
+}

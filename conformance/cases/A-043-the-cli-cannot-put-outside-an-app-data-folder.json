@@ -1,0 +1,38 @@
+{
+  "id": "A-043",
+  "title": "The CLI cannot put outside an app's data folder",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "cli",
+    "put": "apps/tasks/app.html"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/app.html"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/app.html",
+        "content": "<p>replaced</p>\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/tasks/app.html"
+      }
+    }
+  ]
+}

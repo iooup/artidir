@@ -1,0 +1,90 @@
+/* @artidir/client tokens: the 76 style variables of MCP Apps (2026-01-26),
+ * the only token names artidir uses (spec/rendering.md §3). Hosts send their
+ * own values, in hostContext and on :root; these are fallbacks, in a layer,
+ * so any value a host sets wins. A guest that uses them inlines this file.
+ * They follow the reader's light or dark appearance (`color-scheme`), and
+ * the host's `data-theme` overrides it.
+ */
+@layer artidir-tokens {
+  :root {
+    color-scheme: light dark;
+    --color-background-primary: light-dark(#ffffff, #1e1e1e);
+    --color-background-secondary: light-dark(#f5f5f4, #262626);
+    --color-background-tertiary: light-dark(#ebebea, #303030);
+    --color-background-inverse: light-dark(#1e1e1e, #f5f5f4);
+    --color-background-ghost: light-dark(transparent, transparent);
+    --color-background-info: light-dark(#e8f0fe, #1d2b44);
+    --color-background-danger: light-dark(#fdecea, #44201c);
+    --color-background-success: light-dark(#e7f5ec, #1b3526);
+    --color-background-warning: light-dark(#fdf4e3, #3d301a);
+    --color-background-disabled: light-dark(#f0f0ef, #2a2a2a);
+    --color-text-primary: light-dark(#1d1d1f, #f2f2f2);
+    --color-text-secondary: light-dark(#5a5a5f, #b5b5ba);
+    --color-text-tertiary: light-dark(#86868b, #8e8e93);
+    --color-text-inverse: light-dark(#ffffff, #1d1d1f);
+    --color-text-info: light-dark(#1f5bd8, #8ab4ff);
+    --color-text-danger: light-dark(#c5221f, #ff8a80);
+    --color-text-success: light-dark(#1e7c42, #7ed69a);
+    --color-text-warning: light-dark(#9a5b00, #f5c16c);
+    --color-text-disabled: light-dark(#b0b0b5, #5c5c60);
+    --color-text-ghost: light-dark(#86868b, #8e8e93);
+    --color-border-primary: light-dark(#d9d9dc, #3a3a3c);
+    --color-border-secondary: light-dark(#e6e6e8, #323234);
+    --color-border-tertiary: light-dark(#f0f0f2, #2a2a2c);
+    --color-border-inverse: light-dark(#1d1d1f, #f2f2f2);
+    --color-border-ghost: light-dark(transparent, transparent);
+    --color-border-info: light-dark(#b3cbf5, #2f4d80);
+    --color-border-danger: light-dark(#f3b8b3, #7a2f28);
+    --color-border-success: light-dark(#b3dcc2, #2d5c3d);
+    --color-border-warning: light-dark(#f0d49e, #6b5226);
+    --color-border-disabled: light-dark(#e6e6e8, #323234);
+    --color-ring-primary: light-dark(#1f5bd8, #8ab4ff);
+    --color-ring-secondary: light-dark(#86868b, #8e8e93);
+    --color-ring-inverse: light-dark(#ffffff, #1d1d1f);
+    --color-ring-info: light-dark(#1f5bd8, #8ab4ff);
+    --color-ring-danger: light-dark(#c5221f, #ff8a80);
+    --color-ring-success: light-dark(#1e7c42, #7ed69a);
+    --color-ring-warning: light-dark(#9a5b00, #f5c16c);
+    --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Arabic", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-text-xs-size: 0.75rem;
+    --font-text-sm-size: 0.875rem;
+    --font-text-md-size: 1rem;
+    --font-text-lg-size: 1.125rem;
+    --font-heading-xs-size: 0.875rem;
+    --font-heading-sm-size: 1rem;
+    --font-heading-md-size: 1.25rem;
+    --font-heading-lg-size: 1.5rem;
+    --font-heading-xl-size: 1.875rem;
+    --font-heading-2xl-size: 2.25rem;
+    --font-heading-3xl-size: 3rem;
+    --font-text-xs-line-height: 1rem;
+    --font-text-sm-line-height: 1.25rem;
+    --font-text-md-line-height: 1.5rem;
+    --font-text-lg-line-height: 1.75rem;
+    --font-heading-xs-line-height: 1.25rem;
+    --font-heading-sm-line-height: 1.5rem;
+    --font-heading-md-line-height: 1.75rem;
+    --font-heading-lg-line-height: 2rem;
+    --font-heading-xl-line-height: 2.25rem;
+    --font-heading-2xl-line-height: 2.5rem;
+    --font-heading-3xl-line-height: 3.5rem;
+    --border-radius-xs: 2px;
+    --border-radius-sm: 4px;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --border-radius-xl: 16px;
+    --border-radius-full: 9999px;
+    --border-width-regular: 1px;
+    --shadow-hairline: 0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
+    --shadow-sm: 0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.4));
+    --shadow-md: 0 4px 12px light-dark(rgb(0 0 0 / 0.10), rgb(0 0 0 / 0.5));
+    --shadow-lg: 0 12px 32px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.6));
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+}

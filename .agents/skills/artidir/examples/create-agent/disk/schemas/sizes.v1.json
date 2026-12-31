@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The folders measured last",
+  "type": "object",
+  "required": ["version", "at", "folders"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "at": { "type": "string", "format": "date-time" },
+    "folders": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["name", "bytes"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

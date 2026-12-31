@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="230 162 546 594">
+<!-- The artidir mark's snail alone, without its square: the guide's bar uses it as a mask and fills it with one color of its own, so it follows light and dark. The shape is mark.svg's, in the coordinates the Mac app's icon script draws; script/site.py holds the two to each other. -->
+<defs>
+<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="824" height="824">
+<path d="M248 400L248 356A64 64 0 0 1 312 292L408 292A48 48 0 0 1 456 340L456 428L700 428A76 76 0 0 1 776 504L776 692A64 64 0 0 1 712 756L312 756A64 64 0 0 1 248 692Z" fill="#fff"/>
+<path d="M512 400L440 400A44 44 0 0 0 396 444L396 612A44 44 0 0 0 440 656L632 656A44 44 0 0 0 676 612L676 572A44 44 0 0 0 632 528L524 528" fill="none" stroke="#000" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M456 352L458 352L458 374L436 374L436 372A20 20 0 0 0 456 352Z" fill="#000"/>
+<path d="M298 310L266 206M388 310L414 198" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
+<circle cx="266" cy="206" r="36" fill="#fff"/>
+<circle cx="414" cy="198" r="36" fill="#fff"/>
+</mask>
+</defs>
+<rect width="824" height="824" mask="url(#cut)"/>
+</svg>

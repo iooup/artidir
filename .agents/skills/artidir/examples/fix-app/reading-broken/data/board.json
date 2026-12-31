@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "values": [
+    0.4,
+    0.2,
+    0.4
+  ],
+  "columns": [
+    {
+      "id": "to-read",
+      "title": "To read",
+      "cards": [
+        {
+          "id": "mg2k7q1a4f0c",
+          "title": "The Dispossessed"
+        },
+        {
+          "id": "mg2k8d3xk2vb",
+          "title": "مدن الملح"
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "title": "Reading",
+      "cards": [
+        {
+          "id": "mg2k6b0t9w3e",
+          "title": "Middlemarch"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Read",
+      "cards": [
+        {
+          "id": "mg2k5a8n1q7r",
+          "title": "The Left Hand of Darkness"
+        },
+        {
+          "id": "mg2k5c2m6h4d",
+          "title": "موسم الهجرة إلى الشمال"
+        }
+      ]
+    }
+  ]
+}

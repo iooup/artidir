@@ -1,0 +1,60 @@
+{
+  "id": "A-050",
+  "title": "An agent's write to arti.json must be a valid manifest",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#3-tools",
+    "spec/format.md#7-validation"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "allowCode": [
+      "main:apps/notes"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/notes/arti.json"
+      },
+      "bind": {
+        "mrev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_update_app",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "arti.json",
+          "text": "{ \"arti\": 3 }\n",
+          "baseRevision": "$mrev"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation"
+        },
+        "fileUnchanged": "apps/notes/arti.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_update_app",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "arti.json",
+          "text": "{\n  \"arti\": 2,\n  \"name\": \"Notes\",\n  \"icon\": \"note\",\n  \"schemas\": { \"cards/*.json\": \"schemas/card.v1.json\" }\n}\n",
+          "baseRevision": "$mrev"
+        }
+      },
+      "expect": {
+        "revisionOf": "apps/notes/arti.json"
+      }
+    }
+  ]
+}

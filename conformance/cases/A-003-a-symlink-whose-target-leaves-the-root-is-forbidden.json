@@ -1,0 +1,37 @@
+{
+  "id": "A-003",
+  "title": "A symlink whose target leaves the root is forbidden",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#3-secure-resolution",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "symlink": {
+        "at": "notes/escape.md",
+        "target": "/etc/hosts"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/escape.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "link"
+          }
+        }
+      }
+    }
+  ]
+}

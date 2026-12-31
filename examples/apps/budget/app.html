@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget</title>
+<style id="look">
+  /* The app's own look, in light and in dark: the host says which. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f5f6f3, #151716);
+    --surface: light-dark(#ffffff, #212423);
+    --sunken: light-dark(#eef0ec, #1b1d1c);
+    --text: light-dark(#1b1f1d, #e7eae8);
+    --muted: light-dark(#5f6662, #9fa7a3);
+    --line: light-dark(#dfe3de, #343836);
+    --grid: light-dark(#eceeea, #2a2e2c);
+    --accent: light-dark(#2e7d4f, #7fd0a0);
+    --on-accent: light-dark(#ffffff, #102116);
+    --soft: light-dark(#e2f1e7, #1d3326);
+    --danger: light-dark(#b2382b, #f3998b);
+    --danger-soft: light-dark(#fbe7e3, #3d2320);
+    --wait: light-dark(#956000, #efc066);
+    --plan: light-dark(#8a918d, #78807c);
+    --shade: light-dark(#0000000f, #00000066);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  /* A list item's own `match-parent` would align right-to-left text in it
+     by the list's direction; `start` aligns each block by its own. */
+  li { text-align: start; }
+  h1, h2, h3 { font-weight: 600; line-height: 1.25; margin: 0; }
+  button, input, textarea, select {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button:disabled { cursor: default; opacity: 0.45; }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  button.danger { color: var(--danger); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  [hidden] { display: none !important; }
+  body { display: flex; flex-direction: column; min-block-size: 100vh; }
+  .num { font-variant-numeric: tabular-nums; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-block: 14px 12px; padding-inline: 20px; border-block-end: 1px solid var(--line); background: var(--surface); }
+  .brand { display: flex; align-items: center; gap: 10px; margin-inline-end: auto; }
+  .mark { inline-size: 34px; block-size: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); color: var(--accent); }
+  .mark svg { inline-size: 20px; block-size: 20px; }
+  h1 { font-size: 19px; }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .months { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 2px; background: var(--sunken); }
+  .months button { border: 0; background: transparent; padding-inline: 10px; font-size: 16px; line-height: 1; block-size: 30px; }
+  .months button:hover:not(:disabled) { background: var(--surface); }
+  #month { min-inline-size: 9.5rem; text-align: center; font-weight: 600; }
+
+  .notice { margin-block: 12px 0; margin-inline: auto; inline-size: min(72rem, calc(100% - 40px)); box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding-block: 8px; padding-inline: 12px; background: var(--surface); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .notice span { flex: 1; }
+  main { flex: 1; padding-block: 18px 28px; padding-inline: 20px; }
+  .page { max-inline-size: 72rem; margin-inline: auto; display: grid; gap: 16px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding-block: 14px; padding-inline: 16px; display: grid; gap: 4px; box-shadow: 0 1px 2px var(--shade); }
+  .tile .label { font-size: 13px; color: var(--muted); }
+  .tile .value { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 6px; }
+  .tile .unit { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .tile .note { font-size: 13px; color: var(--muted); }
+  .tile .over { color: var(--danger); font-weight: 600; }
+  .meter { block-size: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; margin-block-start: 4px; }
+  .meter span { display: block; block-size: 100%; border-radius: 3px; background: var(--accent); }
+  .meter.near span { background: var(--wait); }
+  .meter.over span { background: var(--danger); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr); gap: 16px; align-items: start; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding-block: 14px; padding-inline: 16px; display: grid; gap: 12px; box-shadow: 0 1px 2px var(--shade); min-inline-size: 0; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .card-head h2 { font-size: 15px; }
+  .card-head .hint { color: var(--muted); font-size: 13px; margin-inline-end: auto; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .key { inline-size: 16px; block-size: 0; border-block-start: 2px solid var(--accent); }
+  .key.plan { border-block-start: 2px dashed var(--plan); }
+
+  .chart { position: relative; block-size: 300px; }
+  .chart:focus-visible { outline-offset: 4px; border-radius: 6px; }
+  .chart svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .chart .tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .chart .spent { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .area { fill: var(--accent); opacity: 0.1; }
+  .chart .plan { fill: none; stroke: var(--plan); stroke-width: 2; stroke-dasharray: 5 5; }
+  .chart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .chart .cross { stroke: var(--muted); stroke-width: 1; }
+  .tip { position: absolute; inset-block-start: 4px; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px; font-size: 12px; box-shadow: 0 4px 14px var(--shade); white-space: nowrap; display: grid; gap: 2px; }
+  .tip b { font-size: 13px; }
+  .tip .row { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .tip .row strong { color: var(--text); font-weight: 600; margin-inline-start: auto; padding-inline-start: 12px; }
+
+  .cats { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .cat { inline-size: 100%; display: grid; gap: 4px; text-align: start; border-color: transparent; background: transparent; padding-block: 7px; padding-inline: 8px; border-radius: 8px; }
+  .cat:hover { background: var(--sunken); border-color: transparent; }
+  .cat[aria-pressed="true"] { background: var(--soft); }
+  .cat .top { display: flex; align-items: baseline; gap: 8px; }
+  .cat .name { font-weight: 600; flex: 1; overflow-wrap: anywhere; }
+  .cat .amounts { font-size: 13px; color: var(--muted); }
+  .cat .amounts b { color: var(--text); font-weight: 600; }
+  .cat .bottom { display: flex; align-items: center; gap: 10px; min-block-size: 16px; }
+  .cat .meter { display: block; margin-block-start: 0; flex: 1; }
+  .cat .flag { font-size: 12px; font-weight: 600; }
+  .cat .flag.over { color: var(--danger); }
+  .cat .flag.near { color: var(--wait); }
+  .cat .flag.sort { color: var(--wait); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar h2 { font-size: 15px; margin-inline-end: auto; }
+  .toolbar .count { color: var(--muted); font-weight: 400; font-size: 13px; }
+  #search { inline-size: 12rem; }
+  .table-wrap { overflow-x: auto; }
+  table { inline-size: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: start; font-size: 12px; font-weight: 600; color: var(--muted); padding-block: 6px; padding-inline: 8px; border-block-end: 1px solid var(--line); white-space: nowrap; }
+  td { padding-block: 6px; padding-inline: 8px; border-block-end: 1px solid var(--grid); vertical-align: middle; }
+  tr:last-child td { border-block-end: 0; }
+  th.amount, td.amount { text-align: end; white-space: nowrap; }
+  td.date { color: var(--muted); white-space: nowrap; }
+  td.payee { min-inline-size: 10rem; }
+  td.payee .note { display: block; color: var(--muted); font-size: 12px; }
+  td select { padding-block: 3px; font-size: 13px; max-inline-size: 11rem; }
+  td select.unsorted { border-color: var(--wait); color: var(--wait); }
+  .badge { font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding-inline: 6px; color: var(--muted); margin-inline-start: 6px; white-space: nowrap; }
+  .income { color: var(--accent); font-weight: 600; }
+  .in-label { color: var(--accent); font-size: 13px; font-weight: 600; }
+  td.act { inline-size: 1%; white-space: nowrap; }
+  td.act button { padding-block: 2px; font-size: 13px; }
+  /* Remove shows on the row being pointed at or worked in, and once armed. */
+  @media (hover: hover) {
+    td.act button:not(.danger) { opacity: 0; }
+    tr:hover td.act button, tr:focus-within td.act button { opacity: 1; }
+  }
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding-block: 18px; }
+  /* An agent's suggestion, under the entry it is for: the user decides. */
+  .suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-block-start: 5px; max-inline-size: 19rem; font-size: 12px; }
+  .suggest-text { color: var(--accent); font-weight: 600; }
+  .suggest button { padding-block: 1px; padding-inline: 8px; font-size: 12px; }
+  .suggest .why { flex-basis: 100%; color: var(--muted); }
+  #suggested { color: var(--accent); font-size: 13px; }
+
+  .drawer { position: fixed; inset-block: 0; inset-inline-end: 0; inline-size: min(24rem, 100%); box-sizing: border-box; overflow-y: auto; background: var(--surface); border-inline-start: 1px solid var(--line); box-shadow: 0 0 32px light-dark(#0000001f, #00000080); padding-block: 18px; padding-inline: 20px; display: grid; gap: 14px; align-content: start; z-index: 2; }
+  .drawer-head { display: flex; align-items: center; gap: 8px; }
+  .drawer-head h2 { flex: 1; font-size: 17px; }
+  .field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  .field input, .field select { color: var(--text); font-size: 15px; }
+  .field > input, .field > select, .field > textarea { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; }
+  .kinds { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; justify-self: start; }
+  .kinds button { border: 0; border-radius: 0; }
+  .kinds button[aria-pressed="true"] { background: var(--soft); font-weight: 600; }
+  .actions { display: flex; gap: 8px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-block: 8px; padding-inline: 20px; font-size: 12px; color: var(--muted); margin: 0; border-block-start: 1px solid var(--line); }
+  .foot kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding-inline: 4px; }
+  #status:empty { display: none; }
+
+  @media (max-width: 820px) {
+    .grid { grid-template-columns: 1fr; }
+    #search { inline-size: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 18V6a1.5 1.5 0 0 1 1.5-1.5H17"/><circle cx="16" cy="13.5" r="1.4" fill="currentColor"/></svg></span>
+    <div>
+      <h1 id="title">Budget</h1>
+      <p class="sub">Where the month's money went, against the plan</p>
+    </div>
+  </div>
+  <div class="months" role="group" aria-label="Month">
+    <button id="prev" type="button" aria-label="The month before">‹</button>
+    <span id="month" class="num" aria-live="polite"></span>
+    <button id="next" type="button" aria-label="The month after">›</button>
+  </div>
+  <button id="add" type="button" class="primary">Add entry</button>
+</header>
+<p id="choice" class="notice" hidden>
+  <span>This month changed elsewhere while you were changing it.</span>
+  <button id="theirs" type="button">Show the latest</button>
+</p>
+<p id="offer" class="notice" hidden>
+  <span id="offer-text"></span>
+  <button id="offer-yes" type="button">Add the rule</button>
+  <button id="offer-no" type="button" class="quiet">Not now</button>
+</p>
+<main>
+  <div class="page">
+    <section class="tiles" aria-label="The month in numbers">
+      <div class="tile">
+        <span class="label">Spent</span>
+        <span class="value num"><span id="spent"></span><span class="unit" data-unit></span></span>
+        <span class="note" id="spent-note"></span>
+        <div class="meter" id="spent-meter" aria-hidden="true"><span></span></div>
+      </div>
+      <div class="tile">
+        <span class="label">Left to spend</span>
+        <span class="value num"><span id="left"></span><span class="unit" data-unit></span></span>
+        <span class="note" id="left-note"></span>
+      </div>
+      <div class="tile">
+        <span class="label">Income</span>
+        <span class="value num"><span id="income"></span><span class="unit" data-unit></span></span>
+        <span class="note" id="income-note"></span>
+      </div>
+      <div class="tile">
+        <span class="label">Kept</span>
+        <span class="value num"><span id="kept"></span><span class="unit" data-unit></span></span>
+        <span class="note" id="kept-note"></span>
+      </div>
+    </section>
+    <div class="grid">
+      <section class="card" aria-labelledby="pace-heading">
+        <div class="card-head">
+          <h2 id="pace-heading">Pace</h2>
+          <span class="hint">Spending so far, against an even pace to the plan</span>
+          <span class="legend"><span><span class="key"></span>Spent</span><span><span class="key plan"></span>Even pace</span></span>
+        </div>
+        <div id="chart" class="chart" tabindex="0" aria-describedby="chart-help"></div>
+        <span id="chart-help" hidden>Use the left and right arrow keys to read each day.</span>
+      </section>
+      <section class="card" aria-labelledby="cats-heading">
+        <div class="card-head">
+          <h2 id="cats-heading">Categories</h2>
+          <span class="hint">Pick one to see its entries</span>
+        </div>
+        <ul id="cats" class="cats"></ul>
+      </section>
+    </div>
+    <section class="card" aria-labelledby="entries-heading">
+      <div class="toolbar">
+        <h2 id="entries-heading">Entries <span id="entry-count" class="count"></span></h2>
+        <button id="suggested" type="button" class="quiet" hidden></button>
+        <select id="filter" aria-label="Show"></select>
+        <input id="search" type="search" dir="auto" autocomplete="off" placeholder="Search payees" aria-label="Search payees and notes">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Date</th><th scope="col">Payee</th><th scope="col">Category</th><th scope="col" class="amount">Amount</th><th scope="col"><span hidden>Actions</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+<aside id="drawer" class="drawer" aria-labelledby="drawer-heading" hidden>
+  <div class="drawer-head">
+    <h2 id="drawer-heading">New entry</h2>
+    <button id="close" type="button" class="quiet" aria-label="Close without saving">✕</button>
+  </div>
+  <div class="kinds" role="group" aria-label="Kind">
+    <button id="as-spend" type="button" aria-pressed="true">Spending</button>
+    <button id="as-income" type="button" aria-pressed="false">Income</button>
+  </div>
+  <label class="field">Date<input id="e-date" type="date"></label>
+  <label class="field">Payee<input id="e-payee" dir="auto" autocomplete="off" placeholder="Corner bakery"></label>
+  <label class="field">Amount<input id="e-amount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+  <label class="field" id="e-category-field">Category<select id="e-category"></select></label>
+  <label class="field">Note (optional)<input id="e-note" dir="auto" autocomplete="off"></label>
+  <div class="actions">
+    <button id="save-entry" type="button" class="primary">Add entry</button>
+    <button id="cancel" type="button" class="quiet">Cancel</button>
+  </div>
+</aside>
+<p class="foot"><span id="status" role="status"></span><span><kbd>←</kbd> <kbd>→</kbd> months</span><span id="add-hint"><kbd>N</kbd> new entry</span><span><kbd>/</kbd> search</span><span>Drop a bank export (.csv) into data/inbox/ to import it</span></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone. The months a bank
+  // export or a script drops into data/inbox/ are read in here, and an
+  // agent's suggestions in data/suggestions/ are shown for the user to
+  // accept or dismiss: the agent never writes a month.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  // Where an agent's set proposes this app's changes, each is kept for the
+  // user to accept in artidir, not made, and the page says so
+  // (InitialState's `proposes`).
+  const told = (text) => say(waits ? "This change waits for you to accept it in artidir." : text);
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const svg = (tag, attrs) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const key in attrs) node.setAttribute(key, attrs[key]);
+    return node;
+  };
+  const fold = (text) => String(text).normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const pad = (n) => String(n).padStart(2, "0");
+  const cents = (n) => Math.round(n * 100) / 100;
+  const whole = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+  const exact = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (n) => (Number.isInteger(cents(n)) ? whole : exact).format(cents(n));
+  const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
+  // Dates are calendar days, so they are read and shown in UTC: the same
+  // file shows the same days in any time zone.
+  const monthName = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric", timeZone: "UTC" });
+  const shortMonth = new Intl.DateTimeFormat(undefined, { month: "long", timeZone: "UTC" });
+  const dayName = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+  const utc = (date) => { const [y, m, d] = date.split("-").map(Number); return Date.UTC(y, m - 1, d || 1); };
+  const daysIn = (month) => { const [y, m] = month.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+
+  const PLAN = "data/budget.json";
+  const MONTHS = "data/months";
+  const fileOf = (month) => MONTHS + "/" + month + ".json";
+  const SUGGESTIONS = "data/suggestions";
+  const suggestionsOf = (month) => SUGGESTIONS + "/" + month + ".json";
+  const TILE = "data/tile.json";
+  const EMPTY_PLAN = () => ({ version: 1, currency: "SAR", categories: [], rules: [] });
+  let plan = EMPTY_PLAN();
+  let months = new Map();   // "2026-09" → the month's file as it holds it
+  let suggested = new Map(); // "2026-09" → an agent's suggestions for the month, as the file holds them
+  let current = null;       // the month shown
+  let filter = "all";       // all, sort, income, or a category id
+  let query = "";
+  let writable = true;
+  let waits = false;        // its changes wait for the user
+  let ready = false;
+  let kind = "spend";
+  let hover = null;         // the day the chart reads out
+  let armed = null;         // the entry whose Remove was clicked once
+  let offered = null;       // the rule offered after filing an entry
+
+  const categories = () => (Array.isArray(plan.categories) ? plan.categories : []);
+  const known = (id) => categories().some((c) => c.id === id);
+  const isIncome = (entry) => entry.kind === "income";
+  const toSort = (entry) => !isIncome(entry) && !known(entry.category);
+  const entriesOf = (month) => (months.get(month) && Array.isArray(months.get(month).entries) ? months.get(month).entries : []);
+  const planned = () => categories().reduce((sum, c) => sum + (Number(c.limit) || 0), 0);
+  const nameOf = (id) => (categories().find((c) => c.id === id) || {}).name || "To sort";
+  const sortedMonths = () => [...months.keys()].sort();
+
+  // ---- Reading what the month holds.
+  function totals(month) {
+    const out = { spent: 0, income: 0, incomes: 0, byCategory: new Map(), sort: 0, sortCount: 0, byDay: new Map() };
+    for (const entry of entriesOf(month)) {
+      const amount = Number(entry.amount) || 0;
+      if (isIncome(entry)) { out.income += amount; out.incomes += 1; continue; }
+      out.spent += amount;
+      if (toSort(entry)) { out.sort += amount; out.sortCount += 1; }
+      else out.byCategory.set(entry.category, (out.byCategory.get(entry.category) || 0) + amount);
+      const day = Number(String(entry.date).slice(8, 10)) || 1;
+      out.byDay.set(day, (out.byDay.get(day) || 0) + amount);
+    }
+    return out;
+  }
+
+  function units() {
+    for (const node of document.querySelectorAll("[data-unit]")) node.textContent = plan.currency || "";
+  }
+
+  function renderMonth() {
+    const list = sortedMonths();
+    const at = list.indexOf(current);
+    $("month").textContent = current ? monthName.format(utc(current)) : "No months yet";
+    $("prev").disabled = at <= 0;
+    $("next").disabled = at < 0 || at >= list.length - 1;
+  }
+
+  function renderTiles(sum) {
+    const goal = planned();
+    const list = sortedMonths();
+    const before = list[list.indexOf(current) - 1];
+    $("spent").textContent = money(sum.spent);
+    let note = goal ? "of " + money(goal) + " planned" : "No plan yet";
+    if (before) {
+      const was = totals(before).spent;
+      if (was) {
+        const change = Math.round((100 * (sum.spent - was)) / was);
+        note += " · " + (change > 0 ? "▲ up " : change < 0 ? "▼ down " : "level with ") + (change ? Math.abs(change) + "% on " : "") + shortMonth.format(utc(before));
+      }
+    }
+    $("spent-note").textContent = note;
+    const ratio = goal ? sum.spent / goal : 0;
+    const meter = $("spent-meter");
+    meter.className = "meter" + (ratio > 1 ? " over" : ratio >= 0.9 ? " near" : "");
+    meter.firstElementChild.style.setProperty("inline-size", Math.min(100, Math.round(ratio * 100)) + "%");
+
+    const left = goal - sum.spent;
+    $("left").textContent = money(Math.abs(left));
+    $("left-note").replaceChildren(left < 0
+      ? make("span", "over", "▲ Over the plan")
+      : document.createTextNode(goal ? Math.round((100 * left) / goal) + "% of the plan" : "Set a plan in budget.json"));
+    $("income").textContent = money(sum.income);
+    $("income-note").textContent = sum.incomes === 1 ? "1 entry" : sum.incomes + " entries";
+    const kept = sum.income - sum.spent;
+    $("kept").textContent = (kept < 0 ? "−" : "") + money(Math.abs(kept));
+    $("kept-note").textContent = sum.income ? Math.round((100 * kept) / sum.income) + "% of income" : "No income this month";
+  }
+
+  function renderCategories(sum) {
+    const rows = categories().map((c) => ({ id: c.id, name: c.name, spent: sum.byCategory.get(c.id) || 0, limit: Number(c.limit) || 0 }));
+    if (sum.sortCount) rows.push({ id: "sort", name: "To sort", spent: sum.sort, limit: 0, count: sum.sortCount });
+    $("cats").replaceChildren(...rows.map((row) => {
+      const item = make("li");
+      const button = make("button", "cat");
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(filter === row.id));
+      const top = make("span", "top");
+      const name = make("span", "name", row.name);
+      name.dir = "auto";
+      const amounts = make("span", "amounts num");
+      amounts.append(make("b", "", money(row.spent)));
+      if (row.limit) amounts.append(" / " + money(row.limit));
+      top.append(name, amounts);
+      const bottom = make("span", "bottom");
+      const ratio = row.limit ? row.spent / row.limit : 0;
+      if (row.limit) {
+        const meter = make("span", "meter" + (ratio > 1 ? " over" : ratio >= 0.9 ? " near" : ""));
+        const fill = make("span");
+        fill.style.setProperty("inline-size", Math.min(100, Math.round(ratio * 100)) + "%");
+        meter.append(fill);
+        bottom.append(meter);
+      }
+      if (row.id === "sort") bottom.append(make("span", "flag sort", "◆ " + row.count + " to file"));
+      else if (ratio > 1) bottom.append(make("span", "flag over", "▲ Over by " + money(row.spent - row.limit)));
+      else if (ratio >= 0.9) bottom.append(make("span", "flag near", "● Near the limit"));
+      button.append(top, bottom);
+      button.setAttribute("aria-label", row.name + ": " + money(row.spent) + (row.limit ? " of " + money(row.limit) : ""));
+      button.addEventListener("click", () => { filter = filter === row.id ? "all" : row.id; render(); });
+      item.append(button);
+      return item;
+    }));
+    if (!rows.length) $("cats").append(make("li", "empty", "No categories yet. Add them to data/budget.json."));
+  }
+
+  // ---- The pace chart: spending so far, day by day, against an even
+  // pace to the plan. One line and one reference, one axis.
+  function renderChart(sum) {
+    const box = $("chart");
+    const width = Math.max(260, box.clientWidth || 600);
+    const height = box.clientHeight || 300;
+    const days = current ? daysIn(current) : 30;
+    const lastDay = Math.max(0, ...sum.byDay.keys());
+    const goal = planned();
+    const points = [{ day: 0, total: 0 }];
+    let running = 0;
+    for (let day = 1; day <= lastDay; day += 1) {
+      running += sum.byDay.get(day) || 0;
+      points.push({ day, total: cents(running) });
+    }
+    const top = Math.max(goal, running, 1);
+    const step = niceStep(top / 5);
+    const ceiling = Math.ceil((top * 1.04) / step) * step;
+    const m = { top: 10, end: 14, bottom: 24, start: 44 };
+    const x = (day) => m.start + ((width - m.start - m.end) * day) / days;
+    const y = (value) => height - m.bottom - ((height - m.top - m.bottom) * value) / ceiling;
+
+    const chart = svg("svg", { viewBox: "0 0 " + width + " " + height, role: "img" });
+    chart.setAttribute("aria-label", current
+      ? "Spent " + money(running) + " by day " + lastDay + " of " + days + ", against a plan of " + money(goal) + "."
+      : "No spending yet.");
+    for (let value = 0; value <= ceiling + 0.5; value += step) {
+      chart.append(svg("line", { class: "gridline", x1: m.start, x2: width - m.end, y1: y(value), y2: y(value) }));
+      const label = svg("text", { class: "tick", x: m.start - 8, y: y(value) + 4, "text-anchor": "end" });
+      label.textContent = compact.format(value);
+      chart.append(label);
+    }
+    for (const day of [1, 8, 15, 22, days]) {
+      const label = svg("text", { class: "tick", x: x(day), y: height - 6, "text-anchor": "middle" });
+      label.textContent = String(day);
+      chart.append(label);
+    }
+    if (goal) chart.append(svg("line", { class: "plan", x1: x(0), y1: y(0), x2: x(days), y2: y(goal) }));
+    if (points.length > 1) {
+      const line = points.map((p, i) => (i ? "L" : "M") + x(p.day).toFixed(1) + " " + y(p.total).toFixed(1)).join(" ");
+      chart.append(svg("path", { class: "area", d: line + " L" + x(lastDay).toFixed(1) + " " + y(0) + " L" + x(0) + " " + y(0) + " Z" }));
+      chart.append(svg("path", { class: "spent", d: line }));
+    }
+    const day = hover !== null ? Math.min(Math.max(hover, 1), Math.max(lastDay, 1)) : null;
+    if (day !== null && points[day]) {
+      chart.append(svg("line", { class: "cross", x1: x(day), x2: x(day), y1: m.top, y2: height - m.bottom }));
+      chart.append(svg("circle", { class: "dot", cx: x(day), cy: y(points[day].total), r: 5 }));
+    } else if (points.length > 1) {
+      chart.append(svg("circle", { class: "dot", cx: x(lastDay), cy: y(running), r: 4.5 }));
+    }
+    const nodes = [chart];
+    if (day !== null && points[day] && current) {
+      const tip = make("div", "tip");
+      tip.append(make("b", "", dayName.format(utc(current + "-" + pad(day)))));
+      const spentRow = make("span", "row");
+      spentRow.append(make("span", "key"), "Spent", make("strong", "num", money(points[day].total)));
+      tip.append(spentRow);
+      if (goal) {
+        const paceRow = make("span", "row");
+        paceRow.append(make("span", "key plan"), "Even pace", make("strong", "num", money((goal * day) / days)));
+        tip.append(paceRow);
+      }
+      const onDay = sum.byDay.get(day) || 0;
+      const dayRow = make("span", "row");
+      dayRow.append("That day", make("strong", "num", money(onDay)));
+      tip.append(dayRow);
+      // Beside the point, on whichever side has room.
+      const left = x(day) > width / 2;
+      tip.style.setProperty(left ? "right" : "left", (left ? width - x(day) : x(day)) + 12 + "px");
+      nodes.push(tip);
+    }
+    box.replaceChildren(...nodes);
+    box.dataset.days = String(lastDay);
+    box.dataset.width = String(width);
+  }
+
+  function niceStep(raw) {
+    const power = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))));
+    const scaled = raw / power;
+    return (scaled <= 1 ? 1 : scaled <= 2 ? 2 : scaled <= 2.5 ? 2.5 : scaled <= 5 ? 5 : 10) * power;
+  }
+
+  function dayAt(event) {
+    const box = $("chart");
+    const rect = box.getBoundingClientRect();
+    const width = Number(box.dataset.width) || rect.width;
+    const days = current ? daysIn(current) : 30;
+    const offset = ((event.clientX - rect.left) * width) / rect.width;
+    return Math.round(((offset - 44) * days) / (width - 44 - 14));
+  }
+  $("chart").addEventListener("pointermove", (event) => {
+    const day = dayAt(event);
+    const last = Number($("chart").dataset.days) || 0;
+    const next = day < 1 || day > last ? null : day;
+    if (next !== hover) { hover = next; renderChart(totals(current)); }
+  });
+  $("chart").addEventListener("pointerleave", () => { if (hover !== null) { hover = null; renderChart(totals(current)); } });
+  $("chart").addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    event.stopPropagation();
+    const last = Number($("chart").dataset.days) || 0;
+    if (!last) return;
+    hover = Math.min(last, Math.max(1, (hover || (event.key === "ArrowLeft" ? last + 1 : 0)) + (event.key === "ArrowLeft" ? -1 : 1)));
+    renderChart(totals(current));
+  });
+  $("chart").addEventListener("blur", () => { if (hover !== null) { hover = null; renderChart(totals(current)); } });
+  new ResizeObserver(() => { if (ready) renderChart(totals(current)); }).observe($("chart"));
+
+  // ---- The entries.
+  function renderFilter(sum) {
+    const options = [["all", "All entries"]];
+    if (sum.sortCount) options.push(["sort", "To sort (" + sum.sortCount + ")"]);
+    options.push(["income", "Income"]);
+    for (const c of categories()) options.push([c.id, c.name]);
+    if (!options.some(([id]) => id === filter)) filter = "all";
+    $("filter").replaceChildren(...options.map(([id, label]) => {
+      const option = make("option", "", label);
+      option.value = id;
+      option.selected = id === filter;
+      return option;
+    }));
+  }
+
+  function shownEntries() {
+    return entriesOf(current)
+      .filter((entry) => {
+        if (filter === "income") return isIncome(entry);
+        if (filter === "sort") return toSort(entry);
+        if (filter !== "all") return !isIncome(entry) && entry.category === filter;
+        return true;
+      })
+      .filter((entry) => !query || fold(entry.payee + "\n" + (entry.note || "")).includes(query))
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  }
+
+  function categoryChoice(entry) {
+    const select = make("select", toSort(entry) ? "unsorted" : "");
+    select.setAttribute("aria-label", "Category of " + entry.payee);
+    select.disabled = !writable;
+    const none = make("option", "", "To sort");
+    none.value = "";
+    select.append(none);
+    for (const c of categories()) {
+      const option = make("option", "", c.name);
+      option.value = c.id;
+      select.append(option);
+    }
+    select.value = known(entry.category) ? entry.category : "";
+    select.addEventListener("change", () => {
+      const was = toSort(entry);
+      const category = select.value;
+      change(current, (month) => {
+        const found = month.entries.find((e) => e.id === entry.id);
+        if (!found) return;
+        if (category) found.category = category; else delete found.category;
+      }).then((saved) => {
+        if (saved && was && category && !ruleFor(entry.payee)) offerRule(entry.payee, category);
+      });
+    });
+    return select;
+  }
+
+  // ---- An agent's suggestions. One is open while its entry is To sort,
+  // the user has not dismissed it, and the plan names its category.
+  const suggestionList = (month) => {
+    const file = suggested.get(month);
+    return file && Array.isArray(file.suggestions) ? file.suggestions : [];
+  };
+  function suggestionFor(entry) {
+    const found = suggestionList(current).find((s) => s && s.for === entry.id);
+    return found && found.status !== "dismissed" && toSort(entry) && known(found.category) ? found : null;
+  }
+  const suggestedBy = () => { const file = suggested.get(current); return (file && typeof file.by === "string" && file.by) || "An agent"; };
+
+  function suggestion(entry, found) {
+    const box = make("div", "suggest");
+    const text = make("span", "suggest-text", "✦ " + nameOf(found.category) + "?");
+    text.title = "Suggested by " + suggestedBy();
+    box.append(text);
+    if (writable) {
+      const yes = make("button", "", "Accept");
+      yes.type = "button";
+      yes.setAttribute("aria-label", "File " + entry.payee + " under " + nameOf(found.category));
+      yes.addEventListener("click", () => accept(entry, found));
+      const no = make("button", "quiet", "Dismiss");
+      no.type = "button";
+      no.setAttribute("aria-label", "Dismiss the suggestion for " + entry.payee);
+      no.addEventListener("click", () => dismiss(entry));
+      box.append(yes, no);
+    }
+    if (typeof found.why === "string" && found.why) {
+      const why = make("span", "why", found.why);
+      why.dir = "auto";
+      box.append(why);
+    }
+    return box;
+  }
+
+  // Accepting files the entry as choosing its category would: the user's
+  // own edit, saved here. The agent's words for a rule are offered next.
+  async function accept(entry, found) {
+    const saved = await change(current, (month) => {
+      const target = month.entries.find((e) => e.id === entry.id);
+      if (target) target.category = found.category;
+    });
+    if (!saved) return;
+    told("Filed “" + entry.payee + "” under " + nameOf(found.category) + ".");
+    if (!ruleFor(entry.payee)) offerRule(entry.payee, found.category, found.match);
+  }
+
+  // Dismissing marks the suggestion in its file, so the agent never makes
+  // it again; the entry stays To sort.
+  async function dismiss(entry) {
+    const month = current;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const next = structuredClone(suggested.get(month));
+      const found = next && Array.isArray(next.suggestions) && next.suggestions.find((s) => s && s.for === entry.id);
+      if (!found) { render(); return; }
+      found.status = "dismissed";
+      try {
+        await artidir.save(suggestionsOf(month), next);
+        suggested.set(month, next);
+        render();
+        told("Dismissed. " + suggestedBy() + " will not suggest it again.");
+        return;
+      } catch (error) {
+        if (error.reason !== "conflict") { fail("Not saved (" + error.reason + ")."); return; }
+        await loadSuggestion(month);
+      }
+    }
+  }
+
+  function renderSuggested() {
+    const open = entriesOf(current).filter((entry) => suggestionFor(entry)).length;
+    $("suggested").hidden = !open;
+    $("suggested").textContent = "✦ " + open + " suggested by " + suggestedBy();
+  }
+  $("suggested").addEventListener("click", () => { filter = "sort"; render(); });
+
+  function renderRows() {
+    const shown = shownEntries();
+    $("entry-count").textContent = String(shown.length);
+    $("rows").replaceChildren(...shown.map((entry) => {
+      const row = make("tr");
+      row.append(make("td", "date num", dayName.format(utc(entry.date))));
+      const payee = make("td", "payee");
+      const name = make("span", "", entry.payee || "—");
+      name.dir = "auto";
+      payee.append(name);
+      if (entry.source === "import") payee.append(make("span", "badge", "Imported"));
+      if (entry.note) {
+        const note = make("span", "note", entry.note);
+        note.dir = "auto";
+        payee.append(note);
+      }
+      const category = make("td");
+      category.append(isIncome(entry) ? make("span", "in-label", "Income") : categoryChoice(entry));
+      const found = suggestionFor(entry);
+      if (found) category.append(suggestion(entry, found));
+      const amount = make("td", "amount num" + (isIncome(entry) ? " income" : ""), (isIncome(entry) ? "+" : "") + money(Number(entry.amount) || 0));
+      const actions = make("td", "act");
+      if (writable) {
+        const remove = make("button", "quiet" + (armed === entry.id ? " danger" : ""), armed === entry.id ? "Remove?" : "Remove");
+        remove.type = "button";
+        remove.setAttribute("aria-label", (armed === entry.id ? "Press again to remove " : "Remove ") + entry.payee);
+        remove.addEventListener("click", () => {
+          if (armed !== entry.id) {
+            armed = entry.id;
+            renderRows();
+            setTimeout(() => { if (armed === entry.id) { armed = null; renderRows(); } }, 4000);
+            return;
+          }
+          armed = null;
+          change(current, (month) => { month.entries = month.entries.filter((e) => e.id !== entry.id); })
+            .then((saved) => { if (saved) told("Removed “" + entry.payee + "”. artidir's history keeps the month as it was."); });
+        });
+        actions.append(remove);
+      }
+      row.append(payee, category, amount, actions);
+      return row;
+    }));
+    if (!shown.length) {
+      const row = make("tr");
+      const cell = make("td", "empty", current ? (query || filter !== "all" ? "No entry matches." : "No entries this month.") : "No months yet. Add an entry, or drop a bank export into data/inbox/.");
+      cell.colSpan = 5;
+      row.append(cell);
+      $("rows").append(row);
+    }
+  }
+
+  function render() {
+    const sum = totals(current);
+    units();
+    renderMonth();
+    renderTiles(sum);
+    renderCategories(sum);
+    renderChart(sum);
+    renderFilter(sum);
+    renderSuggested();
+    renderRows();
+    $("add").hidden = !writable;
+    $("add-hint").hidden = !writable;
+    saveTile();
+  }
+
+  // ---- The app's icon, a jar of three coins (`drawing` in arti.json): what
+  // is left of the plan in the latest month, whichever month is shown. Each
+  // coin is a third of the plan, and the last one goes out first.
+  function coins() {
+    const goal = planned();
+    const left = goal ? 1 - totals(sortedMonths().pop()).spent / goal : 1;
+    return [0, 1, 2].map((coin) => cents(Math.min(1, Math.max(0, left * 3 - coin))));
+  }
+  // Saved when it changed, one save after another. Never where a change
+  // waits for the user, who would be asked about the icon too; and an icon
+  // behind its month is no error of the user's.
+  let tile = "";            // the values the file holds
+  let tiles = Promise.resolve();
+  function saveTile() {
+    tiles = tiles.then(async () => {
+      const values = coins();
+      const next = JSON.stringify(values);
+      if (!writable || waits || next === tile) return;
+      try {
+        let held = null;
+        try { held = (await artidir.read(TILE)).content; } catch (error) {
+          if (error.reason !== "not_found") throw error;
+        }
+        if (!held || JSON.stringify(held.values) !== next) await artidir.save(TILE, { version: 1, values });
+        tile = next;
+      } catch (error) {
+        console.warn("The icon was not saved (" + error.reason + ").");
+      }
+    });
+  }
+
+  // ---- Saving. A month may change elsewhere meanwhile — an import, a
+  // script, another window — so a change is made again on what is there.
+  async function change(month, act) {
+    if (!writable) return false;
+    const file = fileOf(month);
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const next = structuredClone(months.get(month) || { version: 1, month, entries: [] });
+      next.entries = Array.isArray(next.entries) ? next.entries : [];
+      act(next);
+      artidir.setDirty(true);
+      try {
+        await artidir.save(file, next);
+        months.set(month, next);
+        artidir.setDirty(false);
+        render();
+        return true;
+      } catch (error) {
+        if (error.reason !== "conflict") { fail("Not saved (" + error.reason + ")."); artidir.setDirty(false); render(); return false; }
+        try {
+          const { content } = await artidir.read(file);
+          months.set(month, content);
+        } catch (failure) {
+          if (failure.reason !== "not_found") { fail("Not saved (" + failure.reason + ")."); return false; }
+          months.delete(month);
+        }
+      }
+    }
+    artidir.setDirty(false);
+    $("choice").hidden = false;
+    return false;
+  }
+
+  // ---- Rules: a payee's words file its imported lines.
+  const ruleFor = (payee) => (Array.isArray(plan.rules) ? plan.rules : [])
+    .find((rule) => rule && typeof rule.match === "string" && rule.match && known(rule.category) && fold(payee).includes(fold(rule.match)));
+
+  // The rule matches the payee's words before a dash, so "Rent — October"
+  // files next month's rent too — or the words an agent suggested, when
+  // the payee holds them.
+  function offerRule(payee, category, suggestedWords) {
+    const fits = typeof suggestedWords === "string" && suggestedWords.trim() && fold(payee).includes(fold(suggestedWords.trim()));
+    const words = fits ? suggestedWords.trim() : payee.split(/\s[—–-]\s/)[0].trim() || payee;
+    offered = { payee: words, category };
+    $("offer-text").textContent = "File every entry from “" + words + "” under " + nameOf(category) + " from now on?";
+    $("offer-text").dir = "auto";
+    $("offer").hidden = false;
+  }
+  $("offer-no").addEventListener("click", () => { offered = null; $("offer").hidden = true; });
+  $("offer-yes").addEventListener("click", async () => {
+    if (!offered) return;
+    const rule = { match: offered.payee, category: offered.category };
+    $("offer").hidden = true;
+    offered = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const next = structuredClone(plan);
+      next.rules = Array.isArray(next.rules) ? next.rules : [];
+      next.rules.push(rule);
+      try {
+        await artidir.save(PLAN, next);
+        plan = next;
+        told("Rule added to budget.json: the next import files it for you.");
+        return;
+      } catch (error) {
+        if (error.reason !== "conflict") { fail("The rule was not saved (" + error.reason + ")."); return; }
+        await loadPlan();
+      }
+    }
+  });
+
+  // ---- New entries.
+  function openDrawer() {
+    if (!writable) return;
+    setKind("spend");
+    const now = today();
+    const last = entriesOf(current).map((e) => e.date).sort().pop();
+    $("e-date").value = current && now.startsWith(current) ? now : last || now;
+    for (const field of ["e-payee", "e-amount", "e-note"]) $(field).value = "";
+    $("e-category").replaceChildren(...[["", "To sort"], ...categories().map((c) => [c.id, c.name])].map(([id, label]) => {
+      const option = make("option", "", label);
+      option.value = id;
+      return option;
+    }));
+    $("e-category").value = known(filter) ? filter : "";
+    $("drawer").hidden = false;
+    $("e-payee").focus();
+  }
+  function closeDrawer() {
+    $("drawer").hidden = true;
+    $("add").focus();
+  }
+  function setKind(next) {
+    kind = next;
+    $("as-spend").setAttribute("aria-pressed", String(kind === "spend"));
+    $("as-income").setAttribute("aria-pressed", String(kind === "income"));
+    $("e-category-field").hidden = kind === "income";
+  }
+  function amountOf(text) {
+    let s = String(text).trim().replace(/[\s ]/g, "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660));
+    const negative = /^\(.*\)$/.test(s) || /^[-−]/.test(s) || /[-−]$/.test(s);
+    s = s.replace(/[^0-9.,]/g, "");
+    if (/,\d{1,2}$/.test(s) && !/\.\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+    else s = s.replace(/,/g, "");
+    const value = Number(s);
+    if (!s || !Number.isFinite(value)) return null;
+    return negative ? -value : value;
+  }
+  async function saveEntry() {
+    const date = $("e-date").value;
+    const payee = $("e-payee").value.trim();
+    const amount = amountOf($("e-amount").value);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { $("e-date").focus(); return; }
+    if (!payee) { $("e-payee").focus(); return; }
+    if (amount === null || amount <= 0) { $("e-amount").focus(); say("Enter an amount above zero."); return; }
+    const entry = { id: newId(), date, payee, amount: cents(amount) };
+    if (kind === "income") entry.kind = "income";
+    else if ($("e-category").value) entry.category = $("e-category").value;
+    const note = $("e-note").value.trim();
+    if (note) entry.note = note;
+    entry.source = "manual";
+    const month = date.slice(0, 7);
+    if (!months.has(month)) await loadMonth(month);
+    if (await change(month, (next) => { next.entries.push(entry); next.entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)); })) {
+      current = month;
+      render();
+      closeDrawer();
+      told("Added “" + payee + "”.");
+    }
+  }
+  $("as-spend").addEventListener("click", () => setKind("spend"));
+  $("as-income").addEventListener("click", () => setKind("income"));
+  $("save-entry").addEventListener("click", saveEntry);
+  for (const field of ["e-payee", "e-amount", "e-note"]) {
+    $(field).addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); saveEntry(); }
+    });
+  }
+  $("close").addEventListener("click", closeDrawer);
+  $("cancel").addEventListener("click", closeDrawer);
+
+  // ---- Bank exports dropped into data/inbox/: each line becomes an
+  // entry in its month, filed by the rules; a line already there is
+  // skipped, so the same export can be dropped twice. A file goes once
+  // its months are saved.
+  function rowsOf(text) {
+    text = text.replace(/^﻿/, "");
+    const first = text.split(/\r?\n/, 1)[0];
+    const delimiter = [",", ";", "\t"].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+    const rows = [];
+    let row = [];
+    let field = "";
+    let quoted = false;
+    for (let i = 0; i < text.length; i += 1) {
+      const c = text[i];
+      if (quoted) {
+        if (c === "\"" && text[i + 1] === "\"") { field += "\""; i += 1; }
+        else if (c === "\"") quoted = false;
+        else field += c;
+      } else if (c === "\"") quoted = true;
+      else if (c === delimiter) { row.push(field.trim()); field = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i += 1;
+        row.push(field.trim());
+        if (row.some((cell) => cell)) rows.push(row);
+        row = [];
+        field = "";
+      } else field += c;
+    }
+    row.push(field.trim());
+    if (row.some((cell) => cell)) rows.push(row);
+    return rows;
+  }
+  const COLUMNS = {
+    date: ["date", "transaction date", "posted", "التاريخ"],
+    payee: ["payee", "description", "merchant", "details", "narrative", "الوصف", "البيان"],
+    amount: ["amount", "المبلغ"],
+    debit: ["debit", "withdrawal", "مدين"],
+    credit: ["credit", "deposit", "دائن"],
+  };
+  function dateOf(text) {
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(text);
+    if (m) return m[1] + "-" + pad(m[2]) + "-" + pad(m[3]);
+    m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/.exec(text);
+    return m ? m[3] + "-" + pad(m[2]) + "-" + pad(m[1]) : null;
+  }
+  function parseExport(text) {
+    const rows = rowsOf(text);
+    if (!rows.length) return null;
+    const head = rows[0].map(fold);
+    const column = (names) => head.findIndex((h) => names.some((n) => h === n || h.includes(n)));
+    const at = Object.fromEntries(Object.entries(COLUMNS).map(([key, names]) => [key, column(names)]));
+    if (at.date < 0 || at.payee < 0 || (at.amount < 0 && at.debit < 0 && at.credit < 0)) return null;
+    const lines = [];
+    let skipped = 0;
+    for (const row of rows.slice(1)) {
+      const date = dateOf(row[at.date] || "");
+      let amount = at.amount >= 0 ? amountOf(row[at.amount] || "") : null;
+      if (amount === null && (at.debit >= 0 || at.credit >= 0)) {
+        const out = at.debit >= 0 ? amountOf(row[at.debit] || "") : null;
+        const into = at.credit >= 0 ? amountOf(row[at.credit] || "") : null;
+        amount = out ? -Math.abs(out) : into ? Math.abs(into) : null;
+      }
+      const payee = (row[at.payee] || "").trim();
+      if (!date || amount === null || amount === 0) { skipped += 1; continue; }
+      lines.push({ date, payee: payee || "—", amount });
+    }
+    return { lines, skipped };
+  }
+  const same = (a, b) => a.date === b.date && fold(a.payee) === fold(b.payee) &&
+    cents(a.amount) === cents(b.amount) && (a.kind || "spend") === (b.kind || "spend");
+
+  let importing = false;
+  async function takeInbox() {
+    if (!ready || !writable || importing) return;
+    importing = true;
+    try {
+      let found;
+      try { found = await artidir.list("data/inbox/*"); } catch (error) { return; }
+      const files = found.entries.filter((e) => e.kind === "file" && /\.(csv|txt)$/i.test(e.file)).map((e) => e.file).sort();
+      for (const file of files) {
+        let parsed = null;
+        try {
+          const { content } = await artidir.read(file);
+          parsed = parseExport(typeof content === "string" ? content : "");
+        } catch (error) {
+          continue;
+        }
+        if (!parsed) { fail("Could not import " + file.slice(11) + ": it needs a date, a description, and an amount column."); continue; }
+        const byMonth = new Map();
+        for (const line of parsed.lines) {
+          const entry = { id: newId(), date: line.date, payee: line.payee, amount: cents(Math.abs(line.amount)), source: "import" };
+          if (line.amount > 0) entry.kind = "income";
+          else { const rule = ruleFor(line.payee); if (rule) entry.category = rule.category; }
+          const month = line.date.slice(0, 7);
+          if (!byMonth.has(month)) byMonth.set(month, []);
+          byMonth.get(month).push(entry);
+        }
+        let added = 0;
+        let repeated = 0;
+        let saved = true;
+        for (const [month, entries] of [...byMonth].sort()) {
+          if (!months.has(month)) await loadMonth(month);
+          // A month that would gain nothing is left as it is.
+          if (entries.every((entry) => entriesOf(month).some((e) => same(e, entry)))) { repeated += entries.length; continue; }
+          let fresh = 0;
+          const done = await change(month, (next) => {
+            fresh = 0;
+            for (const entry of entries) {
+              if (next.entries.some((e) => same(e, entry))) continue;
+              next.entries.push(entry);
+              fresh += 1;
+            }
+            next.entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+          });
+          if (done) { added += fresh; repeated += entries.length - fresh; }
+          saved = saved && done;
+        }
+        if (!saved) continue;
+        await artidir.remove(file).catch(() => {});
+        const latest = [...byMonth.keys()].sort().pop();
+        if (latest) current = latest;
+        render();
+        told("Imported " + added + (added === 1 ? " line" : " lines") + " from " + file.slice(11) +
+          (repeated ? "; " + repeated + " already here" : "") + (parsed.skipped ? "; " + parsed.skipped + " without a date or amount" : "") + ".");
+      }
+    } finally {
+      importing = false;
+    }
+  }
+
+  // ---- Loading.
+  async function loadPlan() {
+    try {
+      const { content } = await artidir.read(PLAN);
+      plan = content && typeof content === "object" ? content : EMPTY_PLAN();
+    } catch (error) {
+      if (error.reason !== "not_found") fail("Could not read budget.json (" + error.reason + ").");
+      plan = EMPTY_PLAN();
+    }
+  }
+  async function loadMonth(month) {
+    try {
+      const { content } = await artidir.read(fileOf(month));
+      if (content && typeof content === "object") months.set(month, content); else months.delete(month);
+    } catch (error) {
+      months.delete(month);
+    }
+  }
+  async function loadMonths() {
+    const found = new Map();
+    let cursor;
+    do {
+      let page;
+      try {
+        page = await artidir.readMany({ glob: MONTHS + "/*.json" }, cursor);
+      } catch (error) {
+        if (error.reason !== "not_found") fail("Could not read the months (" + error.reason + ").");
+        break;
+      }
+      for (const file of page.files) {
+        const month = file.file.slice(MONTHS.length + 1, -5);
+        if (/^\d{4}-\d{2}$/.test(month) && file.content && typeof file.content === "object") found.set(month, file.content);
+      }
+      cursor = page.truncated ? page.cursor : null;
+    } while (cursor);
+    months = found;
+    if (!months.has(current)) current = sortedMonths().pop() || null;
+  }
+  async function loadSuggestion(month) {
+    try {
+      const { content } = await artidir.read(suggestionsOf(month));
+      if (content && typeof content === "object") suggested.set(month, content); else suggested.delete(month);
+    } catch (error) {
+      suggested.delete(month);
+    }
+  }
+  async function loadSuggestions() {
+    const found = new Map();
+    let cursor;
+    do {
+      let page;
+      try {
+        page = await artidir.readMany({ glob: SUGGESTIONS + "/*.json" }, cursor);
+      } catch (error) {
+        break;
+      }
+      for (const file of page.files) {
+        const month = file.file.slice(SUGGESTIONS.length + 1, -5);
+        if (/^\d{4}-\d{2}$/.test(month) && file.content && typeof file.content === "object") found.set(month, file.content);
+      }
+      cursor = page.truncated ? page.cursor : null;
+    } while (cursor);
+    suggested = found;
+  }
+  async function load() {
+    await Promise.all([loadPlan(), loadMonths(), loadSuggestions()]);
+    ready = true;
+    $("choice").hidden = true;
+    render();
+    if (!writable) say("Read-only here: the budget can be read, not changed.");
+  }
+
+  function go(by) {
+    const list = sortedMonths();
+    const next = list[list.indexOf(current) + by];
+    if (!next) return;
+    current = next;
+    hover = null;
+    armed = null;
+    render();
+  }
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("add").addEventListener("click", openDrawer);
+  $("filter").addEventListener("change", () => { filter = $("filter").value; render(); });
+  $("search").addEventListener("input", () => { query = fold($("search").value.trim()); renderRows(); });
+  $("theirs").addEventListener("click", () => load());
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Escape" && !$("drawer").hidden) { event.preventDefault(); closeDrawer(); return; }
+    const target = event.target;
+    if (target.closest && target.closest("input, textarea, select, .chart")) return;
+    if (event.key === "/") { event.preventDefault(); $("search").focus(); }
+    else if (event.key === "ArrowLeft") go(-1);
+    else if (event.key === "ArrowRight") go(1);
+    else if ((event.key === "n" || event.key === "N") && writable && ready) { event.preventDefault(); openDrawer(); }
+  });
+
+  artidir.onChange((changed) => {
+    if (changed === PLAN) loadPlan().then(render);
+    else if (changed.startsWith(MONTHS + "/") && changed.endsWith(".json")) {
+      const month = changed.slice(MONTHS.length + 1, -5);
+      loadMonth(month).then(() => { if (!months.has(current)) current = sortedMonths().pop() || null; render(); });
+    } else if (changed === MONTHS) loadMonths().then(render);
+    else if (changed.startsWith(SUGGESTIONS + "/") && changed.endsWith(".json")) loadSuggestion(changed.slice(SUGGESTIONS.length + 1, -5)).then(render);
+    else if (changed === SUGGESTIONS) loadSuggestions().then(render);
+    else if (changed === "data") load().then(takeInbox);
+    else if (changed.startsWith("data/inbox")) takeInbox();
+  });
+  artidir.onStale((changed) => {
+    if (changed.startsWith(MONTHS) || changed === PLAN) $("choice").hidden = false;
+    // Suggestions are never typed into here, so they are read again at once.
+    else if (changed.startsWith(SUGGESTIONS)) loadSuggestions().then(render);
+  });
+  artidir.connect().then((initial) => {
+    writable = initial.writable !== false;
+    waits = initial.proposes === true;
+  }, () => {}).then(load).then(takeInbox);
+</script>
+</body>
+</html>

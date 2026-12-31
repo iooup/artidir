@@ -1,0 +1,69 @@
+{
+  "id": "A-143",
+  "title": "A run record that is not valid shows as one artidir cannot read, and the newest valid one decides",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/format.md#32-run-records"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "agents/importer/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Importer\", \"agent\": {\"fills\": [\"main:apps/journal/data\"], \"expect\": \"P1D\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/journal/data/today.md",
+        "text": "written now\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/importer/runs/20261005T060000Z-import.json",
+        "text": "{\"version\": 1, \"start\": \"2026-10-05T09:00:00+03:00\", \"end\": \"2026-10-05T09:00:40+03:00\", \"outcome\": \"ok\", \"job\": \"import\", \"steps\": [{\"step\": \"Read the export\", \"ok\": true}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "agents/importer/runs/20261006T060000Z-import.json",
+        "text": "{\"version\": 1, \"start\": \"2026-10-06T09:00:00+03:00\", \"end\": \"2026-10-06T08:00:00+03:00\", \"outcome\": \"failed\"}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.agents",
+      "params": {},
+      "expect": {
+        "result": {
+          "agents": [
+            {
+              "ref": "main:agents/importer",
+              "state": "on_time",
+              "runs": [
+                {
+                  "ref": "main:agents/importer/runs/20261006T060000Z-import.json",
+                  "valid": false
+                },
+                {
+                  "ref": "main:agents/importer/runs/20261005T060000Z-import.json",
+                  "valid": true,
+                  "outcome": "ok"
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "08:00:00"
+        ]
+      }
+    }
+  ]
+}

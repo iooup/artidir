@@ -1,0 +1,35 @@
+{
+  "id": "A-034",
+  "title": "A folder with app.html is an app without a manifest",
+  "level": "A",
+  "spec": [
+    "spec/format.md#1-artifacts"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/journal"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "absent"
+          },
+          "contract": {
+            "entry": "main:apps/journal/app.html",
+            "data": {
+              "ref": "main:apps/journal/data",
+              "writable": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "A-035",
+  "title": "A guest deletes a data file with its base revision",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#55-delete",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "guest",
+    "app": "apps/notes"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/notes/data/notes/first.md"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_delete",
+        "arguments": {
+          "app": "main:apps/notes",
+          "file": "data/notes/first.md",
+          "baseRevision": "$rev"
+        }
+      },
+      "expect": {
+        "fileAbsent": "apps/notes/data/notes/first.md"
+      }
+    }
+  ]
+}

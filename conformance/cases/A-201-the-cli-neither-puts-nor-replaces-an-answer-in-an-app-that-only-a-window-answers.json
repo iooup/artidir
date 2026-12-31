@@ -1,0 +1,141 @@
+{
+  "id": "A-201",
+  "title": "The CLI neither puts nor replaces an answer in an app that only a window answers, and calls none of the waiting methods",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/cli.md#1-verbs",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\", \"answers\": \"window\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "cli",
+    "put": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "never": [
+          "run-42"
+        ]
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/desk",
+        "item": "run-42",
+        "digest": "sha256:9f2c",
+        "allow": true
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "waiting.prune",
+      "params": {
+        "app": "main:apps/desk"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window",
+            "op": "create"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"message\", \"text\": \"Run the tests again\"}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window",
+            "op": "create"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": false}\n"
+      },
+      "expect": {
+        "revisionOf": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window",
+            "op": "write"
+          }
+        },
+        "fileUnchanged": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    }
+  ]
+}

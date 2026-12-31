@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const R = (name, outcome) => parent.postMessage({ jsonrpc: "2.0", method: "b/result", params: { name, outcome: String(outcome) } }, "*");
+const done = () => parent.postMessage({ jsonrpc: "2.0", method: "b/done", params: {} }, "*");
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+let next = 1;
+const waiting = new Map();
+const changed = [];
+const stale = [];
+let initial = null;
+addEventListener("message", (e) => {
+  if (e.source !== parent || !e.data) return;
+  const m = e.data;
+  if (m.method === "notifications/artidir/changed") changed.push(m.params);
+  if (m.method === "notifications/artidir/stale") stale.push(m.params);
+  if (m.method === "ui/notifications/tool-result") initial = m.params.structuredContent;
+  if (!waiting.has(m.id)) return;
+  waiting.get(m.id)(m);
+  waiting.delete(m.id);
+});
+const post = (method, params) => parent.postMessage({ jsonrpc: "2.0", method, params }, "*");
+const request = (method, params) => new Promise((resolve) => {
+  const id = "b" + next++;
+  waiting.set(id, resolve);
+  parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+});
+const call = (name, args) => request("tools/call", { name, arguments: args });
+const until = async (test) => {
+  for (let i = 0; i < 300 && !test(); i++) await settle(50);
+  return test();
+};
+const app = "{{app}}";
+(async () => {
+  await request("ui/initialize", {
+    protocolVersion: "2026-01-26", appInfo: { name: "b", version: "1" }, appCapabilities: {},
+  });
+  post("ui/notifications/initialized", {});
+  await until(() => initial);
+  // Unsaved input, as a user typing would leave.
+  post("notifications/artidir/dirty", { dirty: true });
+  await settle(300);
+  R("ready", "yes");
+
+  const told = await until(() => stale.some((s) => s.file === "data/notes.md" && s.revision));
+  const last = stale.filter((s) => s.file === "data/notes.md").pop() || {};
+  R("stale", told ? last.file : "nothing");
+  const read = (await call("arti_read", { app, file: "data/notes.md" })).result.structuredContent;
+  R("stale-revision", last.revision === read.revision ? "the file's" : "other");
+  R("changed-while-dirty", changed.length);
+
+  // The input is gone (discarded, say): it now holds nothing to lose.
+  post("notifications/artidir/dirty", { dirty: false });
+  const heard = await until(() => changed.some((c) => c.file === "data/notes.md"));
+  R("changed-once-clean", heard ? changed.map((c) => c.file).join(",") : "nothing");
+  await settle(500);
+  R("changed-count", changed.length);
+  done();
+})();
+</script>
+</body></html>

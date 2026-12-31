@@ -1,0 +1,119 @@
+{
+  "id": "A-352",
+  "title": "Another folder read at an app's Ref ends no list given to the folder that was there: back at its Ref, that folder gives it again",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/room/app.html",
+        "text": "<p>room</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/room/arti.json",
+        "text": "{\"arti\": 2, \"catalog\": {\"waiting\": {}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.catalog",
+      "params": {
+        "ref": "main:apps/room",
+        "name": "waiting",
+        "granted": true
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      },
+      "as": "shell"
+    },
+    {
+      "act": {
+        "rename": {
+          "from": "apps/room",
+          "to": "apps/away"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/room/app.html",
+          "text": "<p>another</p>\n"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "apps/room/arti.json",
+          "text": "{\"arti\": 2}\n"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "kind": "app"
+          }
+        }
+      }
+    },
+    {
+      "act": {
+        "remove": {
+          "rel": "apps/room"
+        }
+      }
+    },
+    {
+      "act": {
+        "rename": {
+          "from": "apps/away",
+          "to": "apps/room"
+        }
+      }
+    },
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/room"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "catalog": [
+              {
+                "name": "waiting",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

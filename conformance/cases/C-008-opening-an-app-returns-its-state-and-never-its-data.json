@@ -1,0 +1,54 @@
+{
+  "id": "C-008",
+  "title": "Opening an app returns its InitialState and never its data",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/bridge.md#2-handshake"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/journal/data/entries.json",
+        "text": "[\"a private line\"]"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/journal"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "app_main_journal",
+      "arguments": {},
+      "expect": {
+        "result": {
+          "app": "main:apps/journal",
+          "writable": false,
+          "files": [
+            {
+              "file": "data/entries.json",
+              "state": "valid"
+            }
+          ]
+        },
+        "text": "main:apps/journal: opened the app",
+        "never": [
+          "a private line"
+        ]
+      }
+    },
+    {
+      "read": "ui://artidir/main/apps/journal/app.html",
+      "expect": {
+        "never": [
+          "a private line"
+        ]
+      }
+    }
+  ]
+}

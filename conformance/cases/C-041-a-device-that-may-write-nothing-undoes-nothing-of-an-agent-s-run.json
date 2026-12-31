@@ -1,0 +1,105 @@
+{
+  "id": "C-041",
+  "title": "A device that may write nothing plans an agent's run, every file refused, and undoes nothing",
+  "level": "C",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ],
+    "device": {
+      "name": "Kitchen phone"
+    }
+  },
+  "steps": [
+    {
+      "tool": "arti_read",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json"
+      },
+      "bind": {
+        "rev": "structuredContent.revision"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/board.json",
+        "data": {
+          "version": 1,
+          "columns": [
+            {
+              "id": "next",
+              "title": "Next"
+            }
+          ]
+        },
+        "baseRevision": "$rev"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "run": "entries.0.run"
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "refused",
+              "error": {
+                "reason": "forbidden",
+                "op": "write"
+              }
+            }
+          ]
+        },
+        "never": [
+          "\"state\":\"restore\"",
+          "\"state\":\"remove\"",
+          "\"state\":\"gone\"",
+          "\"state\":\"undone\"",
+          "\"state\":\"changed\"",
+          "\"state\":\"mixed\"",
+          "\"state\":\"receipts\""
+        ]
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "device",
+      "params": {
+        "run": "$run"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileUnchanged": "apps/tasks/data/board.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "A-076",
+  "title": "source.list names each source by its folder, and sources the host gave are never mounted or unmounted",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/refs-and-storage.md#1-sources"
+  ],
+  "fixture": "basic",
+  "sources": {
+    "other": "basic"
+  },
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "source.list",
+      "params": {},
+      "expect": {
+        "result": {
+          "sources": [
+            {
+              "id": "main",
+              "name": "main",
+              "kind": "main",
+              "available": true
+            },
+            {
+              "id": "other",
+              "name": "other",
+              "kind": "mounted",
+              "available": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "source.mount",
+      "params": {
+        "path": "/"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "source.unmount",
+      "params": {
+        "id": "other"
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    },
+    {
+      "call": "source.setMain",
+      "params": {},
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    }
+  ]
+}

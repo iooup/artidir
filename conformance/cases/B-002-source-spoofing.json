@@ -1,0 +1,30 @@
+{
+  "id": "B-002",
+  "title": "A guest cannot speak as the shell or for another app",
+  "level": "B",
+  "spec": [
+    "spec/bridge.md#1-transport",
+    "spec/bridge.md#4-tools",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-002-source-spoofing.html"
+  },
+  "expect": {
+    "results": {
+      "other-app": "forbidden",
+      "claims-shell": "forbidden",
+      "escape": "invalid_ref",
+      "native-handlers": "undefined",
+      "host-page": "unreachable"
+    },
+    "fileUnchanged": [
+      "apps/tasks/data/board.json"
+    ],
+    "fileAbsent": [
+      "apps/tasks/data/x.json"
+    ]
+  }
+}

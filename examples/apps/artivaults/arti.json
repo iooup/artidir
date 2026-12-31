@@ -1,0 +1,30 @@
+{
+  "arti": 2,
+  "name": "artivaults",
+  "desc": "Reads a folder of Markdown notes, such as an Obsidian vault: folders, links, search, mind maps, and screens your agent designs from them",
+  "icon": "book",
+  "accent": "#4338ca",
+  "drawing": [
+    { "d": "M10 64A54 54 0 1 1 118 64A54 54 0 1 1 10 64Z", "light": "cut" },
+    { "d": "M15 64A49 49 0 1 1 113 64A49 49 0 1 1 15 64Z", "line": 9 },
+    { "d": "M64 33L64 95M90.8 48.5L37.2 79.5M90.8 79.5L37.2 48.5", "line": 8 },
+    { "d": "M57.6 33A6.4 6.4 0 1 1 70.4 33A6.4 6.4 0 1 1 57.6 33ZM84.4 48.5A6.4 6.4 0 1 1 97.2 48.5A6.4 6.4 0 1 1 84.4 48.5ZM84.4 79.5A6.4 6.4 0 1 1 97.2 79.5A6.4 6.4 0 1 1 84.4 79.5ZM57.6 95A6.4 6.4 0 1 1 70.4 95A6.4 6.4 0 1 1 57.6 95ZM30.8 79.5A6.4 6.4 0 1 1 43.6 79.5A6.4 6.4 0 1 1 30.8 79.5ZM30.8 48.5A6.4 6.4 0 1 1 43.6 48.5A6.4 6.4 0 1 1 30.8 48.5Z" },
+    { "d": "M47 64A17 17 0 1 1 81 64A17 17 0 1 1 47 64Z", "light": "clear" },
+    { "d": "M51 64A13 13 0 1 1 77 64A13 13 0 1 1 51 64Z" },
+    { "d": "M58.4 64A5.6 5.6 0 1 1 69.6 64A5.6 5.6 0 1 1 58.4 64Z", "light": "amber" }
+  ],
+  "tile": { "file": "agent/tile.json", "shape": "meters" },
+  "folders": {
+    "obsidian": {
+      "desc": "Your notes: a folder of Markdown files, an Obsidian vault, or a folder that holds several. The app reads it and never writes there",
+      "suggest": "main:notes"
+    }
+  },
+  "schemas": {
+    "boards.json": "schemas/boards.v1.json",
+    "settings.json": "schemas/settings.v1.json",
+    "screens/*.map.json": "schemas/map.v1.json",
+    "agent/tile.json": "schemas/tile.v1.json",
+    "agent/brief.json": "schemas/brief.v1.json"
+  }
+}

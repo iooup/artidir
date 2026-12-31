@@ -1,0 +1,94 @@
+{
+  "id": "C-074",
+  "title": "Over MCP an inspection names an app's key requests and their hosts, and never the user's name for the key bound to one",
+  "level": "C",
+  "spec": [
+    "spec/mcp.md#4-mcp-apps-resources",
+    "spec/format.md#39-keys"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<!doctype html><p>w</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "apps": [
+      "main:apps/w"
+    ]
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "tool": "arti_inspect",
+      "arguments": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "host": "a.example",
+                "desc": "To summarize",
+                "consent": "granted"
+              }
+            ]
+          }
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    }
+  ]
+}

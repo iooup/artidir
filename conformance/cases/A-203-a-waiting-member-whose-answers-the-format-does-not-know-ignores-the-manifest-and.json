@@ -1,0 +1,71 @@
+{
+  "id": "A-203",
+  "title": "A waiting member whose answers the format does not know ignores the manifest, and the app is read-only",
+  "level": "A",
+  "spec": [
+    "spec/format.md#7-validation",
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\"}, \"waiting\": {\"file\": \"waiting.json\", \"answers\": \"windows\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "ignored",
+            "issues": [
+              {
+                "code": "field_invalid",
+                "at": "/waiting/answers"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-1.json",
+        "content": "{\"version\": 1, \"id\": \"a-1\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "read_only"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-1.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "A-284",
+  "title": "A create-only folder never takes a file a manifest at or above it names as its entry, in any spelling, and takes any other in the app's data/",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#1-model",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/x/arti.json",
+        "text": "{\"arti\": 2, \"entry\": \"data/pages/index.html\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/x/data/pages/.keep",
+        "text": ""
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/v/arti.json",
+        "text": "{\"arti\": 2, \"entry\": \"data/pages/café.html\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/v/data/pages/.keep",
+        "text": ""
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "allowCreate": [
+      "main:apps/x/data/pages",
+      "main:apps/v/data/pages"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/x/data/pages/index.html",
+        "content": "<p>x</p>\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/x/data/pages/Index.HTML",
+        "content": "<p>x</p>\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/v/data/pages/café.html",
+        "content": "<p>v</p>\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/x/data/pages/note.md",
+        "content": "a note\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/x/data/pages/note.md"
+        }
+      }
+    }
+  ]
+}

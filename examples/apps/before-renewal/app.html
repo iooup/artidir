@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before It Renews</title>
+<style id="look">
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f8f4ee, #191613);
+    --surface: light-dark(#ffffff, #24201b);
+    --text: light-dark(#2a221a, #f1eae1);
+    --muted: light-dark(#75685a, #ad9f8f);
+    --line: light-dark(#e6dccf, #3c352d);
+    --accent: light-dark(#7d5a3c, #d9ab83);
+    --fill: light-dark(#7d5a3c, #a87a53);
+    --on-fill: #ffffff;
+    --soft: light-dark(#f0e6d9, #342c23);
+    --near: light-dark(#a85c00, #f7ba58);
+    --near-fill: light-dark(#e2951a, #f0ae45);
+    --near-soft: light-dark(#fdf0d9, #3b2d17);
+    --late: light-dark(#a8322b, #f39b92);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0 auto; max-inline-size: 58rem; padding: 26px 28px 48px; background: var(--bg); color: var(--text); }
+  h1, h2, h3 { font-weight: 650; line-height: 1.35; margin: 0; }
+  button, input {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 9px; padding-block: 4px; padding-inline: 13px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.quiet { background: none; border-color: transparent; color: var(--accent); padding-inline: 5px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  .muted { color: var(--muted); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block-end: 18px; }
+  header h1 { font-size: 22px; }
+  .sample { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--soft); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 32px; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px; }
+  .hero .lead { font-size: 13.5px; color: var(--muted); }
+  .hero .date { font-size: 46px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+  .hero .left { display: inline-block; vertical-align: middle; font-size: 14px; font-weight: 650; padding: 2px 12px; border-radius: 999px; background: var(--near-soft); color: var(--near); margin-inline-start: 8px; letter-spacing: 0; }
+  .hero .left.far { background: var(--soft); color: var(--text); }
+  .hero h2 { font-size: 19px; margin-block-start: 4px; overflow-wrap: anywhere; }
+  .hero p { margin: 2px 0 0; }
+  .hero .sum { text-align: start; border-inline-start: 1px solid var(--line); padding-inline-start: 28px; max-inline-size: 15rem; }
+  .hero .sum b { display: block; font-size: 24px; font-weight: 700; line-height: 1.35; }
+  .hero .sum span { font-size: 13px; color: var(--muted); display: block; }
+
+  .year { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-block: 22px 0; }
+  .month { border-block-start: 2px solid var(--line); padding: 8px 2px 0; min-block-size: 66px; text-align: center; }
+  .month .label { display: block; margin-block-end: 6px; font-size: 12px; color: var(--muted); }
+  .month.now .label { color: var(--text); font-weight: 650; }
+  .month .marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .mark { inline-size: 26px; block-size: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--fill); background: var(--fill); color: var(--on-fill); font-size: 12px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+  .mark.near { background: var(--near-fill); border-color: var(--near-fill); color: #241600; }
+  .mark.done { background: none; border-color: var(--line); color: var(--muted); }
+
+  .group > h2 { font-size: 16px; margin-block: 26px 10px; display: flex; align-items: baseline; gap: 8px; }
+  .group > h2 small { font-weight: 400; font-size: 13px; color: var(--muted); }
+  .group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .item { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; scroll-margin-block: 20px; }
+  .item.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .item .by { background: var(--soft); text-align: center; padding: 16px 6px; line-height: 1.3; }
+  .item .by b { display: block; font-size: 27px; font-weight: 700; }
+  .item .by span { display: block; font-size: 13px; }
+  .item .by .left { margin-block-start: 6px; font-size: 12px; color: var(--muted); }
+  .item.near .by { background: var(--near-soft); } .item.near .by .left { color: var(--near); font-weight: 650; }
+  .item.late .by .left { color: var(--late); font-weight: 650; }
+  .item .body { padding: 14px 18px; min-inline-size: 0; }
+  .item h3 { font-size: 16.5px; overflow-wrap: anywhere; }
+  .item h3 small { font-weight: 400; font-size: 13px; color: var(--muted); margin-inline-start: 6px; }
+  .item .if { margin: 2px 0 0; overflow-wrap: anywhere; }
+  .item blockquote { margin: 10px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .item .source { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-size: 13px; color: var(--muted); margin-block-start: 4px; margin-inline-start: -5px; }
+  .item .source > span { padding-inline-start: 5px; }
+  .item .source button, .source form button { font-size: 13px; padding-block: 2px; }
+  .item .source form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-inline-start: 5px; margin-block: 4px; }
+  .item .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+  .item .acts button { font-size: 14px; }
+  .item.done { background: transparent; }
+  .item.done .by { background: transparent; border-inline-end: 1px solid var(--line); }
+  .item.done .by b { font-size: 20px; font-weight: 600; }
+
+  details { margin-block-start: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  summary { cursor: pointer; font-weight: 650; }
+  summary small { font-weight: 400; color: var(--muted); }
+  details p { margin: 10px 0 0; font-size: 13.5px; }
+  #files { list-style: none; margin: 10px 0 0; padding: 0; }
+  #files li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; padding-block: 6px; border-block-start: 1px solid var(--line); font-size: 13.5px; }
+  #files .unread { color: var(--near); font-weight: 600; }
+  #files .path { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+  .empty { padding: 44px 20px; text-align: center; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 16px; margin: 0; }
+  #status { min-block-size: 1.6em; font-size: 13px; margin-block: 14px 0; }
+
+  @media (max-width: 620px) {
+    body { padding: 16px 14px 36px; }
+    .hero { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+    .hero .date { font-size: 36px; }
+    .hero .sum { border-inline-start: 0; padding-inline-start: 0; border-block-start: 1px solid var(--line); padding-block-start: 14px; max-inline-size: none; }
+    .year { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 12px; }
+    .item { grid-template-columns: 4.4rem minmax(0, 1fr); } .item .body { padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Before It Renews</h1>
+  <span id="sample" class="sample" hidden>Sample data</span>
+</header>
+<main>
+  <section id="hero" class="hero" hidden></section>
+  <div id="year" class="year" hidden></div>
+  <p id="empty" class="empty" hidden></p>
+  <div id="groups"></div>
+  <p id="status" class="muted" role="status"></p>
+  <details id="papers">
+    <summary>Documents <small id="papers-count"></small></summary>
+    <p id="ask" class="muted" hidden></p>
+    <ul id="files"></ul>
+  </details>
+</main>
+<script>
+  // Runs on window.artidir, the client the host injects. An agent reads the
+  // user's documents and writes data/items/ and data/status.json; the page
+  // writes the user's own data/decisions.json, and both keep data/tile.json.
+  // A decision belongs to the term it was made in: when an item's `ends`
+  // moves, the item asks again.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const make = (tag, className, ...inside) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...inside.filter((part) => part !== undefined && part !== null));
+    return node;
+  };
+  const words = (tag, className, text) => { const node = make(tag, className, text); node.dir = "auto"; return node; };
+  const button = (text, act, className) => {
+    const node = make("button", className, text);
+    node.type = "button";
+    node.addEventListener("click", act);
+    return node;
+  };
+
+  // Calendar days are counted and written in UTC, so a zone never moves one.
+  const LOCALE = "en-US";
+  const DAY = 86400000;
+  const parse = (day) => Date.parse(day + "T00:00:00Z");
+  const dayOf = (time) => new Date(time).toISOString().slice(0, 10);
+  const wording = (options) => { const format = new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", ...options }); return (day) => format.format(parse(day)); };
+  const dayMonth = wording({ day: "numeric", month: "long" }), full = wording({ day: "numeric", month: "long", year: "numeric" });
+  const dayOnly = wording({ day: "numeric" }), monthOnly = wording({ month: "long" }), yearOnly = wording({ year: "numeric" });
+  const long = (day) => day.slice(0, 4) === today().slice(0, 4) ? dayMonth(day) : full(day);
+  const today = () => {
+    if (status && status.sampleDay) return status.sampleDay;
+    const now = new Date();
+    return dayOf(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  };
+  const until = (day) => Math.round((parse(day) - parse(today())) / DAY);
+  const left = (day) => { const count = until(day); return count === 0 ? "today" : count === 1 ? "tomorrow" : count > 0 ? count + " days left" : "passed"; };
+  const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const MONEY = { USD: "$", EUR: "€", GBP: "£" };
+  const money = (amount, currency) => (MONEY[currency] || (currency ? currency + " " : "")) + number.format(amount);
+
+  const NEAR = 14, SOON = 90;
+  const KIND = { subscription: "Subscription", trial: "Free trial", contract: "Contract", insurance: "Insurance", warranty: "Warranty", document: "Document" };
+  const choicesOf = (item) => item.renews ? [["kept", "Keep it"], ["ended", "I ended it"]]
+    : item.kind === "warranty" ? [["claimed", "I claimed it"], ["not_needed", "I don’t need it"]]
+    : [["renewed", "I renewed it"], ["not_needed", "I don’t need it"]];
+  const DECIDED = { kept: "You keep it", ended: "You ended it", claimed: "You claimed it", renewed: "You renewed it", not_needed: "You don’t need it" };
+
+  let status = null, items = [], decisions = { version: 1, items: {} }, tile = null;
+  const correcting = new Set();
+
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+
+  // ---- Files ---------------------------------------------------------------
+
+  async function optional(file, empty) {
+    try { return (await artidir.read(file)).content; }
+    catch (error) {
+      if (error.reason !== "not_found") fail("Could not read " + file + " (" + error.reason + ").");
+      return empty;
+    }
+  }
+
+  async function readItems() {
+    const found = [];
+    let cursor;
+    do {
+      const part = await artidir.readMany({ glob: "data/items/*.json" }, cursor);
+      found.push(...part.files);
+      cursor = part.cursor;
+    } while (cursor);
+    const bad = found.filter((file) => file.error || file.state !== "valid");
+    if (bad.length) fail("Could not read " + bad.length + " of the item files: " + bad.map((file) => file.file).join(", "));
+    items = found.filter((file) => !bad.includes(file)).map((file) => file.content);
+  }
+
+  async function load() {
+    say("");
+    status = await optional("data/status.json", null);
+    [decisions, tile] = await Promise.all([optional("data/decisions.json", { version: 1, items: {} }), optional("data/tile.json", null), readItems()]);
+    draw();
+    drawFiles();
+  }
+
+  // One change of the user's to one item. Where another writer came first, the
+  // change is applied again to the file as it is now, so neither is lost.
+  let pending = 0, saving = Promise.resolve();
+  function decide(item, change) {
+    pending++;
+    artidir.setDirty(true);
+    saving = saving.then(async () => {
+      let saved = false;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const next = structuredClone(decisions);
+        const before = next.items[item.id];
+        const entry = { ...(before && before.ends === item.ends ? before : {}), ends: item.ends, at: today(), ...change };
+        for (const key of Object.keys(entry)) if (entry[key] === undefined) delete entry[key];
+        next.items[item.id] = entry;
+        try {
+          const answer = await artidir.save("data/decisions.json", next);
+          if (answer.proposal) { say("This change waits for you to accept it in artidir."); break; }
+          decisions = next;
+          saved = true;
+          break;
+        } catch (error) {
+          if (attempt < 3 && (error.reason === "conflict" || error.reason === "exists")) {
+            decisions = await optional("data/decisions.json", { version: 1, items: {} });
+            continue;
+          }
+          fail("Not saved (" + error.reason + ").");
+          break;
+        }
+      }
+      if (saved) { say(""); await keepTile(); }
+      if (!--pending) artidir.setDirty(false);
+      draw();
+    });
+    return saving;
+  }
+
+  // The tile names the nearest day by its date, since the file is not written
+  // again as days pass. The sand of the icon is amber while a day is near.
+  async function keepTile() {
+    const waiting = upcoming(), near = waiting.filter((item) => until(actBy(item)) <= NEAR);
+    const next = {
+      version: 1,
+      line: waiting.length ? (waiting[0].name + ": " + long(actBy(waiting[0]))).slice(0, 200) : "Nothing waits for you",
+      count: near.length,
+      values: [near.length ? { value: 1, new: true } : waiting.length ? 0.5 : 0],
+    };
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try { if (!(await artidir.save("data/tile.json", next)).proposal) tile = next; return; }
+      catch (error) {
+        if (attempt < 3 && (error.reason === "conflict" || error.reason === "exists")) { tile = await optional("data/tile.json", null); continue; }
+        fail("The icon was not updated (" + error.reason + ").");
+        return;
+      }
+    }
+  }
+
+  // ---- What waits ----------------------------------------------------------
+
+  const decision = (item) => { const made = decisions.items[item.id]; return made && made.ends === item.ends ? made : {}; };
+  const actBy = (item) => decision(item).actBy || dayOf(parse(item.ends) - item.noticeDays * DAY);
+  const byDay = (a, b) => (actBy(a) < actBy(b) ? -1 : actBy(a) > actBy(b) ? 1 : a.name.localeCompare(b.name, "en"));
+  const undecided = () => items.filter((item) => !decision(item).choice).sort(byDay);
+  const upcoming = () => undecided().filter((item) => until(actBy(item)) >= 0);
+
+  // ---- Drawing -------------------------------------------------------------
+
+  function draw() {
+    $("sample").hidden = !(status && status.sampleDay);
+    $("empty").hidden = items.length > 0;
+    $("empty").textContent = "Nothing here yet. Have your agent read your contracts, receipts, and warranties, and the last day to act on each one shows here.";
+    drawHero();
+    drawYear();
+    const waiting = upcoming(), gone = undecided().filter((item) => until(actBy(item)) < 0);
+    const within = (from, to) => waiting.filter((item) => until(actBy(item)) > from && until(actBy(item)) <= to);
+    $("groups").replaceChildren(...[
+      ["Within two weeks", "", within(-1, NEAR)],
+      ["Within three months", "", within(NEAR, SOON)],
+      ["Later", "", within(SOON, Infinity)],
+      ["Passed", "without a word from you", gone],
+      ["Decided", "", items.filter((item) => decision(item).choice).sort(byDay)],
+    ].filter(([, , list]) => list.length).map(([title, note, list]) =>
+      make("section", "group", make("h2", "", title, make("small", "", note)), make("ul", "", ...list.map(drawItem)))));
+  }
+
+  function drawHero() {
+    const [first] = upcoming();
+    $("hero").hidden = !items.length;
+    if (!items.length) return;
+    const sums = {};
+    for (const item of upcoming()) {
+      if (item.renews && item.amount && until(actBy(item)) <= SOON) sums[item.currency || ""] = (sums[item.currency || ""] || 0) + item.amount;
+    }
+    const totals = Object.entries(sums);
+    const near = first && until(actBy(first)) <= NEAR;
+    $("hero").replaceChildren(
+      first ? make("div", "",
+        make("div", "lead", "The next day to act"),
+        make("div", "date", long(actBy(first)), " ", make("span", "left" + (near ? "" : " far"), left(actBy(first)))),
+        words("h2", "", first.name),
+        make("p", "", "If you do nothing: ", words("span", "", first.ifNot)))
+        : make("div", "", make("div", "date", "Nothing waits for you"), make("p", "muted", "You have decided on every date to come.")),
+      ...(totals.length ? [make("div", "sum", make("span", "", "Renewals to decide within three months"),
+        ...totals.map(([currency, sum]) => make("b", "", money(sum, currency))))] : []));
+  }
+
+  // The twelve months from this one, with a mark on each day to act.
+  function drawYear() {
+    $("year").hidden = !items.length;
+    const [year, month] = today().split("-").map(Number);
+    const months = Array.from({ length: 12 }, (_, step) => dayOf(Date.UTC(year, month - 1 + step, 1)));
+    $("year").replaceChildren(...months.map((first, place) => {
+      const marks = items.filter((item) => actBy(item).slice(0, 7) === first.slice(0, 7)).sort(byDay).map((item) => {
+        const day = actBy(item), done = decision(item).choice || until(day) < 0;
+        const mark = button(dayOnly(day), () => reveal(item.id), "mark" + (done ? " done" : until(day) <= NEAR ? " near" : ""));
+        mark.title = item.name + ", " + long(day);
+        mark.setAttribute("aria-label", mark.title);
+        return mark;
+      });
+      return make("div", "month" + (place ? "" : " now"), make("span", "label", monthOnly(first)), make("div", "marks", ...marks));
+    }));
+  }
+
+  function reveal(id) {
+    const node = document.querySelector('[data-item="' + CSS.escape(id) + '"]');
+    if (!node) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+    node.classList.add("flash");
+    setTimeout(() => node.classList.remove("flash"), 1600);
+  }
+
+  function drawItem(item) {
+    const made = decision(item), day = actBy(item), count = until(day);
+    const card = make("li", "item" + (made.choice ? " done" : count < 0 ? " late" : count <= NEAR ? " near" : ""));
+    card.dataset.item = item.id;
+    card.append(make("div", "by", make("b", "", dayOnly(day)), make("span", "", monthOnly(day)),
+      ...(day.slice(0, 4) !== today().slice(0, 4) ? [make("span", "muted", yearOnly(day))] : []),
+      ...(made.choice ? [] : [make("span", "left", left(day))])));
+
+    const price = item.amount ? ", " + money(item.amount, item.currency) + ({ month: " a month", year: " a year" }[item.per] || "") : "";
+    const body = make("div", "body", make("h3", "", words("span", "", item.name), make("small", "", KIND[item.kind] + price)));
+    card.append(body);
+    if (made.choice) {
+      body.append(make("p", "if muted", DECIDED[made.choice] + " · " + long(made.at)),
+        make("div", "source", button("Undo", () => decide(item, { choice: undefined }), "quiet"), ...opener(item)));
+      return card;
+    }
+    const over = until(item.ends) < 0;
+    body.append(make("p", "if", count < 0 ? (over ? "Ended on " : "The day to act has passed, and it ends on ") + long(item.ends) + ": " : "If you do nothing: ", words("span", "", item.ifNot)),
+      make("blockquote", "", words("span", "", "“" + item.quote + "”"), item.page ? " (p. " + item.page + ")" : ""));
+
+    const source = make("div", "source", ...opener(item));
+    if (correcting.has(item.id)) source.append(correction(item, day));
+    else {
+      source.append(make("span", "", made.actBy ? "You corrected the date" : made.confirmed ? "✓ You confirmed the date" : "The date as your agent read it"),
+        ...(made.confirmed || made.actBy ? [] : [button("It’s right", () => decide(item, { confirmed: true }), "quiet")]),
+        button("Correct it", () => { correcting.add(item.id); draw(); const field = document.querySelector('[data-item="' + CSS.escape(item.id) + '"] input'); if (field) field.focus(); }, "quiet"));
+    }
+    body.append(source, make("div", "acts", ...choicesOf(item).map(([choice, text]) => button(text, () => decide(item, { choice })))));
+    return card;
+  }
+
+  function correction(item, day) {
+    const field = make("input");
+    field.type = "date";
+    field.required = true;
+    field.value = day;
+    field.setAttribute("aria-label", "The last day to act");
+    const keep = make("button", "", "Save");
+    const form = make("form", "", make("span", "", "The last day to act:"), field, keep,
+      button("Cancel", () => { correcting.delete(item.id); draw(); }, "quiet"));
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!field.value) return;
+      correcting.delete(item.id);
+      decide(item, { actBy: field.value, confirmed: true });
+    });
+    return form;
+  }
+
+  // ---- The documents --------------------------------------------------------
+
+  // A `file` under data/ is the app's own; any other is below the folder the
+  // user chose for the request "documents".
+  const chosen = artidir.folder("documents");
+  // Known once the first file has been read, so it is asked each time.
+  const canOpen = () => artidir.supports("artidir/folder-open");
+  let granted = false;
+  const own = (file) => file.startsWith("data/");
+  const opener = (item) => canOpen() && (own(item.file) || granted) ? [button("Open the document", () => show(item.file), "quiet")] : [];
+  const show = (file) => (own(file) ? artidir.open(file) : chosen.open(file))
+    .catch((error) => fail("The document did not open (" + (error.reason || error) + ")."));
+
+  // The chosen folder and what is in it, at most 60 folders.
+  async function below() {
+    const found = [], folders = [undefined];
+    for (let place = 0; place < folders.length && place < 60; place++) {
+      let cursor;
+      do {
+        const part = await chosen.list(folders[place], cursor);
+        for (const entry of part.entries) {
+          if (entry.kind === "folder") folders.push(entry.file);
+          else if (/\.(pdf|md|txt|png|jpe?g|heic|docx?|html?)$/i.test(entry.file)) found.push(entry.file);
+        }
+        cursor = part.cursor;
+      } while (cursor);
+    }
+    return found;
+  }
+
+  async function drawFiles() {
+    const can = artidir.supports("artidir/folders");
+    let files = [];
+    try { files = (await artidir.list("data/documents/**")).entries.filter((entry) => entry.kind === "file").map((entry) => entry.file); }
+    catch (error) { if (error.reason !== "not_found") fail("Could not list the documents (" + error.reason + ")."); }
+    try {
+      const was = granted;
+      granted = can && await chosen.granted();
+      if (granted) files.push(...await below());
+      if (granted !== was) draw();
+    } catch (error) { fail("Could not read the folder you chose (" + (error.reason || error) + ")."); }
+    const read = new Set(status ? status.files : []);
+    const unread = files.filter((file) => !read.has(file));
+    $("ask").hidden = granted || !can;
+    $("ask").textContent = "To open your own documents from here, and to see what your agent has not read yet, choose the folder that holds them in artidir’s side panel: Folders, then Choose. The app reads the folder and never writes in it.";
+    $("papers").hidden = !files.length && $("ask").hidden;
+    $("papers-count").textContent = !files.length ? "" : unread.length ? "(" + unread.length + " your agent has not read yet)" : "(your agent has read them all)";
+    $("files").replaceChildren(...[...unread, ...files.filter((file) => read.has(file))].map((file) => {
+      const name = file.replace(/^data\/documents\//, "");
+      const about = items.filter((item) => item.file === file).map((item) => item.name).join(", ");
+      const label = canOpen() ? button(name, () => show(file), "quiet path") : make("span", "path", name);
+      return make("li", "", label, read.has(file) ? words("span", "muted", about || "No date in it") : make("span", "unread", "Not read yet"));
+    }));
+  }
+
+  // ---- Changes from outside --------------------------------------------------
+
+  // The agent writes status.json last: a round is drawn once, on that file.
+  artidir.onChange(async (file) => {
+    if (file === "data/status.json" || file === "data") load().catch(unreadable);
+    else if (file === "data/decisions.json") { decisions = await optional(file, { version: 1, items: {} }); draw(); }
+    else if (file === "data/tile.json") tile = await optional(file, null);
+    else if (file.startsWith("data/documents")) drawFiles();
+  });
+  chosen.onChange(() => drawFiles());
+  artidir.onTeardown(() => saving);
+  const unreadable = (error) => fail("Could not read the data (" + (error.reason || error) + ").");
+  load().catch(unreadable);
+</script>
+</body>
+</html>

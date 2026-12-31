@@ -1,0 +1,9 @@
+{
+  "arti": 2,
+  "name": "Inert",
+  "type": "app",
+  "data": ["log.json"],
+  "live": ["log.json"],
+  "protocol": 1,
+  "include": ["../../notes"]
+}

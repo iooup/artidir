@@ -1,0 +1,135 @@
+{
+  "id": "A-148",
+  "title": "A manifest's folder requests are read in name order, and each is required until the user binds it",
+  "level": "A",
+  "spec": [
+    "spec/format.md#33-folders",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"folders\": {\"notes\": {}, \"labs\": {\"desc\": \"The labs to show on one page\", \"suggest\": \"main:apps\", \"later\": true}, \"gone\": {\"suggest\": \"main:nowhere\"}}}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "kind": "app",
+          "manifest": {
+            "state": "valid",
+            "issues": [],
+            "normalized": {
+              "folders": [
+                {
+                  "name": "gone",
+                  "suggest": "main:nowhere"
+                },
+                {
+                  "name": "labs",
+                  "desc": "The labs to show on one page",
+                  "suggest": "main:apps"
+                },
+                {
+                  "name": "notes"
+                }
+              ]
+            }
+          },
+          "contract": {
+            "folders": [
+              {
+                "name": "gone",
+                "consent": "required"
+              },
+              {
+                "name": "labs",
+                "desc": "The labs to show on one page",
+                "suggest": "main:apps",
+                "consent": "required"
+              },
+              {
+                "name": "notes",
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.unbind",
+      "params": {
+        "ref": "main:apps/desk",
+        "name": "gone"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "folders": [
+              {
+                "name": "gone",
+                "consent": "required"
+              }
+            ]
+          }
+        },
+        "never": [
+          "main:nowhere"
+        ]
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/desk"
+      },
+      "expect": {
+        "result": {
+          "folders": [
+            {
+              "name": "gone",
+              "granted": false
+            },
+            {
+              "name": "labs",
+              "granted": false
+            },
+            {
+              "name": "notes",
+              "granted": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "app.state",
+      "params": {
+        "ref": "main:apps/tasks"
+      },
+      "expect": {
+        "never": [
+          "folders"
+        ]
+      }
+    }
+  ]
+}

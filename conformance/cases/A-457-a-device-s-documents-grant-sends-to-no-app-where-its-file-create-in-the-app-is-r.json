@@ -1,0 +1,165 @@
+{
+  "id": "A-457",
+  "title": "A device's documents grant sends to no app, where its file.create in the app is refused and where a folder that came to hold code since takes its document",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\", \"desc\": \"A task, in a few words.\\nOne a line.\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/app.html",
+        "text": "<p>drafts</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/drafts/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Drafts\", \"inbox\": {\"folder\": \"drafts\", \"ext\": \"md\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/app.html",
+        "text": "<p>plain</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/plain/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Plain\"}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/app.html",
+        "text": "<p>lost</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/lost/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Lost\", \"inbox\": {\"folder\": \"inbox\", \"ext\": \"json\"}}\n"
+      }
+    },
+    {
+      "mkdir": {
+        "rel": "notes/late/data/inbox"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "device",
+    "name": "Kitchen phone",
+    "documents": true
+  },
+  "steps": [
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:apps/desk",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/inbox/mine.txt",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/desk/data/inbox/mine.txt"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/mine.txt",
+        "content": "x\n"
+      },
+      "expect": {
+        "revisionOf": "notes/mine.txt"
+      }
+    },
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/desk",
+              "inbox": {
+                "maySend": false
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "notes/late/app.html",
+          "text": "<p>late</p>\n"
+        }
+      }
+    },
+    {
+      "act": {
+        "write": {
+          "rel": "notes/late/arti.json",
+          "text": "{\"arti\": 2, \"inbox\": {\"folder\": \"inbox\", \"ext\": \"txt\"}}\n"
+        }
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/late/data/inbox/mine.txt",
+        "content": "x\n"
+      },
+      "expect": {
+        "revisionOf": "notes/late/data/inbox/mine.txt"
+      }
+    },
+    {
+      "call": "inbox.send",
+      "params": {
+        "to": "main:notes/late",
+        "text": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted",
+            "op": "create"
+          }
+        }
+      }
+    }
+  ]
+}

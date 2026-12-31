@@ -1,0 +1,133 @@
+{
+  "id": "A-236",
+  "title": "A writer's records that name no run are selected by its name from a moment",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#8-history",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "allowWrite": [
+      "main:apps/tasks",
+      "main:apps/journal"
+    ],
+    "by": "lab"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "content": "{ \"version\": 1, \"columns\": [{ \"id\": \"a\", \"title\": \"A\" }] }\n",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "result": {}
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "by": " lab ",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "by": "lab",
+        "since": "2999-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": []
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "by": "lab",
+        "since": "2000-01-01T00:00:00Z",
+        "until": "2000-01-02T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": []
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "history.plan",
+      "as": "shell",
+      "params": {
+        "by": "other",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": []
+        },
+        "never": [
+          "board.json"
+        ]
+      }
+    },
+    {
+      "call": "history.undo",
+      "as": "shell",
+      "params": {
+        "by": "lab",
+        "since": "2000-01-01T00:00:00Z"
+      },
+      "expect": {
+        "result": {
+          "files": [
+            {
+              "ref": "main:apps/tasks/data/board.json",
+              "state": "restore"
+            }
+          ]
+        },
+        "fileEquals": {
+          "rel": "apps/tasks/data/board.json",
+          "text": "{ \"version\": 1, \"columns\": [] }\n"
+        }
+      }
+    }
+  ]
+}

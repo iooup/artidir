@@ -1,0 +1,12 @@
+{
+  "arti": 2,
+  "name": "Bank import",
+  "icon": "money",
+  "agent": {
+    "fills": ["main:apps/budget/data/inbox"],
+    "expect": "P31D",
+    "where": "this-mac",
+    "runner": "launchd script",
+    "uses": ["Gmail"]
+  }
+}

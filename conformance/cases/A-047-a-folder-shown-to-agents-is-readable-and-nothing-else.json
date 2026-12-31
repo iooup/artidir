@@ -1,0 +1,65 @@
+{
+  "id": "A-047",
+  "title": "A folder shown to agents is readable and nothing else",
+  "level": "A",
+  "spec": [
+    "spec/mcp.md#2-grants",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "read": [
+      "main:notes"
+    ]
+  },
+  "steps": [
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:notes"
+      },
+      "expect": {
+        "entriesInclude": [
+          "notes/hello.md"
+        ],
+        "entriesExclude": [
+          "notes/.hidden.md"
+        ]
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "revisionOf": "notes/hello.md"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:notes/new.md",
+        "content": "x\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "notes/new.md"
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:inbox/readme.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

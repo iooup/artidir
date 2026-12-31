@@ -1,0 +1,73 @@
+{
+  "id": "C-014",
+  "title": "A conflict shows an agent no more of the current content than MCPReadMaxBytes",
+  "level": "C",
+  "spec": [
+    "spec/api.md#5-errors",
+    "spec/limits.md"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "generate": {
+        "rel": "apps/tasks/data/big.txt",
+        "size": 1048577
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/tasks/data/small.txt",
+        "text": "small\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "apps": [
+      "main:apps/tasks"
+    ],
+    "allowWrite": [
+      "main:apps/tasks"
+    ]
+  },
+  "steps": [
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/big.txt",
+        "text": "mine",
+        "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "never": [
+          "\\u0000"
+        ],
+        "fileUnchanged": "apps/tasks/data/big.txt"
+      }
+    },
+    {
+      "tool": "arti_save",
+      "arguments": {
+        "app": "main:apps/tasks",
+        "file": "data/small.txt",
+        "text": "mine",
+        "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict",
+          "data": {
+            "current": {
+              "content": "small\n"
+            }
+          }
+        },
+        "fileUnchanged": "apps/tasks/data/small.txt"
+      }
+    }
+  ]
+}

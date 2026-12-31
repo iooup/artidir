@@ -1,0 +1,162 @@
+{
+  "id": "A-375",
+  "title": "A waiting item whose option says nothing, or whose options share an id, is listed unreadable without its options and takes no answer, and the rest of the list is read and answered",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"good\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:12:00+03:00\", \"title\": \"Pick for good\", \"kind\": \"choose\", \"options\": [{\"id\": \"a\", \"text\": \"Postgres\"}, {\"id\": \"b\", \"text\": \"SQLite\"}]}, {\"id\": \"empty\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:12:00+03:00\", \"title\": \"Pick for empty\", \"kind\": \"choose\", \"options\": [{\"id\": \"a\", \"text\": \"Hidden option one\"}, {\"id\": \"b\", \"text\": \"\"}]}, {\"id\": \"twice\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:12:00+03:00\", \"title\": \"Pick for twice\", \"kind\": \"choose\", \"options\": [{\"id\": \"a\", \"text\": \"Hidden option two\"}, {\"id\": \"a\", \"text\": \"Hidden option three\"}]}, {\"id\": \"yes\", \"digest\": \"d1\", \"since\": \"2026-12-19T10:10:00+03:00\", \"title\": \"Run it\", \"kind\": \"allow\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.waiting",
+      "params": {},
+      "expect": {
+        "result": {
+          "apps": [
+            {
+              "app": "main:apps/desk",
+              "waiting": {
+                "state": "valid"
+              },
+              "items": [
+                {
+                  "id": "good",
+                  "kind": "choose",
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "Postgres"
+                    },
+                    {
+                      "id": "b",
+                      "text": "SQLite"
+                    }
+                  ]
+                },
+                {
+                  "id": "empty",
+                  "digest": "d1",
+                  "kind": "choose",
+                  "title": "Pick for empty",
+                  "unreadable": true
+                },
+                {
+                  "id": "twice",
+                  "digest": "d1",
+                  "kind": "choose",
+                  "title": "Pick for twice",
+                  "unreadable": true
+                },
+                {
+                  "id": "yes",
+                  "kind": "allow"
+                }
+              ]
+            }
+          ]
+        },
+        "never": [
+          "Hidden option one",
+          "Hidden option two",
+          "Hidden option three"
+        ]
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/desk",
+        "item": "empty",
+        "digest": "d1",
+        "choice": [
+          "a"
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/item",
+            "detail": "unreadable"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-77c0930c2450126d5ad7ced3c505d631.json"
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/desk",
+        "item": "twice",
+        "digest": "d1",
+        "choice": [
+          "a"
+        ]
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "data": {
+            "pointer": "/item",
+            "detail": "unreadable"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-ffdef62d1a77847d18b8837271ad0500.json"
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/desk",
+        "item": "good",
+        "digest": "d1",
+        "choice": [
+          "b"
+        ]
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/desk/data/outbox/a-9023b26acd621b57e7a583ac9c20969c.json"
+        }
+      }
+    },
+    {
+      "call": "waiting.answer",
+      "params": {
+        "app": "main:apps/desk",
+        "item": "yes",
+        "digest": "d1",
+        "allow": true
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/desk/data/outbox/a-75e1796e59215a7664f8aa98c19759fc.json"
+        }
+      }
+    }
+  ]
+}

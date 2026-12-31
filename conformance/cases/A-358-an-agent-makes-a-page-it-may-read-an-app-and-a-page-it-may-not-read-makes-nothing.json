@@ -1,0 +1,138 @@
+{
+  "id": "A-358",
+  "title": "An agent makes a page it may read an app, the page's bytes its entry and the page left where it was; a page it may not read, or reaches through a link, makes nothing",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "pages/daily.html",
+        "text": "<!doctype html><title>Daily</title><script>localStorage.setItem('n', '1')</script>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "pages/notes.md",
+        "text": "# notes\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "private/secret.html",
+        "text": "<p>secret-31</p>"
+      }
+    },
+    {
+      "symlink": {
+        "at": "pages/link.html",
+        "target": "../private/secret.html"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "read": [
+      "main:pages"
+    ],
+    "createApps": true
+  },
+  "steps": [
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Daily",
+        "from": "main:pages/daily.html"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/daily"
+        },
+        "fileEquals": {
+          "rel": "apps/daily/app.html",
+          "text": "<!doctype html><title>Daily</title><script>localStorage.setItem('n', '1')</script>\n"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:pages/daily.html"
+      },
+      "expect": {
+        "result": {
+          "content": "<!doctype html><title>Daily</title><script>localStorage.setItem('n', '1')</script>\n"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/daily/arti.json"
+      },
+      "expect": {
+        "result": {
+          "content": "{\n  \"arti\": 2,\n  \"name\": \"Daily\"\n}\n"
+        }
+      }
+    },
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Daily",
+        "from": "main:pages/daily.html",
+        "template": "list"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "pointer": "/from"
+        },
+        "fileAbsent": "apps/daily-2"
+      }
+    },
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Notes",
+        "from": "main:pages/notes.md"
+      },
+      "expect": {
+        "error": {
+          "reason": "invalid_params",
+          "pointer": "/from"
+        },
+        "fileAbsent": "apps/notes-2"
+      }
+    },
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Linked",
+        "from": "main:pages/link.html"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/linked"
+      }
+    },
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Secret",
+        "from": "main:private/secret.html"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        },
+        "fileAbsent": "apps/secret"
+      }
+    }
+  ]
+}

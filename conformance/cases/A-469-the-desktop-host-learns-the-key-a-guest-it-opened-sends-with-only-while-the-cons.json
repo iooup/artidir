@@ -1,0 +1,247 @@
+{
+  "id": "A-469",
+  "title": "The desktop host learns the key a guest it opened sends with only while the consent, the binding, and the guest's reach hold",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/capabilities.md#5-consent-revocation-and-contract-changes",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<p>w</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\", \"b.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "consent.bindKey",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "bind": {
+        "before": "result.instance"
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$before",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$before",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "bind": {
+        "inst": "result.instance"
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$inst",
+        "name": "summaries"
+      },
+      "expect": {
+        "result": {
+          "key": "work-key",
+          "host": "a.example",
+          "app": "main:apps/w"
+        }
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$inst",
+        "name": "maps"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.revoke",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "required"
+            },
+            "keys": [
+              {
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$inst",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.grant",
+      "params": {
+        "ref": "main:apps/w"
+      }
+    },
+    {
+      "call": "guest.open",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "bind": {
+        "again": "result.instance"
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$again",
+        "name": "summaries"
+      },
+      "expect": {
+        "result": {
+          "key": "work-key"
+        }
+      }
+    },
+    {
+      "call": "consent.unbindKey",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "consent": "required"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$again",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      }
+    },
+    {
+      "call": "guest.close",
+      "params": {
+        "instance": "$again"
+      }
+    },
+    {
+      "call": "guest.key",
+      "params": {
+        "instance": "$again",
+        "name": "summaries"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden"
+        }
+      }
+    }
+  ]
+}

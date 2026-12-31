@@ -1,0 +1,123 @@
+{
+  "id": "A-178",
+  "title": "A core with no source keeps the shell's state and its look in machine state",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#6-preferences-and-machine-state",
+    "spec/capabilities.md#3-principals-and-minting"
+  ],
+  "fixture": "basic",
+  "withoutMain": true,
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "core.hello",
+      "params": {},
+      "expect": {
+        "result": {
+          "apiVersion": 1
+        }
+      }
+    },
+    {
+      "call": "state.set",
+      "params": {
+        "state": {
+          "version": 1,
+          "pins": [
+            "main:apps/notes"
+          ],
+          "recents": [
+            "main:apps/notes"
+          ]
+        },
+        "baseRevision": null
+      }
+    },
+    {
+      "call": "state.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "state": {
+            "pins": [
+              "main:apps/notes"
+            ],
+            "recents": [
+              "main:apps/notes"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "prefs.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "preferences": {
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "call": "prefs.set",
+      "params": {
+        "patch": {
+          "theme": "dark",
+          "markdownSize": "large"
+        }
+      }
+    },
+    {
+      "call": "prefs.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "preferences": {
+            "version": 1,
+            "theme": "dark",
+            "markdownSize": "large"
+          }
+        }
+      }
+    },
+    {
+      "call": "access.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "access": {
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "call": "devices.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "devices": {
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "call": "history.list",
+      "params": {},
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "not_granted"
+          }
+        }
+      }
+    }
+  ]
+}

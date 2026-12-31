@@ -1,0 +1,28 @@
+{
+  "id": "A-004",
+  "title": "A stale baseRevision is a conflict and the file is unchanged",
+  "level": "A",
+  "spec": [
+    "spec/refs-and-storage.md#51-replace"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:notes/hello.md",
+        "content": "mine\n",
+        "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        },
+        "fileUnchanged": "notes/hello.md"
+      }
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker</title>
+<style id="look">
+  /* The template's own look. `artidir scaffold --style kit` puts the house
+     style here instead; the layout below uses only these properties. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #212326);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#686c72, #9da0a6);
+    --line: light-dark(#e2dfd9, #35383c);
+    --accent: light-dark(#b4431f, #f19b7c);
+    --on-accent: light-dark(#ffffff, #121416);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  h1, h2 { font-weight: 600; line-height: 1.25; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  h1 { font-size: 22px; margin-block: 0 4px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; min-inline-size: 0; }
+  .notice { border: 1px solid var(--line); border-radius: 8px; padding-block: 8px; padding-inline: 12px; background: var(--surface); }
+  table { border-collapse: collapse; margin-block: 16px; }
+  th, td { padding-block: 4px; padding-inline: 6px; text-align: center; }
+  th[scope="row"] { text-align: start; font-weight: 500; max-inline-size: 16rem; overflow-wrap: anywhere; }
+  thead th { font-size: 12px; font-weight: 500; color: var(--muted); }
+  td button { inline-size: 32px; block-size: 32px; padding: 0; border-radius: 50%; }
+  td button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .streak { color: var(--muted); font-size: 13px; }
+  .row { max-inline-size: 30rem; }
+</style>
+</head>
+<body>
+<h1 id="title">Tracker</h1>
+<p class="muted">Tap a day when you kept the habit. Each day is its own file.</p>
+<table>
+  <thead><tr id="head"></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<div class="row">
+  <input id="name" dir="auto" autocomplete="off" placeholder="Add a habit" aria-label="New habit">
+  <button id="add" type="button" class="primary">Add</button>
+</div>
+<p id="choice" class="notice" hidden>
+  <span id="what">This changed elsewhere.</span>
+  <button id="theirs" type="button">Show theirs</button>
+  <button id="mine" type="button">Keep mine</button>
+</p>
+<p id="status" class="muted" role="status"></p>
+<script>
+  // Runs on window.artidir, the client the host injects: every read and save
+  // goes through it, under this app's folder alone.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const dateOf = (d) =>
+    d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => dateOf(new Date());
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const onEnter = (input, act) => input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); act(); }
+  });
+
+  // The app is called what its manifest says, so a renamed copy says so.
+  artidir.read("arti.json").then(({ content }) => {
+    if (content && typeof content.name === "string") {
+      document.title = content.name;
+      $("title").textContent = content.name;
+    }
+  }, () => {});
+  const FILE = "data/habits.json";
+  const LOG = "data/log";
+  const SPAN = 7;
+  const EMPTY = () => ({ version: 1, habits: [] });
+  const dayName = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric" });
+  const longName = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const asDate = (date) => { const [y, m, d] = date.split("-").map(Number); return new Date(y, m - 1, d); };
+  const logOf = (date) => LOG + "/" + date + ".json";
+  let state = EMPTY();
+  let logs = {};
+
+  function span() {
+    return Array.from({ length: SPAN }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (SPAN - 1 - i));
+      return dateOf(d);
+    });
+  }
+
+  const done = (habit, date) => Boolean(logs[date] && logs[date].done.includes(habit.id));
+
+  function streak(habit) {
+    const dates = span().reverse();
+    if (!done(habit, dates[0])) dates.shift();
+    let n = 0;
+    for (const date of dates) { if (!done(habit, date)) break; n += 1; }
+    return n;
+  }
+
+  function render() {
+    const dates = span();
+    const head = [make("th", "", "Habit"), ...dates.map((date) => {
+      const cell = make("th", "", dayName.format(asDate(date)));
+      cell.scope = "col";
+      return cell;
+    }), make("th", "", "Streak")];
+    head[0].scope = "col";
+    $("head").replaceChildren(...head);
+    $("rows").replaceChildren(...state.habits.map((habit) => {
+      const row = make("tr");
+      const name = make("th", "", habit.name);
+      name.scope = "row";
+      name.dir = "auto";
+      row.append(name, ...dates.map((date) => {
+        const cell = make("td");
+        const button = make("button", "", done(habit, date) ? "✓" : "");
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(done(habit, date)));
+        button.setAttribute("aria-label", habit.name + ", " + longName.format(asDate(date)));
+        button.addEventListener("click", () => mark(habit, date, !done(habit, date)));
+        cell.append(button);
+        return cell;
+      }), make("td", "streak", String(streak(habit))));
+      return row;
+    }));
+    if (!state.habits.length) {
+      const row = make("tr");
+      const cell = make("td", "muted", "No habits yet. Add one below.");
+      cell.colSpan = SPAN + 2;
+      row.append(cell);
+      $("rows").replaceChildren(row);
+    }
+  }
+
+  async function loadLogs() {
+    try {
+      const out = await artidir.readMany({ files: span().map(logOf) });
+      logs = {};
+      for (const f of out.files) {
+        if (f.content && Array.isArray(f.content.done)) logs[f.file.slice(LOG.length + 1, -5)] = f.content;
+      }
+    } catch (error) {
+      fail("Could not read the log (" + error.reason + ").");
+    }
+  }
+
+  // Each day's record is its own file, so two writers of two days never meet.
+  async function mark(habit, date, on) {
+    const record = logs[date] || { version: 1, date, done: [] };
+    record.done = record.done.filter((id) => id !== habit.id);
+    if (on) record.done.push(habit.id);
+    logs[date] = record;
+    render();
+    artidir.setDirty(true);
+    try {
+      await artidir.save(logOf(date), record);
+      say("");
+    } catch (error) {
+      if (error.reason === "conflict") say("That day changed elsewhere; here it is now.");
+      else fail("Not saved (" + error.reason + ").");
+      await loadLogs();
+      render();
+    }
+    // A habit whose own save failed still waits.
+    artidir.setDirty(unsaved);
+    return true;
+  }
+
+  let ready = false;
+  // Whether what is on screen is not in its file yet.
+  let unsaved = false;
+  function setUnsaved(on) { unsaved = on; artidir.setDirty(on); }
+
+  async function load() {
+    try {
+      const { content } = await artidir.read(FILE);
+      state = content;
+    } catch (error) {
+      if (error.reason !== "not_found") { fail("Could not read " + FILE + " (" + error.reason + ")."); return; }
+      state = EMPTY();
+    }
+    ready = true;
+    $("choice").hidden = true;
+    say("");
+    await loadLogs();
+    render();
+  }
+
+  // Saves what is on screen; an error keeps it there, never called saved.
+  async function save() {
+    setUnsaved(true);
+    try {
+      await artidir.save(FILE, state);
+      setUnsaved(false);
+      say("");
+      return true;
+    } catch (error) {
+      if (error.reason === "conflict") $("choice").hidden = false;
+      else fail("Not saved (" + error.reason + ").");
+      return false;
+    }
+  }
+
+  function change(act) {
+    act();
+    render();
+    return save();
+  }
+
+  $("theirs").addEventListener("click", () => { setUnsaved(false); load(); });
+  $("mine").addEventListener("click", async () => {
+    const mine = state;
+    await artidir.read(FILE).catch(() => {});
+    state = mine;
+    $("choice").hidden = true;
+    save();
+  });
+  artidir.onStale((changed) => { if (changed === FILE) $("choice").hidden = false; });
+  // The page is about to end: what is typed and not added yet is added, and
+  // a save that failed is tried again.
+  artidir.onTeardown(() => {
+    if (!ready) return;
+    if ($("name").value.trim()) return add();
+    if (unsaved) return save();
+  });
+
+  async function takeInbox() {
+    if (!ready) return;
+    let found;
+    try { found = await artidir.list("data/inbox/*"); } catch (error) { return; }
+    const files = found.entries.filter((entry) => entry.kind === "file");
+    const lines = [];
+    const taken = [];
+    for (const entry of files) {
+      try {
+        const { content } = await artidir.read(entry.file);
+        const text = typeof content === "string" ? content : JSON.stringify(content);
+        for (const line of text.split(/\r?\n/)) {
+          const words = line.replace(/^\s*[-*]\s*(\[[ xX]\]\s*)?/, "").trim();
+          if (words) lines.push(words);
+        }
+        taken.push(entry.file);
+      } catch (error) {
+        // A file that cannot be read stays in the inbox.
+      }
+    }
+    if (!taken.length) return;
+    if (await capture(lines)) {
+      for (const file of taken) await artidir.remove(file).catch(() => {});
+    }
+  }
+
+  // Each line of an inbox file names a habit kept today; a new name is a new habit.
+  async function capture(lines) {
+    let added = false;
+    const kept = [];
+    for (const line of lines) {
+      let habit = state.habits.find((h) => h.name.toLowerCase() === line.toLowerCase() || h.id === line);
+      if (!habit) { habit = { id: newId(), name: line }; state.habits.push(habit); added = true; }
+      kept.push(habit);
+    }
+    if (added && !(await save())) return false;
+    for (const habit of kept) await mark(habit, today(), true);
+    return true;
+  }
+
+  function add() {
+    const name = $("name").value.trim();
+    if (!name) return;
+    $("name").value = "";
+    return change(() => state.habits.push({ id: newId(), name }));
+  }
+  $("add").addEventListener("click", add);
+  onEnter($("name"), add);
+  artidir.onChange((changed) => {
+    if (changed === FILE) load();
+    else if (changed === LOG || changed.startsWith(LOG + "/")) loadLogs().then(render);
+    else if (changed === "data" || changed.startsWith("data/inbox")) takeInbox();
+  });
+  load().then(takeInbox);
+</script>
+</body>
+</html>

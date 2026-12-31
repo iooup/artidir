@@ -1,0 +1,39 @@
+{
+  "id": "A-051",
+  "title": "An agent creates an app from a template and can read it",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/mcp.md#3-tools"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "mcp",
+    "createApps": true
+  },
+  "steps": [
+    {
+      "call": "app.create",
+      "params": {
+        "name": "Groceries",
+        "template": "list"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/groceries"
+        }
+      }
+    },
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/groceries/app.html"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/groceries/app.html"
+        }
+      }
+    }
+  ]
+}

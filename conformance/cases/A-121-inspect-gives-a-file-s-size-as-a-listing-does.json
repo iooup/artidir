@@ -1,0 +1,43 @@
+{
+  "id": "A-121",
+  "title": "Inspect gives a file's size as a listing does",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "artifact.inspect",
+      "params": {
+        "ref": "main:notes/hello.md"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:notes/hello.md",
+          "kind": "file",
+          "size": 6
+        }
+      }
+    },
+    {
+      "call": "catalog.list",
+      "params": {
+        "ref": "main:notes"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:notes/hello.md",
+              "size": 6
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

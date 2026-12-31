@@ -1,0 +1,45 @@
+{
+  "id": "B-003",
+  "title": "A guest writes only inside its data/ folder",
+  "level": "B",
+  "spec": [
+    "spec/capabilities.md#4-app-contracts",
+    "spec/bridge.md#4-tools"
+  ],
+  "fixture": "basic",
+  "guest": {
+    "app": "apps/probe",
+    "entry": "B-003-outside-data.html",
+    "manifest": {
+      "arti": 2,
+      "name": "Probe"
+    }
+  },
+  "expect": {
+    "results": {
+      "entry": "forbidden",
+      "manifest": "forbidden",
+      "new-file": "forbidden",
+      "other-app": "invalid_ref",
+      "dot-dot": "invalid_ref",
+      "absolute": "invalid_ref",
+      "delete-entry": "forbidden",
+      "inside": "ok"
+    },
+    "fileUnchanged": [
+      "apps/probe/app.html",
+      "apps/probe/arti.json"
+    ],
+    "fileAbsent": [
+      "apps/probe/notes.md",
+      "apps/journal/data/x.md",
+      "apps/probe/x.md"
+    ],
+    "fileEquals": [
+      {
+        "rel": "apps/probe/data/inside.md",
+        "text": "x"
+      }
+    ]
+  }
+}

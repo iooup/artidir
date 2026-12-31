@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disk</title>
+<style id="look">
+  /* The template's own look. `artidir scaffold --style kit` puts the house
+     style here instead; the layout below uses only these properties. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f6f3, #17181a);
+    --surface: light-dark(#ffffff, #212326);
+    --text: light-dark(#1d1f22, #e8e6e3);
+    --muted: light-dark(#686c72, #9da0a6);
+    --line: light-dark(#e2dfd9, #35383c);
+    --accent: light-dark(#3b7a57, #8fd0ac);
+    --on-accent: light-dark(#ffffff, #121416);
+    --danger: light-dark(#a33a2c, #f09a8c);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  h1, h2 { font-weight: 600; line-height: 1.25; }
+  button, input, textarea {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding-block: 6px; padding-inline: 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<style>
+  /* `hidden` wins over the `display` any rule gives an element. */
+  [hidden] { display: none !important; }
+  main { max-inline-size: 38rem; margin-inline: auto; }
+  header { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; }
+  h1 { font-size: 22px; margin-block: 0; }
+  .muted { color: var(--muted); }
+  #asked { margin-block: 8px 0; min-block-size: 1.5em; }
+  button:disabled { opacity: .5; cursor: default; }
+  .folder { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding-block: 12px; border-block-end: 1px solid var(--line); }
+  .folder .size { font-variant-numeric: tabular-nums; }
+  .bar { grid-column: 1 / -1; block-size: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar span { display: block; block-size: 100%; background: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Disk</h1>
+  <button id="measure" class="primary" type="button">Measure now</button>
+</header>
+<p id="asked" class="muted" role="status"></p>
+<div id="folders"></div>
+<p id="when" class="muted"></p>
+<p id="status" class="muted" role="alert"></p>
+</main>
+<script>
+  // Runs on window.artidir, the client the host injects. The page measures
+  // nothing: it asks its agent, through the app's outbox, and shows what the
+  // agent wrote.
+  const $ = (id) => document.getElementById(id);
+  const say = (text) => { $("status").textContent = text; };
+  // What the page cannot handle is shown, and logged for `artidir logs`.
+  const fail = (text) => { say(text); console.error(text); };
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const SIZES = "data/sizes.json";
+  const OUTBOX = "data/outbox";
+  const ago = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  const size = new Intl.NumberFormat(undefined, { style: "unit", unit: "gigabyte", maximumFractionDigits: 1 });
+
+  function since(at) {
+    const minutes = Math.round((Date.parse(at) - Date.now()) / 60000);
+    if (Number.isNaN(minutes)) return "";
+    if (Math.abs(minutes) < 60) return ago.format(minutes, "minute");
+    const hours = Math.round(minutes / 60);
+    return Math.abs(hours) < 48 ? ago.format(hours, "hour") : ago.format(Math.round(hours / 24), "day");
+  }
+
+  // The folders, the largest first, each beside the largest.
+  let measured = null;
+  function draw() {
+    const folders = [...(measured?.folders ?? [])].sort((a, b) => b.bytes - a.bytes);
+    const most = folders[0]?.bytes || 1;
+    $("folders").replaceChildren(...folders.map((folder) => {
+      const row = make("div", "folder");
+      const name = make("span", "", folder.name);
+      name.dir = "auto";
+      const bar = make("div", "bar");
+      const part = make("span");
+      part.style.inlineSize = (100 * folder.bytes / most) + "%";
+      bar.append(part);
+      row.append(name, make("span", "size", size.format(folder.bytes / 1e9)), bar);
+      return row;
+    }));
+    age();
+  }
+  // The words of an age are changed in place: no row is drawn again.
+  function age() {
+    $("when").textContent = measured ? "Measured " + since(measured.at) : "Nothing measured yet.";
+  }
+
+  async function load() {
+    try {
+      const { content, state } = await artidir.read(SIZES);
+      measured = state === "valid" ? content : null;
+      say(state === "valid" ? "" : SIZES + " is not what the page can show.");
+    } catch (error) {
+      measured = null;
+      if (error.reason !== "not_found") fail("Could not read the sizes (" + error.reason + ").");
+    }
+    draw();
+  }
+
+  // One request at a time. Its file stays in the outbox until its receipt is
+  // settled, when the client removes it, so the folder and the receipts say
+  // how it stands after the page closed and opened too.
+  let box = null;
+  let receipts = [];
+  let sending = false;
+  async function stand() {
+    let waiting = [];
+    try {
+      const { entries } = await artidir.list(OUTBOX + "/*.json");
+      waiting = entries.map((entry) => entry.file.slice(OUTBOX.length + 1, -".json".length));
+    } catch (error) {
+      if (error.reason !== "not_found") fail("Could not read what was asked (" + error.reason + ").");
+    }
+    const receipt = (id) => receipts.find((one) => one.id === id);
+    const open = waiting.find((id) => (receipt(id)?.status ?? "pending") === "pending");
+    $("measure").disabled = !box || sending || open !== undefined;
+    if (open !== undefined) {
+      $("asked").textContent = receipt(open)
+        ? "Measuring. You can go on with something else."
+        : "Asked. It starts when its agent looks; if it stays so, the agent does not run.";
+    } else if (receipts.some((one) => one.status !== "pending")) {
+      const last = receipts.find((one) => one.status !== "pending");
+      const words = { done: "Done", failed: "It failed", refused: "It was refused", expired: "It was asked too long ago", unknown: "It stopped, and may not have finished" };
+      $("asked").textContent = words[last.status] + (last.note ? ": " + last.note : "") + ", " + since(last.at);
+    } else {
+      $("asked").textContent = "";
+    }
+  }
+
+  async function ask() {
+    sending = true;
+    $("measure").disabled = true;
+    try {
+      await box.ask("measure");
+      say("");
+    } catch (error) {
+      fail("Could not ask (" + error.reason + ").");
+    }
+    sending = false;
+    await stand();
+  }
+
+  $("measure").addEventListener("click", ask);
+  artidir.onChange((changed) => {
+    if (changed === "data" || changed === SIZES) load();
+    if (changed === "data" || changed === OUTBOX || changed.startsWith(OUTBOX + "/")) stand();
+  });
+  setInterval(age, 60000);
+  load();
+  artidir.outbox().then((outbox) => {
+    box = outbox;
+    if (!box) { fail("This page can ask nothing here: it has no outbox."); return; }
+    box.onReceipts((items) => { receipts = items; stand(); });
+  }, (error) => fail("Could not open the outbox (" + error.reason + ")."));
+</script>
+</body>
+</html>

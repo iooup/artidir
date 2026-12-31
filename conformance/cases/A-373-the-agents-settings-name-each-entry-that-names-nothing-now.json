@@ -1,0 +1,77 @@
+{
+  "id": "A-373",
+  "title": "The Agents settings name each entry that names nothing now, of the shared set and of every named set, and keep it as written",
+  "level": "A",
+  "spec": [
+    "spec/api.md#3-methods",
+    "spec/mcp.md#2-grants"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "access.set",
+      "params": {
+        "access": {
+          "version": 1,
+          "apps": [
+            {
+              "ref": "main:apps/notes",
+              "visible": true
+            }
+          ],
+          "folders": [
+            {
+              "ref": "elsewhere:notes"
+            }
+          ],
+          "named": {
+            "scout": {
+              "apps": [
+                {
+                  "ref": "main:apps/gone",
+                  "visible": true,
+                  "edit": "propose"
+                },
+                {
+                  "ref": "main:apps/tasks",
+                  "visible": true
+                }
+              ]
+            }
+          }
+        },
+        "baseRevision": null
+      },
+      "expect": {
+        "result": {
+          "access": {
+            "named": {
+              "scout": {
+                "apps": [
+                  {
+                    "ref": "main:apps/gone"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "access.get",
+      "params": {},
+      "expect": {
+        "result": {
+          "missing": [
+            "elsewhere:notes",
+            "main:apps/gone"
+          ]
+        }
+      }
+    }
+  ]
+}

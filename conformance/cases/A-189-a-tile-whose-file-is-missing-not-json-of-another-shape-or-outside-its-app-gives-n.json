@@ -1,0 +1,188 @@
+{
+  "id": "A-189",
+  "title": "A tile whose file is missing, not JSON, of another shape, or outside its app gives no line, and its manifest stays valid",
+  "level": "A",
+  "spec": [
+    "spec/format.md#34-the-tile",
+    "spec/format.md#7-validation"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "notes/outside.json",
+        "text": "{ \"line\": \"from outside the app\", \"count\": 7 }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/absent/app.html",
+        "text": "<p>absent</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/absent/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/torn/app.html",
+        "text": "<p>torn</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/torn/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/torn/data/status.json",
+        "text": "{ \"line\": \"half a file"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/app.html",
+        "text": "<p>other</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/other/data/status.json",
+        "text": "{ \"line\": { \"not-a-line\": true }, \"count\": \"not-a-count\" }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/many/app.html",
+        "text": "<p>many</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/many/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/many/data/status.json",
+        "text": "{ \"line\": \"\\n\\t \", \"count\": 5000000 }\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/linked/app.html",
+        "text": "<p>linked</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/linked/arti.json",
+        "text": "{\"arti\": 2, \"tile\": {\"file\": \"status.json\"}}\n"
+      }
+    },
+    {
+      "mkdir": {
+        "rel": "apps/linked/data"
+      }
+    },
+    {
+      "symlink": {
+        "at": "apps/linked/data/status.json",
+        "target": "../../../notes/outside.json"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "shell"
+  },
+  "steps": [
+    {
+      "call": "catalog.apps",
+      "params": {},
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "ref": "main:apps/absent",
+              "manifest": {
+                "state": "valid",
+                "issues": []
+              },
+              "tile": {
+                "ref": "main:apps/absent/data/status.json"
+              }
+            },
+            {
+              "ref": "main:apps/linked",
+              "manifest": {
+                "state": "valid"
+              },
+              "tile": {
+                "ref": "main:apps/linked/data/status.json"
+              }
+            },
+            {
+              "ref": "main:apps/many",
+              "manifest": {
+                "state": "valid"
+              },
+              "tile": {
+                "ref": "main:apps/many/data/status.json",
+                "count": 999999
+              }
+            },
+            {
+              "ref": "main:apps/other",
+              "manifest": {
+                "state": "valid"
+              },
+              "tile": {
+                "ref": "main:apps/other/data/status.json"
+              }
+            },
+            {
+              "ref": "main:apps/torn",
+              "manifest": {
+                "state": "valid"
+              },
+              "tile": {
+                "ref": "main:apps/torn/data/status.json"
+              }
+            }
+          ]
+        },
+        "never": [
+          "half a file",
+          "not-a-line",
+          "not-a-count",
+          "from outside the app",
+          "\"line\""
+        ]
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/absent/data/notes.json",
+        "content": "{}\n"
+      },
+      "expect": {
+        "result": {
+          "ref": "main:apps/absent/data/notes.json"
+        }
+      }
+    }
+  ]
+}

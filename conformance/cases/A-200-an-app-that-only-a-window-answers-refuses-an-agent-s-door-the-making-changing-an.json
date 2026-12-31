@@ -1,0 +1,278 @@
+{
+  "id": "A-200",
+  "title": "An app that only a window answers refuses an agent's door the making, changing, and removing of an answer, and nothing else",
+  "level": "A",
+  "spec": [
+    "spec/format.md#35-the-outbox-its-receipts-and-what-waits",
+    "spec/api.md#5-errors"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/desk/app.html",
+        "text": "<p>desk</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\", \"answers\": \"window\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/desk/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}]}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/open/app.html",
+        "text": "<p>open</p>\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/open/arti.json",
+        "text": "{\"arti\": 2, \"name\": \"Open desk\", \"outbox\": {\"folder\": \"outbox\", \"receipts\": \"receipts.json\"}, \"waiting\": {\"file\": \"waiting.json\"}}\n"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/open/data/waiting.json",
+        "text": "{\"version\": 1, \"items\": [{\"id\": \"run-42\", \"digest\": \"sha256:9f2c\", \"since\": \"2026-12-19T10:14:00+03:00\", \"title\": \"Run cargo test in the project folder\", \"kind\": \"allow\"}]}\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "mcp",
+    "readAll": true,
+    "allowWrite": [
+      "main:apps/desk",
+      "main:apps/open"
+    ]
+  },
+  "steps": [
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window",
+            "op": "create",
+            "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"message\", \"text\": \"Run the tests again\"}\n"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window",
+            "op": "create"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+          "data": {
+            "version": 1,
+            "id": "a-72449e00c33658fb97246f6bf6663dd5",
+            "at": "2026-12-19T10:15:00Z",
+            "kind": "answer",
+            "item": "run-42",
+            "digest": "sha256:9f2c",
+            "allow": false
+          },
+          "baseRevision": null
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window"
+          }
+        },
+        "fileAbsent": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": false}\n"
+      },
+      "expect": {
+        "revisionOf": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      },
+      "bind": {
+        "user": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n",
+        "baseRevision": "$user"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window",
+            "op": "write"
+          }
+        },
+        "fileUnchanged": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/A-72449E00C33658FB97246F6BF6663DD5.JSON",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n",
+        "baseRevision": "$user"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window"
+          }
+        },
+        "fileUnchanged": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_save",
+        "arguments": {
+          "app": "main:apps/desk",
+          "file": "data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+          "data": {
+            "version": 1,
+            "id": "a-72449e00c33658fb97246f6bf6663dd5",
+            "at": "2026-12-19T10:15:00Z",
+            "kind": "answer",
+            "item": "run-42",
+            "digest": "sha256:9f2c",
+            "allow": true
+          },
+          "baseRevision": "$user"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window"
+          }
+        },
+        "fileUnchanged": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "baseRevision": "$user"
+      },
+      "expect": {
+        "error": {
+          "reason": "forbidden",
+          "data": {
+            "detail": "window",
+            "op": "delete"
+          }
+        },
+        "fileUnchanged": "apps/desk/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/m-1.json",
+        "content": "{\"version\": 1, \"id\": \"m-1\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"message\", \"text\": \"Run the tests again\"}\n"
+      },
+      "expect": {
+        "revisionOf": "apps/desk/data/outbox/m-1.json"
+      },
+      "bind": {
+        "m1": "result.revision"
+      }
+    },
+    {
+      "call": "file.write",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/m-1.json",
+        "content": "{\"version\": 1, \"id\": \"m-1\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n",
+        "baseRevision": "$m1"
+      },
+      "expect": {
+        "error": {
+          "reason": "schema_violation",
+          "data": {
+            "pointer": "/id",
+            "keyword": "const"
+          }
+        },
+        "fileUnchanged": "apps/desk/data/outbox/m-1.json"
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:apps/desk/data/outbox/m-1.json",
+        "baseRevision": "$m1"
+      },
+      "expect": {
+        "fileAbsent": "apps/desk/data/outbox/m-1.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/desk/data/answers.json",
+        "content": "{\"version\": 1, \"id\": \"answers\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      },
+      "expect": {
+        "revisionOf": "apps/desk/data/answers.json"
+      }
+    },
+    {
+      "call": "file.create",
+      "params": {
+        "ref": "main:apps/open/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json",
+        "content": "{\"version\": 1, \"id\": \"a-72449e00c33658fb97246f6bf6663dd5\", \"at\": \"2026-12-19T10:15:00+03:00\", \"kind\": \"answer\", \"item\": \"run-42\", \"digest\": \"sha256:9f2c\", \"allow\": true}\n"
+      },
+      "expect": {
+        "revisionOf": "apps/open/data/outbox/a-72449e00c33658fb97246f6bf6663dd5.json"
+      }
+    }
+  ]
+}

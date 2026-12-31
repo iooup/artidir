@@ -1,0 +1,103 @@
+{
+  "id": "A-475",
+  "title": "A guest's request with a key never goes through the core: the desktop host sends it, and the core answers arti_send unsupported",
+  "level": "A",
+  "spec": [
+    "spec/bridge.md#4-tools",
+    "spec/api.md#3-methods"
+  ],
+  "fixture": "basic",
+  "setup": [
+    {
+      "write": {
+        "rel": "apps/w/app.html",
+        "text": "<!doctype html><p>w</p>"
+      }
+    },
+    {
+      "write": {
+        "rel": "apps/w/arti.json",
+        "text": "{ \"arti\": 2, \"network\": [\"a.example\"], \"keys\": { \"summaries\": { \"host\": \"a.example\", \"desc\": \"To summarize\" } } }\n"
+      }
+    }
+  ],
+  "principal": {
+    "kind": "guest",
+    "app": "apps/w"
+  },
+  "steps": [
+    {
+      "call": "consent.grant",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "network": {
+              "consent": "granted"
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "consent.bindKey",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/w",
+        "name": "summaries",
+        "key": "work-key"
+      },
+      "expect": {
+        "result": {
+          "contract": {
+            "keys": [
+              {
+                "name": "summaries",
+                "consent": "granted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_send",
+        "arguments": {
+          "app": "main:apps/w",
+          "key": "summaries",
+          "method": "POST",
+          "path": "/v1/summaries",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{}"
+        }
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        },
+        "never": [
+          "work-key"
+        ]
+      }
+    },
+    {
+      "call": "tool.call",
+      "params": {
+        "name": "arti_send",
+        "arguments": {}
+      },
+      "expect": {
+        "error": {
+          "reason": "unsupported"
+        }
+      }
+    }
+  ]
+}

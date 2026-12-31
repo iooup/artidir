@@ -1,0 +1,68 @@
+{
+  "id": "A-496",
+  "title": "`artidir delete` deletes the file it names in an app's data/ with the revision it read, a stale one refused, and history keeps it as the CLI's, under the name it declared",
+  "level": "A",
+  "spec": [
+    "spec/capabilities.md#3-principals-and-minting",
+    "spec/cli.md#1-verbs",
+    "spec/refs-and-storage.md#8-history"
+  ],
+  "fixture": "basic",
+  "principal": {
+    "kind": "cli",
+    "delete": "apps/tasks/data/board.json",
+    "by": "inbox-agent"
+  },
+  "steps": [
+    {
+      "call": "file.read",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "bind": {
+        "rev": "result.revision"
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "baseRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": {
+        "error": {
+          "reason": "conflict"
+        }
+      }
+    },
+    {
+      "call": "file.delete",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json",
+        "baseRevision": "$rev"
+      },
+      "expect": {
+        "fileAbsent": "apps/tasks/data/board.json"
+      }
+    },
+    {
+      "call": "history.list",
+      "as": "shell",
+      "params": {
+        "ref": "main:apps/tasks/data/board.json"
+      },
+      "expect": {
+        "result": {
+          "entries": [
+            {
+              "op": "delete",
+              "principal": "cli",
+              "by": "inbox-agent",
+              "available": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
