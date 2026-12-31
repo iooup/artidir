@@ -2,7 +2,7 @@
 
 **The home for what your agents make.**
 
-![The first page of artidir.com: a journal open in artidir's window on a Mac, beside its other apps, and on an iPhone](docs/site/assets/share-en.jpg)
+https://github.com/user-attachments/assets/2e583fa4-bba7-49e2-ac2a-413712f11353
 
 Your agents make reports, boards, and small tools. artidir keeps them in one
 folder on your Mac, opens each one as an app, and keeps what each change

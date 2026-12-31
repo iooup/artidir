@@ -136,7 +136,7 @@ elsewhere. When one of these changes, make its copies again:
 
 | When this changes | Make again |
 |---|---|
-| The first page's first screen | `assets/share.jpg`, its picture in Arabic, and `assets/share-en.jpg`, in English, which the repository's README shows too: once Track Notes is open on both screens, the window 1500 by 788, kept at 1200 by 630 |
+| The first page's first screen | `assets/share.jpg`, its picture in Arabic, and `assets/share-en.jpg`, in English: once Track Notes is open on both screens, the window 1500 by 788, kept at 1200 by 630 |
 | The words or the shape of what `doctor`, `check`, `scaffold`, `get`, or `put` prints | The outputs in `tools.html`, `schedule.html`, and `write-app.html`: copies of real runs, so run them again. And the figures that show `scaffold`, `check`, and `put` on the first page, in `figures.js` |
 | The icon of an app in `examples/apps/`: its `icon`, `accent`, `drawing`, or the values it shows | Its drawing in `workspace.js`, in the gallery, on the first page, and on its page and those of its neighbors |
 | The look of an app in `examples/apps/` | Its picture in the gallery, `assets/apps/<name>.webp`: its own run on its page, dark, 900 by 616, kept at 1520 by 1040. Trade Cards is at its September tab, and artivaults is over the folder `sleep`. For artivaults and Track Notes, `<name>-ar.webp` too, of the run in Arabic. For Morning Paper, `assets/apps/morning-paper-phone.webp` too: the same run, 390 by 740, kept at 780 by 1480 |
